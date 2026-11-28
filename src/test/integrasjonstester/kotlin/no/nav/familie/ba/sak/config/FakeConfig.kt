@@ -27,6 +27,7 @@ import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.falskidentitet.FalskIdentitetService
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonopplysningGrunnlagRepository
 import no.nav.familie.ba.sak.kjerne.personident.PersonidentService
+import no.nav.familie.ba.sak.mock.FakeTilgangsmaskinTilgangskontrollKlient
 import no.nav.familie.ba.sak.sikkerhet.PersonTilgangService
 import no.nav.familie.felles.tokenklient.entraid.EntraIDClient
 import no.nav.familie.prosessering.internal.TaskService
@@ -157,4 +158,9 @@ class FakeConfig {
     @Primary
     @Profile("mock-infotrygd-barnetrygd")
     fun fakeInfotrygdBarnetrygdKlient(): FakeInfotrygdBarnetrygdKlient = FakeInfotrygdBarnetrygdKlient()
+
+    @Bean
+    @Primary
+    @Profile("dev", "postgres")
+    fun fakeTilgangsmaskinTilgangskontrollKlient(): FakeTilgangsmaskinTilgangskontrollKlient = FakeTilgangsmaskinTilgangskontrollKlient()
 }

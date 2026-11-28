@@ -7,18 +7,12 @@ import no.nav.familie.tilgangsmaskin.Avvisningskode
 import no.nav.familie.tilgangsmaskin.Regeltype
 import no.nav.familie.tilgangsmaskin.TilgangsmaskinKlient
 import no.nav.familie.tilgangsmaskin.TilgangsmaskinResultat
-import org.springframework.boot.test.context.TestConfiguration
-import org.springframework.context.annotation.Primary
-import org.springframework.context.annotation.Profile
 import java.net.URI
 
 /**
  * Fake som bare erstatter kallet mot Tilgangsmaskinen. Resten av [TilgangsmaskinTilgangskontrollKlient] kjøres som i
  * produksjon, slik at systemkontekst, validering og mapping av svar også gjelder i testene.
  */
-@TestConfiguration
-@Primary
-@Profile("dev", "postgres")
 class FakeTilgangsmaskinTilgangskontrollKlient(
     private val tilgangsmaskin: StyrbarTilgangsmaskinKlient = StyrbarTilgangsmaskinKlient(),
 ) : TilgangsmaskinTilgangskontrollKlient(URI("dummyURI"), tilgangsmaskin) {
