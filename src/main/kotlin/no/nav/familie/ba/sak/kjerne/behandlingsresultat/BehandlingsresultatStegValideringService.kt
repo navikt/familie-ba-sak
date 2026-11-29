@@ -301,32 +301,46 @@ class BehandlingsresultatStegValideringService(
     fun validerSekundærlandKompetanse(
         behandlingId: Long,
     ) {
+        val dagensDato = YearMonth.now(clockProvider.get())
+
+        finnFørsteMånedUtenUtenlandskBeløpEllerValutakursPerBarn(behandlingId).firstOrNull()?.let { periodeMedManglendeBeløpEllerKurs ->
+            val meldingTilSaksbehandler =
+                if (periodeMedManglendeBeløpEllerKurs.isSameOrBefore(dagensDato)) {
+                    """
+                    For perioden ${periodeMedManglendeBeløpEllerKurs.tilMånedÅr()} finnes det sekundærland kompetanse som enda ikke har fått utenlandskperiode beløp eller valutakurs.
+                    Gå tilbake til vilkårsvurderingen og trykk 'Neste' for å hente inn manglende utenlandskperiode beløp og valutakurs.
+                    """.trimIndent()
+                } else {
+                    """
+                    For perioden ${periodeMedManglendeBeløpEllerKurs.tilMånedÅr()} finnes det sekundærland kompetanse med endret utbetaling i det andre landet en måned som er lengre fram i tid enn inneværende måned.
+                    Det er ikke mulig å hente inn valutakurs for perioder fram i tid, og du må derfor vente til ${periodeMedManglendeBeløpEllerKurs.tilMånedÅr()} før du kan fortsette behandlingen.
+                    """.trimIndent()
+                }
+            throw FunksjonellFeil(melding = meldingTilSaksbehandler)
+        }
+    }
+
+    fun manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandlingId: Long): Boolean {
+        val dagensDato = YearMonth.now(clockProvider.get())
+
+        return finnFørsteMånedUtenUtenlandskBeløpEllerValutakursPerBarn(behandlingId).any { it.isSameOrBefore(dagensDato) }
+    }
+
+    private fun finnFørsteMånedUtenUtenlandskBeløpEllerValutakursPerBarn(behandlingId: Long): List<YearMonth> {
         val kompetansePerBarn = kompetanseRepository.finnFraBehandlingId(behandlingId).tilSeparateTidslinjerForBarna()
         val utenlandskPeriodebeløpPerBarn = utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId = behandlingId).tilSeparateTidslinjerForBarna()
         val valutakursPerBarn = valutakursRepository.finnFraBehandlingId(behandlingId = behandlingId).tilSeparateTidslinjerForBarna()
 
-        val dagensDato = YearMonth.now(clockProvider.get())
-
-        kompetansePerBarn
+        return kompetansePerBarn
             .outerJoin(utenlandskPeriodebeløpPerBarn, valutakursPerBarn) { kompetanse, utenlandskPeriodebeløp, valutakurs ->
                 kompetanse?.resultat == KompetanseResultat.NORGE_ER_SEKUNDÆRLAND && (utenlandskPeriodebeløp == null || valutakurs == null)
-            }.forEach { (_, perioderMedSekundærlandKompetanseUtenUtenlandskBeløpEllerValutakurs) ->
-                perioderMedSekundærlandKompetanseUtenUtenlandskBeløpEllerValutakurs.tilPerioder().firstOrNull { it.verdi == true }?.let { periode ->
-                    val periodeMedManglendeBeløpEllerKurs = periode.fom?.toYearMonth() ?: return@forEach
-                    val meldingTilSaksbehandler =
-                        if (periodeMedManglendeBeløpEllerKurs.isSameOrBefore(dagensDato)) {
-                            """
-                            For perioden ${periodeMedManglendeBeløpEllerKurs.tilMånedÅr()} finnes det sekundærland kompetanse som enda ikke har fått utenlandskperiode beløp eller valutakurs.
-                            Gå tilbake til vilkårsvurderingen og trykk 'Neste' for å hente inn manglende utenlandskperiode beløp og valutakurs.
-                            """.trimIndent()
-                        } else {
-                            """
-                            For perioden ${periodeMedManglendeBeløpEllerKurs.tilMånedÅr()} finnes det sekundærland kompetanse med endret utbetaling i det andre landet en måned som er lengre fram i tid enn inneværende måned.
-                            Det er ikke mulig å hente inn valutakurs for perioder fram i tid, og du må derfor vente til ${periodeMedManglendeBeløpEllerKurs.tilMånedÅr()} før du kan fortsette behandlingen.
-                            """.trimIndent()
-                        }
-                    throw FunksjonellFeil(melding = meldingTilSaksbehandler)
-                }
+            }.values
+            .mapNotNull { perioderMedSekundærlandKompetanseUtenUtenlandskBeløpEllerValutakurs ->
+                perioderMedSekundærlandKompetanseUtenUtenlandskBeløpEllerValutakurs
+                    .tilPerioder()
+                    .firstOrNull { it.verdi == true }
+                    ?.fom
+                    ?.toYearMonth()
             }
     }
 

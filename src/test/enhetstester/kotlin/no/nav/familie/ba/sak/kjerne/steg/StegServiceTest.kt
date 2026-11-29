@@ -26,6 +26,7 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
+import no.nav.familie.ba.sak.kjerne.behandlingsresultat.BehandlingsresultatStegValideringService
 import no.nav.familie.ba.sak.kjerne.beregning.BeregningService
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakType
 import no.nav.familie.ba.sak.kjerne.falskidentitet.FalskIdentitetService
@@ -57,6 +58,7 @@ class StegServiceTest {
     private val strengtFortroligService: StrengtFortroligService = mockk()
     private val beregningService: BeregningService = mockk()
     private val personopplysningerService: PersonopplysningerService = mockk()
+    private val behandlingsresultatStegValideringService: BehandlingsresultatStegValideringService = mockk()
 
     private val stegService =
         StegService(
@@ -75,6 +77,7 @@ class StegServiceTest {
             featureToggleService = featureToggleService,
             automatiskRegistrerSøknadService = mockk(),
             strengtFortroligService = strengtFortroligService,
+            behandlingsresultatStegValideringService = behandlingsresultatStegValideringService,
         )
 
     @BeforeEach
@@ -378,6 +381,7 @@ class StegServiceTest {
             every { mocketVilkårsvurderingSteg.utførStegOgAngiNeste(any(), any()) } returns StegType.BEHANDLINGSRESULTAT
             every { mocketBehandlingsresultatSteg.stegType() } returns StegType.BEHANDLINGSRESULTAT
             every { mocketBehandlingsresultatSteg.utførStegOgAngiNeste(any(), any()) } returns StegType.VURDER_TILBAKEKREVING
+            every { behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandlingId) } returns false
         }
 
         @Test
@@ -423,6 +427,21 @@ class StegServiceTest {
             assertThat(behandlingEtterHåndtering).isSameAs(behandling)
             verify(exactly = 1) { mocketVilkårsvurderingSteg.preValiderSteg(behandling, stegService) }
             verify(exactly = 0) { mocketVilkårsvurderingSteg.utførStegOgAngiNeste(any(), any()) }
+        }
+
+        @Test
+        fun `skal rekjøre vilkårsvurderingssteget når behandlingen er forbi steget og mangler valutakurs som kan hentes`() {
+            // Arrange
+            val behandling = lagBehandling(id = behandlingId, førsteSteg = StegType.BEHANDLINGSRESULTAT)
+            every { behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandlingId) } returns true
+            every { behandlingHentOgPersisterService.hent(behandlingId) } returns behandling
+            every { behandlingService.leggTilStegPåBehandlingOgSettTidligereStegSomUtført(behandlingId, StegType.BEHANDLINGSRESULTAT) } returns behandling
+
+            // Act
+            stegService.håndterVilkårsvurdering(behandling)
+
+            // Assert
+            verify(exactly = 1) { mocketVilkårsvurderingSteg.utførStegOgAngiNeste(behandling, any()) }
         }
 
         @Test
@@ -484,6 +503,7 @@ class StegServiceTest {
             assertThat(behandlingEtterHåndtering).isSameAs(behandling)
             verify(exactly = 1) { mocketBehandlingsresultatSteg.preValiderSteg(behandling, stegService) }
             verify(exactly = 0) { mocketBehandlingsresultatSteg.utførStegOgAngiNeste(any(), any()) }
+            verify(exactly = 0) { behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(any()) }
         }
     }
 
