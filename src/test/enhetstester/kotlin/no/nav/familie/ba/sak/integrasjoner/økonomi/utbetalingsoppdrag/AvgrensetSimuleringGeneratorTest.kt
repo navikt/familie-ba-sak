@@ -484,6 +484,6 @@ class AvgrensetSimuleringGeneratorTest {
 
     private fun Utbetalingsoppdrag.beløpIMåned(måned: YearMonth): Int =
         nyePerioder()
-            .filter { it.vedtakdatoFom <= måned.atDay(1) && it.vedtakdatoTom >= måned.atEndOfMonth() }
+            .filter { it.vedtakdatoFom <= måned.atDay(1) && it.vedtakdatoTom!! >= måned.atEndOfMonth() }
             .sumOf { it.sats.toInt() }
 }
