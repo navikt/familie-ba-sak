@@ -70,7 +70,7 @@ class AvgrensetSimuleringGenerator(
         if (fom == null) {
             this
         } else {
-            filter { it.tom >= fom }.map { it.copy(fom = maxOf(it.fom, fom)) }
+            filter { it.tom?.let { tom -> tom >= fom } ?: true }.map { it.copy(fom = maxOf(it.fom, fom)) }
         }
 
     private companion object {
