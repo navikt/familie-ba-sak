@@ -11,7 +11,6 @@ import no.nav.familie.ba.sak.ekstern.restDomene.tilManglendeSvalbardmerkingPerio
 import no.nav.familie.ba.sak.ekstern.restDomene.tilPersonResultatDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilPersonerMedAndelerDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilSettPåVentDto
-import no.nav.familie.ba.sak.ekstern.restDomene.tilTotrinnskontrollDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilUtenlandskPeriodebeløpDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilValutakursDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilVedtakDto
@@ -32,7 +31,6 @@ import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagSe
 import no.nav.familie.ba.sak.kjerne.grunnlag.søknad.SøknadGrunnlagService
 import no.nav.familie.ba.sak.kjerne.institusjon.InstitusjonService
 import no.nav.familie.ba.sak.kjerne.strengtfortrolig.StrengtFortroligService
-import no.nav.familie.ba.sak.kjerne.totrinnskontroll.TotrinnskontrollRepository
 import no.nav.familie.ba.sak.kjerne.vedtak.VedtakRepository
 import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingService
@@ -47,7 +45,6 @@ class UtvidetBehandlingService(
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
     private val vilkårsvurderingService: VilkårsvurderingService,
     private val vedtakRepository: VedtakRepository,
-    private val totrinnskontrollRepository: TotrinnskontrollRepository,
     private val vedtaksperiodeService: VedtaksperiodeService,
     private val søknadGrunnlagService: SøknadGrunnlagService,
     private val settPåVentService: SettPåVentService,
@@ -88,9 +85,6 @@ class UtvidetBehandlingService(
 
         val andelerTilkjentYtelse =
             andelTilkjentYtelseRepository.finnAndelerTilkjentYtelseForBehandlinger(listOf(behandling.id))
-
-        val totrinnskontroll =
-            totrinnskontrollRepository.findByBehandlingAndAktiv(behandlingId = behandling.id)
 
         val kompetanser: Collection<Kompetanse> = kompetanseRepository.finnFraBehandlingId(behandlingId)
 
@@ -144,7 +138,6 @@ class UtvidetBehandlingService(
                         .map { it.tilEndretUtbetalingAndelDto() },
                 vedtak = vedtak?.tilVedtakDto(),
                 kompetanser = kompetanser.map { it.tilKompetanseDto() }.sortedByDescending { it.fom },
-                totrinnskontroll = totrinnskontroll?.tilTotrinnskontrollDto(),
                 aktivSettPåVent =
                     settPåVentService
                         .finnAktivSettPåVentPåBehandling(behandlingId = behandlingId)
