@@ -114,8 +114,8 @@ spec:
         - application: populasjonstilgangskontroll
           namespace: tilgangsmaskin
           cluster: prod-gcp
-        - application: familie-ba-infotrygd
-          cluster: prod-fss
+        - application: familie-ba-infotrygd-replika
+          cluster: prod-gcp
         - application: familie-ef-sak
           cluster: prod-gcp
         - application: familie-tilbake
