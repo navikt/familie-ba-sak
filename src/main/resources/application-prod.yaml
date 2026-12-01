@@ -31,8 +31,8 @@ FAMILIE_INTEGRASJONER_GCP_SCOPE: api://prod-gcp.teamfamilie.familie-integrasjone
 
 TILGANGSMASKIN_SCOPE: api://prod-gcp.tilgangsmaskin.populasjonstilgangskontroll/.default
 
-FAMILIE_BA_INFOTRYGD_SCOPE: api://prod-gcp.teamfamilie.familie-ba-infotrygd-replika/.default
-FAMILIE_BA_INFOTRYGD_API_URL: http://familie-ba-infotrygd-replika
+FAMILIE_BA_INFOTRYGD_SCOPE: api://prod-fss.teamfamilie.familie-ba-infotrygd/.default
+FAMILIE_BA_INFOTRYGD_API_URL: https://familie-ba-infotrygd.prod-fss-pub.nais.io
 
 FAMILIE_OPPDRAG_BACKEND_SCOPE: api://prod-gcp.teamfamilie.familie-oppdrag-backend/.default
 
