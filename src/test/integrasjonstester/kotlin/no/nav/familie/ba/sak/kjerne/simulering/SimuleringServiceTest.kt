@@ -19,14 +19,14 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class SimuleringServiceTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val simuleringService: SimuleringService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val simuleringService: SimuleringService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val brevmalService: BrevmalService,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Skal verifisere at simulering blir lagert og oppdatert`() {

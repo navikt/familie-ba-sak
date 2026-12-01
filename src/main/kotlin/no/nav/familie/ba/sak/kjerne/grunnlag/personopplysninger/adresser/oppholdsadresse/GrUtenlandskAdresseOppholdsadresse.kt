@@ -59,7 +59,7 @@ data class GrUtenlandskAdresseOppholdsadresse(
         val postkode = postkode?.let { ", $it" } ?: ""
         val bySted = bySted?.let { ", $it" } ?: ""
         val regionDistriktOmraade = regionDistriktOmraade?.let { ", $it" } ?: ""
-        val landkode = landkode?.let { ", $it" } ?: ""
+        val landkode = landkode.let { ", $it" }
         return adressenavnNummer?.let {
             "$adressenavnNummer$bygningEtasjeLeilighet$postboks$postkode$bySted$regionDistriktOmraade$landkode"
         } ?: "Ukjent utenlandsk adresse$landkode"

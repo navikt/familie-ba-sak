@@ -15,10 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class BehandlingSøknadsinfoRepositoryTest(
-    @Autowired private val behandlingSøknadsinfoRepository: BehandlingSøknadsinfoRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingSøknadsinfoRepository: BehandlingSøknadsinfoRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `save lagrer BehandlingSøknadsinfo`() {

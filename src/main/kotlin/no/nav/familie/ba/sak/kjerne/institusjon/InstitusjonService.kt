@@ -9,9 +9,9 @@ import no.nav.familie.ba.sak.integrasjoner.samhandler.SamhandlerKlient
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakRepository
-import no.nav.familie.kontrakter.ba.tss.Gyldighetsperiode
-import no.nav.familie.kontrakter.ba.tss.SamhandlerAdresse
-import no.nav.familie.kontrakter.ba.tss.SamhandlerInfo
+import no.nav.familie.kontrakter.felles.tss.Gyldighetsperiode
+import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
+import no.nav.familie.kontrakter.felles.tss.SamhandlerInfo
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 

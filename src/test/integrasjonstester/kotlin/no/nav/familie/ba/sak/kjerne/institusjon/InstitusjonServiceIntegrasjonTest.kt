@@ -14,10 +14,10 @@ import java.time.LocalDate
 import java.util.UUID
 
 class InstitusjonServiceIntegrasjonTest(
-    @Autowired private val institusjonsinfoRepository: InstitusjonsinfoRepository,
-    @Autowired private val institusjonService: InstitusjonService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val institusjonsinfoRepository: InstitusjonsinfoRepository,
+    @param:Autowired private val institusjonService: InstitusjonService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `skal lagre og finne Institusjonsinfo for behandlingId`() {

@@ -20,9 +20,9 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.UtdypendeVilkårsvu
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.BOSATT_I_RIKET
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.kontrakter.ba.finnmarkstillegg.KommunerIFinnmarkOgNordTroms
-import no.nav.familie.kontrakter.ba.tss.Gyldighetsperiode
-import no.nav.familie.kontrakter.ba.tss.SamhandlerAdresse
-import no.nav.familie.kontrakter.ba.tss.SamhandlerInfo
+import no.nav.familie.kontrakter.felles.tss.Gyldighetsperiode
+import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
+import no.nav.familie.kontrakter.felles.tss.SamhandlerInfo
 import no.nav.familie.kontrakter.felles.personopplysning.OppholdAnnetSted
 import no.nav.familie.kontrakter.felles.svalbard.SvalbardKommune
 import no.nav.familie.tidslinje.utvidelser.tilPerioder

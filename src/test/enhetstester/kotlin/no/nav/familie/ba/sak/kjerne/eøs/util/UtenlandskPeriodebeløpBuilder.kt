@@ -32,11 +32,11 @@ class UtenlandskPeriodebeløpBuilder(
 
             it?.isDigit() ?: false -> {
                 UtenlandskPeriodebeløp.NULL.copy(
-                    beløp = it?.digitToInt()?.toBigDecimal(),
+                    beløp = it.digitToInt().toBigDecimal(),
                     valutakode = valutakode,
                     intervall = Intervall.MÅNEDLIG,
                     utbetalingsland = utbetalingsland,
-                    kalkulertMånedligBeløp = it?.digitToInt()?.toBigDecimal(),
+                    kalkulertMånedligBeløp = it.digitToInt().toBigDecimal(),
                 )
             }
 

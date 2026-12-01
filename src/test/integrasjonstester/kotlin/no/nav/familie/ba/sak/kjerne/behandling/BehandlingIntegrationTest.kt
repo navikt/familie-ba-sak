@@ -77,31 +77,31 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class BehandlingIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val behandlingRepository: BehandlingRepository,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val personRepository: PersonRepository,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val beregningService: BeregningService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingRepository: VilkårsvurderingRepository,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val saksstatistikkMellomlagringRepository: SaksstatistikkMellomlagringRepository,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
 ) : AbstractSpringIntegrationTest() {
     @BeforeEach

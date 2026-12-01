@@ -17,7 +17,7 @@ import java.time.LocalDate
 
 data class HentPersonFraPdlRequest(
     val ident: String,
-    @Schema(
+    @param:Schema(
         description =
             "Begrunnelse for hvorfor det er ønskelig å slå opp personen via forvalter-endepunktet. " +
                 "Begrunnelsen logges i tilgangsloggen (audit) for sporing, og bør være konkret og " +
@@ -27,19 +27,19 @@ data class HentPersonFraPdlRequest(
         example = "For å feilsøke behandling 12345, trenger vi å forstå hvorfor bostedsadressen ikke er gyldig.",
     )
     val begrunnelse: String,
-    @Schema(example = "false") val visFødselsdato: Boolean = false,
-    @Schema(example = "false") val visNavn: Boolean = false,
-    @Schema(example = "false") val visKjønn: Boolean = false,
-    @Schema(example = "false") val visAdressebeskyttelse: Boolean = false,
-    @Schema(example = "false") val visBostedsadresse: Boolean = false,
-    @Schema(example = "false") val visOppholdsadresse: Boolean = false,
-    @Schema(example = "false") val visHistoriskeIdenter: Boolean = false,
-    @Schema(example = "false") val visDødsfall: Boolean = false,
-    @Schema(example = "false") val visStatsborgerskap: Boolean = false,
-    @Schema(example = "false") val visOpphold: Boolean = false,
-    @Schema(example = "false") val visSivilstand: Boolean = false,
-    @Schema(example = "false") val visDeltBosted: Boolean = false,
-    @Schema(example = "false") val visKontaktinformasjonForDødsbo: Boolean = false,
+    @param:Schema(example = "false") val visFødselsdato: Boolean = false,
+    @param:Schema(example = "false") val visNavn: Boolean = false,
+    @param:Schema(example = "false") val visKjønn: Boolean = false,
+    @param:Schema(example = "false") val visAdressebeskyttelse: Boolean = false,
+    @param:Schema(example = "false") val visBostedsadresse: Boolean = false,
+    @param:Schema(example = "false") val visOppholdsadresse: Boolean = false,
+    @param:Schema(example = "false") val visHistoriskeIdenter: Boolean = false,
+    @param:Schema(example = "false") val visDødsfall: Boolean = false,
+    @param:Schema(example = "false") val visStatsborgerskap: Boolean = false,
+    @param:Schema(example = "false") val visOpphold: Boolean = false,
+    @param:Schema(example = "false") val visSivilstand: Boolean = false,
+    @param:Schema(example = "false") val visDeltBosted: Boolean = false,
+    @param:Schema(example = "false") val visKontaktinformasjonForDødsbo: Boolean = false,
 )
 
 data class ForvalterPersonInfoDto(

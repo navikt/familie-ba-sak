@@ -27,21 +27,21 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class BehandlingServiceIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val beregningService: BeregningService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val behandlingRepository: BehandlingRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test

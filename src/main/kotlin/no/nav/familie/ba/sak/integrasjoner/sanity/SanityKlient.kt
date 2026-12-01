@@ -19,9 +19,9 @@ const val SANITY_BASE_URL = "https://xsrv1mh6.api.sanity.io/v2021-06-07/data/que
 
 @Component
 class SanityKlient(
-    @Value("\${SANITY_DATASET}") private val datasett: String,
-    @Qualifier("utenAuthRestClient") private val restClient: RestClient,
-    @Value("$RETRY_BACKOFF_5000MS") private val retryBackoffDelay: Long,
+    @param:Value("\${SANITY_DATASET}") private val datasett: String,
+    @param:Qualifier("utenAuthRestClient") private val restClient: RestClient,
+    @param:Value(RETRY_BACKOFF_5000MS) private val retryBackoffDelay: Long,
 ) {
     fun hentBegrunnelser(): List<SanityBegrunnelse> {
         val sanityUrl = "$SANITY_BASE_URL/$datasett"

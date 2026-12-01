@@ -47,31 +47,31 @@ import org.springframework.dao.EmptyResultDataAccessException
 import java.time.LocalDate
 
 class SøknadGrunnlagTest(
-    @Autowired
+    @param:Autowired
     private val søknadGrunnlagService: SøknadGrunnlagService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val beregningService: BeregningService,
-    @Autowired
+    @param:Autowired
     private val utvidetBehandlingService: UtvidetBehandlingService,
-    @Autowired
+    @param:Autowired
     private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired
+    @param:Autowired
     private val brevmalService: BrevmalService,
-    @Autowired
+    @param:Autowired
     private val fakeIntegrasjonKlient: FakeIntegrasjonKlient,
-    @Autowired
+    @param:Autowired
     private val personopplysningerService: PersonopplysningerService,
 ) : AbstractSpringIntegrationTest() {
     @Test

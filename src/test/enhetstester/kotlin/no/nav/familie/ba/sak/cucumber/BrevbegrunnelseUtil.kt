@@ -171,7 +171,7 @@ fun parseEøsBegrunnelse(rad: Tabellrad): EØSBegrunnelseData {
             barnasFodselsdatoer = barnasFodselsdatoer,
             antallBarn = antallBarn,
             maalform = målform,
-            gjelderSoker = gjelderSoker ?: false,
+            gjelderSoker = gjelderSoker,
         )
     }
 }

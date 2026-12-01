@@ -17,10 +17,10 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.hamcrest.CoreMatchers.`is` as Is
 
 class KorrigertEtterbetalingRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val korrigertEtterbetalingRepository: KorrigertEtterbetalingRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val korrigertEtterbetalingRepository: KorrigertEtterbetalingRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `finnAktivtKorrigeringPåBehandling skal returnere null dersom det ikke eksisterer en aktiv etterbetaling korrigering på behandling`() {

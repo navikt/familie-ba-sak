@@ -33,21 +33,21 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.domain.Pageable
 
 class FagsakControllerTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val fagsakController: FagsakController,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val mockPersonidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val aktørIdRepository: AktørIdRepository,
-    @Autowired
+    @param:Autowired
     private val personidentRepository: PersonidentRepository,
-    @Autowired
+    @param:Autowired
     private val skyggesakRepository: SkyggesakRepository,
 ) : AbstractSpringIntegrationTest() {
     @BeforeEach

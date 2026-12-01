@@ -18,7 +18,7 @@ import java.util.Objects
  */
 @Embeddable
 class PersonIdent(
-    @JsonProperty("id")
+    @param:JsonProperty("id")
     @Column(name = "person_ident", updatable = false, length = 50)
     val ident: String,
 ) : Comparable<PersonIdent> {

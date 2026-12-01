@@ -44,33 +44,33 @@ import java.util.Properties
 
 @ActiveProfiles("snike-i-koen-test-config")
 class SnikeIKøenIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
-    @Autowired
+    @param:Autowired
     private val autovedtakStegService: AutovedtakStegService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val brevmalService: BrevmalService,
-    @Autowired
+    @param:Autowired
     private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired
+    @param:Autowired
     private val behandlingRepository: BehandlingRepository,
-    @Autowired
+    @param:Autowired
     private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
-    @Autowired
+    @param:Autowired
     private val journalførVedtaksbrevTask: JournalførVedtaksbrevTask,
-    @Autowired
+    @param:Autowired
     private val distribuerDokumentTask: DistribuerDokumentTask,
-    @Autowired
+    @param:Autowired
     private val ferdigstillBehandlingTask: FerdigstillBehandlingTask,
-    @Autowired
+    @param:Autowired
     private val loggRepository: LoggRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test

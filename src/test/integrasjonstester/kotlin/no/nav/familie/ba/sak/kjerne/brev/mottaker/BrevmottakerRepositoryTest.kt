@@ -16,11 +16,11 @@ import org.springframework.jdbc.core.JdbcTemplate
 import java.time.LocalDateTime
 
 class BrevmottakerRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val brevmottakerRepository: BrevmottakerRepository,
-    @Autowired private val jdbcTemplate: JdbcTemplate,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val brevmottakerRepository: BrevmottakerRepository,
+    @param:Autowired private val jdbcTemplate: JdbcTemplate,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class FinnBrevmottakerePåBehandling {

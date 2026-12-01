@@ -14,8 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
 
 class MinsideAktiveringRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val minsideAktiveringRepository: MinsideAktiveringRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val minsideAktiveringRepository: MinsideAktiveringRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class FindByAktør {

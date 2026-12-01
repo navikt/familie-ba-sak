@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.core.env.Environment
 
 class EnvServiceTest(
-    @Autowired
+    @param:Autowired
     private val environment: Environment,
 ) : AbstractSpringIntegrationTest() {
     @Test

@@ -23,11 +23,11 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class PersonopplysningGrunnlagSlettingTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired private val entityManager: EntityManager,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired private val entityManager: EntityManager,
 ) : AbstractSpringIntegrationTest() {
     @Test
     @Transactional

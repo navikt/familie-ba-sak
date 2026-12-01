@@ -31,15 +31,15 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class LoggServiceTest(
-    @Autowired
+    @param:Autowired
     private val loggService: LoggService,
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val behandlingRepository: BehandlingRepository,
-    @Autowired
+    @param:Autowired
     private val aktørIdRepository: AktørIdRepository,
-    @Autowired
+    @param:Autowired
     private val fagsakRepository: FagsakRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test

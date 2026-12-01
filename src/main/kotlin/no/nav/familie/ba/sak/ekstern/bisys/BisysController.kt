@@ -104,7 +104,7 @@ class BisysController(
 data class BisysUtvidetBarnetrygdRequest(
     @field:Pattern(regexp = PERSONIDENT_REGEX, message = PERSONIDENT_IKKE_GYLDIG_FEILMELDING)
     val personIdent: String,
-    @Schema(implementation = String::class, example = "2020-12-01") val fraDato: LocalDate,
+    @param:Schema(implementation = String::class, example = "2020-12-01") val fraDato: LocalDate,
 )
 
 class BisysUtvidetBarnetrygdResponse(
@@ -113,8 +113,8 @@ class BisysUtvidetBarnetrygdResponse(
 
 data class UtvidetBarnetrygdPeriode(
     val stønadstype: BisysStønadstype,
-    @Schema(implementation = String::class, example = "2020-12") val fomMåned: YearMonth,
-    @Schema(implementation = String::class, example = "2020-12") val tomMåned: YearMonth?,
+    @param:Schema(implementation = String::class, example = "2020-12") val fomMåned: YearMonth,
+    @param:Schema(implementation = String::class, example = "2020-12") val tomMåned: YearMonth?,
     val beløp: Double,
     val manueltBeregnet: Boolean,
     val deltBosted: Boolean? = null,

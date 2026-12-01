@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 
 class SøknadMapperLookupTest(
-    @Autowired private val søknadMapperLookup: SøknadMapper.Lookup,
+    @param:Autowired private val søknadMapperLookup: SøknadMapper.Lookup,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class HentSøknadMapperForVersjon {

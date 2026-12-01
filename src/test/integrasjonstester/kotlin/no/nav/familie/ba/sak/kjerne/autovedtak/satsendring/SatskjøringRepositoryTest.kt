@@ -15,9 +15,9 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 
 class SatskjøringRepositoryTest(
-    @Autowired private val satskjøringRepository: SatskjøringRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val satskjøringRepository: SatskjøringRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `findBySatsTidspunktAndFerdigTidspunktIsNullAndFeiltypeIsNotNull henter satskjøring med riktig tidspunkt og som har feiltype`() {

@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class PersonRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired private val personRepository: PersonRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired private val personRepository: PersonRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `skal hente personer fra grunnlag`() {

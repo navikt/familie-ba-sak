@@ -15,11 +15,11 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class BehandlingsresultatStegIntegrasjonTest(
-    @Autowired private val stegService: StegService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val tilbakekrevingsvedtakMotregningService: TilbakekrevingsvedtakMotregningService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val tilbakekrevingsvedtakMotregningService: TilbakekrevingsvedtakMotregningService,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `skal slette Tilbakekrevingsvedtak motregning hvis behandling ikke lenger gjør avregning`() {

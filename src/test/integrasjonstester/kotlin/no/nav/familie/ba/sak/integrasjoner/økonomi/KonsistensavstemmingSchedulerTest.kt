@@ -13,10 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class KonsistensavstemmingSchedulerTest(
-    @Autowired private val batchService: BatchService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
-    @Autowired private val konsistensavstemmingScheduler: KonsistensavstemmingScheduler,
+    @param:Autowired private val batchService: BatchService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
+    @param:Autowired private val konsistensavstemmingScheduler: KonsistensavstemmingScheduler,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Skal ikke trigge avstemming når det ikke er noen ledige batchkjøringer for dato`() {

@@ -46,15 +46,15 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class PersongrunnlagIntegrationTest(
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingService: BehandlingService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired private val personRepository: PersonRepository,
-    @Autowired private val fakePersonopplysningerService: FakePersonopplysningerService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired private val personRepository: PersonRepository,
+    @param:Autowired private val fakePersonopplysningerService: FakePersonopplysningerService,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Skal lagre dødsfall på person når person er død`() {

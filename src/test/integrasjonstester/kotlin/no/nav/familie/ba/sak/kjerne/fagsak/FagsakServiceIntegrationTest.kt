@@ -34,17 +34,17 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class FagsakServiceIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
 ) : AbstractSpringIntegrationTest() {
     @Test
