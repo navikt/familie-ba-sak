@@ -116,6 +116,8 @@ spec:
           cluster: prod-gcp
         - application: familie-ba-infotrygd-replika
           cluster: prod-gcp
+        - application: familie-ba-infotrygd
+          cluster: prod-fss
         - application: familie-ef-sak
           cluster: prod-gcp
         - application: familie-tilbake
@@ -134,6 +136,7 @@ spec:
         - host: unleash.nais.io
         - host: pdl-api.prod-fss-pub.nais.io
         - host: familie-integrasjoner.prod-fss-pub.nais.io
+        - host: familie-ba-infotrygd.prod-fss-pub.nais.io
         - host: sdw-wsrest.ecb.europa.eu
         - host: data-api.ecb.europa.eu
         - host: teamfamilie-unleash-api.nav.cloud.nais.io
