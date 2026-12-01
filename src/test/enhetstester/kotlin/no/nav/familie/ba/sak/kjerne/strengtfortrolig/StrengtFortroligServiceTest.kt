@@ -634,7 +634,6 @@ class StrengtFortroligServiceTest {
         personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
         endretUtbetalingAndeler = endretUtbetalingAndeler,
         kompetanser = kompetanser,
-        vedtak = null,
         totrinnskontroll = null,
         aktivSettPåVent = null,
         valutakurser = emptyList(),
