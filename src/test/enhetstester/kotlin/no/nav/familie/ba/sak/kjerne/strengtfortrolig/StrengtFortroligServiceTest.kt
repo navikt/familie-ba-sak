@@ -638,7 +638,6 @@ class StrengtFortroligServiceTest {
         aktivSettPåVent = null,
         valutakurser = emptyList(),
         utenlandskePeriodebeløp = emptyList(),
-        brevmottakere = emptyList(),
         søknadMottattDato = null,
         manglendeSvalbardmerking = emptyList(),
         manglendeFinnmarkmerking = null,

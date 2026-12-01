@@ -111,6 +111,8 @@ spec:
         - application: populasjonstilgangskontroll
           namespace: tilgangsmaskin
           cluster: dev-gcp
+        - application: familie-ba-infotrygd-replika
+          cluster: dev-gcp
         - application: familie-ba-infotrygd
           cluster: dev-fss
         - application: familie-ef-sak

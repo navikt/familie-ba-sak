@@ -2,7 +2,7 @@
 
 Erstatter gammel rutine for overføring av barnetrygddata (fra Infotrygd via fil) ifm. med godskrivning av pensjonsopptjening for mottakere av barnetrygd foregående år.
 
-Ble i utgangspunktet kun laget for henting av data fra familie-ba-sak, da man så for seg infotrygdsakene fortsatt ville komme fra gammel løype, men er på forespørsel utvidet til å hente data fra Infotrygd (via [familie-ba-infotrygd](https://github.com/navikt/familie-ba-infotrygd)) i tillegg.
+Ble i utgangspunktet kun laget for henting av data fra familie-ba-sak, da man så for seg infotrygdsakene fortsatt ville komme fra gammel løype, men er på forespørsel utvidet til å hente data fra Infotrygd (via [familie-ba-infotrygd-replika](https://github.com/navikt/familie-ba-infotrygd-replika)) i tillegg.
 
 Domenemodellen er derfor primært tilpasset ba-sak, med høyere detaljnivå enn det man kan tilby med dataene fra Infotrygd, men det er begrensninger som er innforstått (ref. [slack](https://nav-it.slack.com/archives/C04JGFS9A3E/p1692275651280949?thread_ts=1692272606.816909&cid=C04JGFS9A3E))
 
@@ -12,7 +12,7 @@ Domenemodellen er derfor primært tilpasset ba-sak, med høyere detaljnivå enn 
 
 Pensjon starter med å bestille overlevering av alle identer med barnetrygd innenfor et gitt år ved å kalle endepunktet [/api/ekstern/pensjon/bestill-personer-med-barnetrygd/{år}](https://familie-ba-sak.intern.dev.nav.no/swagger-ui/index.html#/pensjon-controller/bestillPersonerMedBarnetrygdForGitt%C3%85rP%C3%A5Kafka) under [PensjonController](PensjonController.kt), som oppretter en [HentAlleIdenterTilPsysTask](../../task/HentAlleIdenterTilPsysTask.kt)
 
-Denne finner først alle identer fra ba-sak med spørringen gitt av `finnIdenterMedLøpendeBarnetrygdForGittÅr` i [AndelTilkjentYtelseRepository](../../kjerne/beregning/domene/AndelTilkjentYtelseRepository.kt), og deretter alle identer fra Infotrygd via integrasjonen mot [/infotrygd/barnetrygd/pensjon](https://familie-ba-infotrygd.intern.dev.nav.no/swagger-ui/index.html#/pensjon-controller/personerMedBarnetrygd) i [InfotrygdBarnetrygdKlient](../../integrasjoner/infotrygd/InfotrygdBarnetrygdKlient.kt). Tasken avslutter så med å publisere alle unike ident-forekomster til kafka-topic'en med navn [aapen-familie-ba-sak-identer-med-barnetrygd](../../../../../../../../../../.nais/kafka/aapen-familie-ba-sak-identer-med-barnetrygd-dev.yaml).
+Denne finner først alle identer fra ba-sak med spørringen gitt av `finnIdenterMedLøpendeBarnetrygdForGittÅr` i [AndelTilkjentYtelseRepository](../../kjerne/beregning/domene/AndelTilkjentYtelseRepository.kt), og deretter alle identer fra Infotrygd via integrasjonen mot [/infotrygd/barnetrygd/pensjon](https://familie-ba-infotrygd-replika.intern.dev.nav.no/swagger-ui/index.html#/pensjon-controller/personerMedBarnetrygd) i [InfotrygdBarnetrygdKlient](../../integrasjoner/infotrygd/InfotrygdBarnetrygdKlient.kt). Tasken avslutter så med å publisere alle unike ident-forekomster til kafka-topic'en med navn [aapen-familie-ba-sak-identer-med-barnetrygd](../../../../../../../../../../.nais/kafka/aapen-familie-ba-sak-identer-med-barnetrygd-dev.yaml).
 
 I dev-miljø er det en [funksjonsbryter](https://teamfamilie-unleash-web.iap.nav.cloud.nais.io/projects/default/features/familie-ba-sak.hent-identer-til-psys-fra-infotrygd) som styrer om det skal inkluderes data fra Infotrygd 
 eller ikke. Det er fordi det returneres ekte fødselsnumre derfra, siden `infotrygd_baq` basen stort sett bare er en kopi av `infotrygd_bap`. Den bør helst være avskrudd med mindre Pensjon etterlyser å få teste med bryteren på, siden kjøringer med sensitive data kun gjøres fra et bestemt testmiljø.
@@ -74,8 +74,8 @@ Feltet er alltid `true`/`false` for perioder fra ba-sak og `null` for perioder f
 
 [Swagger - familie-ba-sak (dev)](https://familie-ba-sak.intern.dev.nav.no/swagger-ui/index.html#/pensjon-controller)
 
-[Swagger - familie-ba-infotrygd (dev)](https://familie-ba-infotrygd.intern.dev.nav.no/swagger-ui/index.html#/pensjon-controller)
+[Swagger - familie-ba-infotrygd-replika (dev)](https://familie-ba-infotrygd-replika.intern.dev.nav.no/swagger-ui/index.html#/pensjon-controller)
 
 [Koden som henter barnetrygd fra ba-sak](PensjonService.kt)
 
-[Koden som henter barnetrygd fra infotrygd](https://github.com/navikt/familie-ba-infotrygd/blob/main/src/main/kotlin/no/nav/familie/ba/infotrygd/service/BarnetrygdService.kt#L171)
+[Koden som henter barnetrygd fra infotrygd](https://github.com/navikt/familie-ba-infotrygd-replika/blob/main/src/main/kotlin/no/nav/familie/ba/infotrygd/replika/service/BarnetrygdService.kt)

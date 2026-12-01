@@ -368,7 +368,7 @@ class UtbetalingsTidslinjeServiceTest {
             val revurderingPeriode3Kjede1 =
                 lagUtbetalingsperiode(
                     fom = førstegangsBehandlingPeriode1Kjede1.vedtakdatoFom,
-                    tom = førstegangsBehandlingPeriode1Kjede1.vedtakdatoTom.plusMonths(1),
+                    tom = førstegangsBehandlingPeriode1Kjede1.vedtakdatoTom!!.plusMonths(1),
                     periodeId = 3,
                     forrigePeriodeId = 1,
                     behandlingId = revurdering.id,
@@ -427,7 +427,7 @@ class UtbetalingsTidslinjeServiceTest {
             val revurderingOpphørFeilPeriodeIdPeriode1Kjede1 =
                 lagUtbetalingsperiode(
                     fom = førstegangsBehandlingPeriode1Kjede1.vedtakdatoFom,
-                    tom = førstegangsBehandlingPeriode1Kjede1.vedtakdatoTom,
+                    tom = førstegangsBehandlingPeriode1Kjede1.vedtakdatoTom!!,
                     periodeId = 0,
                     forrigePeriodeId = null,
                     behandlingId = revurderingOpphørFeilPeriodeId.id,

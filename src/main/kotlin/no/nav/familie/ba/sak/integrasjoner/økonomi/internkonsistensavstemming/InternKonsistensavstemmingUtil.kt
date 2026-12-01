@@ -97,7 +97,7 @@ private fun Utbetalingsperiode.tilBeløpstidslinje(): Tidslinje<BigDecimal> =
         Periode(
             verdi = this.sats,
             fom = this.vedtakdatoFom.førsteDagIInneværendeMåned(),
-            tom = this.vedtakdatoTom.sisteDagIMåned(),
+            tom = this.vedtakdatoTom?.sisteDagIMåned(),
         ),
     ).tilTidslinje()
 
@@ -111,7 +111,7 @@ private fun List<AndelTilkjentYtelse>.tilBeløpstidslinje(): Tidslinje<BigDecima
             )
         }.tilTidslinje()
 
-private fun List<Utbetalingsperiode>.tilTidStrenger() = this.map { "${it.vedtakdatoFom.toYearMonth()} til ${it.vedtakdatoTom.toYearMonth()}" }.slåSammen()
+private fun List<Utbetalingsperiode>.tilTidStrenger() = this.map { "${it.vedtakdatoFom.toYearMonth()} til ${it.vedtakdatoTom?.toYearMonth() ?: "løpende"}" }.slåSammen()
 
 private sealed interface AndelOgOppdragForskjell
 
