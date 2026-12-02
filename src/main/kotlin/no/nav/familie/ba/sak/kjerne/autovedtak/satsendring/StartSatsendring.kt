@@ -150,9 +150,7 @@ class StartSatsendring(
             )
 
         when (resultatSatsendringBehandling) {
-            SatsendringSvar.SATSENDRING_KJØRT_OK -> {
-                Unit
-            }
+            SatsendringSvar.SATSENDRING_KJØRT_OK -> {}
 
             SatsendringSvar.SATSENDRING_ER_ALLEREDE_UTFØRT -> {
                 throw FunksjonellFeil("Satsendring er allerede gjennomført på fagsaken. Last inn siden på nytt for å få opp siste behandling.")

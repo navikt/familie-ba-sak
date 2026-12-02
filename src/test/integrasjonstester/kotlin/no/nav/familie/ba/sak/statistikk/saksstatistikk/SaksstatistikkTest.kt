@@ -33,15 +33,15 @@ import org.springframework.test.context.ActiveProfiles
 
 @ActiveProfiles("mock-leader-client")
 class SaksstatistikkTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val fagsakController: FagsakController,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val saksstatistikkMellomlagringRepository: SaksstatistikkMellomlagringRepository,
-    @Autowired
+    @param:Autowired
     private val fakeLeaderClientService: FakeLeaderClientService,
 ) : AbstractSpringIntegrationTest() {
     private lateinit var saksstatistikkScheduler: SaksstatistikkScheduler

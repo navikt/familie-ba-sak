@@ -24,8 +24,8 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class EndretUtbetalingAndelTest(
-    @Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
 ) : AbstractVerdikjedetest() {
     @Test
     fun `Skal teste at endret utbetalingsandel overskriver eksisterende utbetalingsandel`() {

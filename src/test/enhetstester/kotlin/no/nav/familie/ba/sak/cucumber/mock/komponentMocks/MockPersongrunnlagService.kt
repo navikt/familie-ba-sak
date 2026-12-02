@@ -40,7 +40,6 @@ fun mockPersongrunnlagService(dataFraCucumber: VedtaksperioderOgBegrunnelserStep
     every { persongrunnlagService.oppdaterAdresserPåPersoner(any()) } answers {
         val personopplysningGrunnlag = firstArg<PersonopplysningGrunnlag>()
         dataFraCucumber.persongrunnlag[personopplysningGrunnlag.behandlingId] = personopplysningGrunnlag
-        personopplysningGrunnlag
     }
     every { persongrunnlagService.lagreOgSlettGammelt(any()) } answers {
         val personopplysningGrunnlag = firstArg<PersonopplysningGrunnlag>()
@@ -52,7 +51,7 @@ fun mockPersongrunnlagService(dataFraCucumber: VedtaksperioderOgBegrunnelserStep
         val aktør = firstArg<Aktør>()
         val barnFraInneværendeBehandling = secondArg<List<Aktør>>()
         val behandling = thirdArg<Behandling>()
-        val barnFraForrigeBehandling = args[4] as List<Aktør>
+        val barnFraForrigeBehandling = arg<List<Aktør>>(4)
 
         val personopplysningGrunnlag = PersonopplysningGrunnlag(behandlingId = behandling.id)
 

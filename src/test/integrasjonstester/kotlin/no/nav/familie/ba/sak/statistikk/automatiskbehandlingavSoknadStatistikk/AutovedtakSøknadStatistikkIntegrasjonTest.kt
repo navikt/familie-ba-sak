@@ -10,8 +10,8 @@ import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 
 class AutovedtakSøknadStatistikkIntegrasjonTest(
-    @Autowired private val statistikkService: AutovedtakSøknadStatistikkService,
-    @Autowired private val repository: AutomatiskBehandlingAvSøknadStatistikkRepository,
+    @param:Autowired private val statistikkService: AutovedtakSøknadStatistikkService,
+    @param:Autowired private val repository: AutomatiskBehandlingAvSøknadStatistikkRepository,
     @Autowired transactionManager: PlatformTransactionManager,
 ) : AbstractSpringIntegrationTest() {
     private val transactionTemplate = TransactionTemplate(transactionManager)

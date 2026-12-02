@@ -42,9 +42,7 @@ fun erForskjellMellomAndelerOgOppdrag(
             )
         }
 
-        is IngenForskjell -> {
-            Unit
-        }
+        is IngenForskjell -> {}
     }
 
     return forskjellMellomAndeleneOgUtbetalingsoppdraget !is IngenForskjell

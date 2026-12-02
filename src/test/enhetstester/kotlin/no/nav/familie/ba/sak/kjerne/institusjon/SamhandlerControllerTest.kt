@@ -13,11 +13,11 @@ import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.KodeverkService
 import no.nav.familie.ba.sak.integrasjoner.organisasjon.OrganisasjonService
 import no.nav.familie.ba.sak.integrasjoner.samhandler.SamhandlerKlient
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
-import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
-import no.nav.familie.kontrakter.felles.tss.SøkSamhandlerInfo
 import no.nav.familie.kontrakter.felles.organisasjon.Gyldighetsperiode
 import no.nav.familie.kontrakter.felles.organisasjon.Organisasjon
 import no.nav.familie.kontrakter.felles.organisasjon.OrganisasjonAdresse
+import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
+import no.nav.familie.kontrakter.felles.tss.SøkSamhandlerInfo
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested

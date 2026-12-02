@@ -40,7 +40,7 @@ import tools.jackson.module.kotlin.readValue
     "mock-unleash",
 )
 class RolletilgangTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
 ) : WebSpringAuthTestRunner() {
     @Test

@@ -31,17 +31,67 @@ class PdlGraphqlTest {
             mapper.readValue<PdlBaseResponse<PdlHentPersonResponse>>(File(getFile("pdl/pdlOkResponse.json")))
 
         // Assert
-        assertThat(resp.data.person!!.foedselsdato.first().foedselsdato).isEqualTo("1955-09-13")
-        assertThat(resp.data.person.navn.first().fornavn).isEqualTo("ENGASJERT")
-        assertThat(resp.data.person.navn.first().metadata.master.uppercase()).isEqualTo("PDL")
-        assertThat(resp.data.person.kjoenn.first().kjoenn.toString()).isEqualTo("MANN")
-        assertThat(resp.data.person.forelderBarnRelasjon.first().relatertPersonsIdent).isEqualTo("12345678910")
-        assertThat(resp.data.person.forelderBarnRelasjon.first().relatertPersonsRolle.toString()).isEqualTo("BARN")
-        assertThat(resp.data.person.sivilstand.first().type).isEqualTo(SIVILSTANDTYPE.UGIFT)
-        assertThat(resp.data.person.bostedsadresse.first().vegadresse?.husnummer).isEqualTo("3")
-        assertThat(resp.data.person.bostedsadresse.first().vegadresse?.matrikkelId).isEqualTo(1234)
-        assertNull(resp.data.person.bostedsadresse.first().matrikkeladresse)
-        assertNull(resp.data.person.bostedsadresse.first().ukjentBosted)
+        assertThat(
+            resp.data.person!!
+                .foedselsdato
+                .first()
+                .foedselsdato,
+        ).isEqualTo("1955-09-13")
+        assertThat(
+            resp.data.person.navn
+                .first()
+                .fornavn,
+        ).isEqualTo("ENGASJERT")
+        assertThat(
+            resp.data.person.navn
+                .first()
+                .metadata.master
+                .uppercase(),
+        ).isEqualTo("PDL")
+        assertThat(
+            resp.data.person.kjoenn
+                .first()
+                .kjoenn
+                .toString(),
+        ).isEqualTo("MANN")
+        assertThat(
+            resp.data.person.forelderBarnRelasjon
+                .first()
+                .relatertPersonsIdent,
+        ).isEqualTo("12345678910")
+        assertThat(
+            resp.data.person.forelderBarnRelasjon
+                .first()
+                .relatertPersonsRolle
+                .toString(),
+        ).isEqualTo("BARN")
+        assertThat(
+            resp.data.person.sivilstand
+                .first()
+                .type,
+        ).isEqualTo(SIVILSTANDTYPE.UGIFT)
+        assertThat(
+            resp.data.person.bostedsadresse
+                .first()
+                .vegadresse
+                ?.husnummer,
+        ).isEqualTo("3")
+        assertThat(
+            resp.data.person.bostedsadresse
+                .first()
+                .vegadresse
+                ?.matrikkelId,
+        ).isEqualTo(1234)
+        assertNull(
+            resp.data.person.bostedsadresse
+                .first()
+                .matrikkeladresse,
+        )
+        assertNull(
+            resp.data.person.bostedsadresse
+                .first()
+                .ukjentBosted,
+        )
         assertThat(resp.errorMessages()).isEqualTo("")
     }
 
@@ -68,8 +118,17 @@ class PdlGraphqlTest {
             )
 
         // Assert
-        assertThat(resp.data.person!!.forelderBarnRelasjon.first().relatertPersonsRolle).isEqualTo(FORELDERBARNRELASJONROLLE.BARN)
-        assertThat(resp.data.person.forelderBarnRelasjon.first().relatertPersonsIdent).isEqualTo("32345678901")
+        assertThat(
+            resp.data.person!!
+                .forelderBarnRelasjon
+                .first()
+                .relatertPersonsRolle,
+        ).isEqualTo(FORELDERBARNRELASJONROLLE.BARN)
+        assertThat(
+            resp.data.person.forelderBarnRelasjon
+                .first()
+                .relatertPersonsIdent,
+        ).isEqualTo("32345678901")
     }
 
     @Test
@@ -79,8 +138,19 @@ class PdlGraphqlTest {
             mapper.readValue<PdlBaseResponse<PdlHentPersonResponse>>(File(getFile("pdl/pdlMatrikkelAdresseOkResponse.json")))
 
         // Assert
-        assertThat(resp.data.person!!.bostedsadresse.first().matrikkeladresse?.postnummer).isEqualTo("0274")
-        assertThat(resp.data.person.bostedsadresse.first().matrikkeladresse?.matrikkelId).isEqualTo(2147483649)
+        assertThat(
+            resp.data.person!!
+                .bostedsadresse
+                .first()
+                .matrikkeladresse
+                ?.postnummer,
+        ).isEqualTo("0274")
+        assertThat(
+            resp.data.person.bostedsadresse
+                .first()
+                .matrikkeladresse
+                ?.matrikkelId,
+        ).isEqualTo(2147483649)
     }
 
     @Test
