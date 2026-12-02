@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired
 
 @Tag("integration")
 class FeatureToggleServiceTest(
-    @Autowired
+    @param:Autowired
     private val featureToggleService: FeatureToggleService,
 ) : AbstractSpringIntegrationTest() {
     @Test

@@ -14,15 +14,15 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class RegistrerPersongrunnlagTest(
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val mockPersonopplysningerService: PersonopplysningerService,
 ) : AbstractSpringIntegrationTest() {
     @Test

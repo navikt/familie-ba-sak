@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class FagsakIntegrationTest(
-    @Autowired
+    @param:Autowired
     val fagsakService: FagsakService,
 ) : AbstractSpringIntegrationTest() {
     @Test

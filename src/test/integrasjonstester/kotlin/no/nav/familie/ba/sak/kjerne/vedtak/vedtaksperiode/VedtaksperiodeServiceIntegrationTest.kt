@@ -37,21 +37,21 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 
 class VedtaksperiodeServiceIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
-    @Autowired
+    @param:Autowired
     private val vedtaksperiodeRepository: VedtaksperiodeRepository,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired
+    @param:Autowired
     private val brevmalService: BrevmalService,
 ) : AbstractSpringIntegrationTest() {
     private fun kjørFørstegangsbehandlingOgRevurderingÅrligKontroll(): Behandling {

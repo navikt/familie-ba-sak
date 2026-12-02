@@ -38,7 +38,7 @@ data class VilkårResultatDto(
     val erVurdert: Boolean = false,
     val erAutomatiskVurdert: Boolean = false,
     val erEksplisittAvslagPåSøknad: Boolean? = null,
-    @JsonDeserialize(using = IVedtakBegrunnelseDeserializer::class)
+    @param:JsonDeserialize(using = IVedtakBegrunnelseDeserializer::class)
     val avslagBegrunnelser: List<IVedtakBegrunnelse>? = emptyList(),
     val vurderesEtter: Regelverk? = null,
     val utdypendeVilkårsvurderinger: List<UtdypendeVilkårsvurdering> = emptyList(),

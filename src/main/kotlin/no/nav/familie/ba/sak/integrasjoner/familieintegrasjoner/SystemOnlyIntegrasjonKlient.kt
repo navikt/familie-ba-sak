@@ -18,12 +18,12 @@ import java.time.LocalDate
 
 @Component
 class SystemOnlyIntegrasjonKlient(
-    @Value("\${FAMILIE_INTEGRASJONER_API_URL}") private val integrasjonFssUri: URI,
-    @Qualifier("integrasjonerM2mRestClient") private val restClientFss: RestClient,
-    @Value("\${FAMILIE_INTEGRASJONER_GCP_API_URL}") private val integrasjonGcpUri: URI,
-    @Qualifier("integrasjonerGcpM2mRestClient") private val restClientGcp: RestClient,
+    @param:Value("\${FAMILIE_INTEGRASJONER_API_URL}") private val integrasjonFssUri: URI,
+    @param:Qualifier("integrasjonerM2mRestClient") private val restClientFss: RestClient,
+    @param:Value("\${FAMILIE_INTEGRASJONER_GCP_API_URL}") private val integrasjonGcpUri: URI,
+    @param:Qualifier("integrasjonerGcpM2mRestClient") private val restClientGcp: RestClient,
     private val featureToggleService: FeatureToggleService,
-    @Value("$RETRY_BACKOFF_5000MS") private val retryBackoffDelay: Long,
+    @param:Value("$RETRY_BACKOFF_5000MS") private val retryBackoffDelay: Long,
 ) {
     private fun hentIntegrasjonKlient(): Pair<URI, RestClient> =
         if (featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false)) {

@@ -25,7 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class HenleggelseTest(
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
 ) : AbstractVerdikjedetest() {
     val scenarioDto =
         ScenarioDto(

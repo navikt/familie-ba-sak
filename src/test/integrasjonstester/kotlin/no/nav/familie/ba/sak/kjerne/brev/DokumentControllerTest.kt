@@ -16,9 +16,9 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 
 class DokumentControllerTest(
-    @Autowired
+    @param:Autowired
     private val dokumentService: DokumentService,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
 ) : AbstractSpringIntegrationTest() {
     private val mockDokumentGenereringService: DokumentGenereringService = mockk()

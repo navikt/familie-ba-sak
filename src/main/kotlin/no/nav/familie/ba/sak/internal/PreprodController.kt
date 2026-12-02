@@ -25,10 +25,10 @@ class PreprodController(
     private val testVerktøyService: TestVerktøyService,
     private val tilgangService: TilgangService,
     private val environment: Environment,
-    @Qualifier("shortCache")
+    @param:Qualifier("shortCache")
     private val shortCacheManager: CacheManager,
-    @Value("\${APP_BRANCH:ukjent}") private val branch: String,
-    @Value("\${APP_VERSION:ukjent}") private val versjon: String,
+    @param:Value("\${APP_BRANCH:ukjent}") private val branch: String,
+    @param:Value("\${APP_VERSION:ukjent}") private val versjon: String,
 ) {
     @GetMapping("/versjonsinfo")
     fun hentVersjonsinfo(): ResponseEntity<Ressurs<VersjonsinfoDto>> = ResponseEntity.ok(Ressurs.success(VersjonsinfoDto(branch = branch, versjon = versjon)))

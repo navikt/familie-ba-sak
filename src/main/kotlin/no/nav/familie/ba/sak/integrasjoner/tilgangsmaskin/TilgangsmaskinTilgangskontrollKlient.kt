@@ -16,7 +16,7 @@ import java.net.URI
 
 @Component
 class TilgangsmaskinTilgangskontrollKlient(
-    @Value("\${TILGANGSMASKIN_API_URL}") private val tilgangsmaskinUri: URI,
+    @param:Value("\${TILGANGSMASKIN_API_URL}") private val tilgangsmaskinUri: URI,
     private val tilgangsmaskinKlient: TilgangsmaskinKlient,
 ) {
     fun sjekkTilgangTilPersoner(personIdenter: Set<String>): List<PersonTilgang> {

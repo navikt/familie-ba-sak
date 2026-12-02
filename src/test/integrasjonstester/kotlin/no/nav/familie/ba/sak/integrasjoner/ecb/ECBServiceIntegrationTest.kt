@@ -22,7 +22,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 class ECBServiceIntegrationTest(
-    @Autowired private val ecbValutakursCacheRepository: ECBValutakursCacheRepository,
+    @param:Autowired private val ecbValutakursCacheRepository: ECBValutakursCacheRepository,
 ) : AbstractSpringIntegrationTest() {
     private val ecbValutakursRestKlient = mockk<ECBValutakursRestKlient>()
 

@@ -43,7 +43,7 @@ fun erForskjellMellomAndelerOgOppdrag(
         }
 
         is IngenForskjell -> {
-            Unit
+            // Ingen forskjell å logge
         }
     }
 

@@ -28,7 +28,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 class FerdigstiltBehandlingForPensjonTaskIntegrasjonTest(
-    @Autowired private val ferdigstiltBehandlingForPensjonRepository: FerdigstiltBehandlingForPensjonRepository,
+    @param:Autowired private val ferdigstiltBehandlingForPensjonRepository: FerdigstiltBehandlingForPensjonRepository,
     @Autowired transactionManager: PlatformTransactionManager,
 ) : AbstractSpringIntegrationTest() {
     private val transactionTemplate = TransactionTemplate(transactionManager)

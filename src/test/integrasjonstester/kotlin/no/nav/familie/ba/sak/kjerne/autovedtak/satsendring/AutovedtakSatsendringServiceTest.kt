@@ -51,17 +51,17 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 
 class AutovedtakSatsendringServiceTest(
-    @Autowired private val jdbcTemplate: JdbcTemplate,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingService: BehandlingService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val autovedtakSatsendringService: AutovedtakSatsendringService,
-    @Autowired private val satskjøringRepository: SatskjøringRepository,
-    @Autowired private val settPåVentService: SettPåVentService,
-    @Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val registrerPersongrunnlag: RegistrerPersongrunnlag,
-    @Autowired private val satsendringService: SatsendringService,
+    @param:Autowired private val jdbcTemplate: JdbcTemplate,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val autovedtakSatsendringService: AutovedtakSatsendringService,
+    @param:Autowired private val satskjøringRepository: SatskjøringRepository,
+    @param:Autowired private val settPåVentService: SettPåVentService,
+    @param:Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val registrerPersongrunnlag: RegistrerPersongrunnlag,
+    @param:Autowired private val satsendringService: SatsendringService,
 ) : AbstractSpringIntegrationTest() {
     private lateinit var fagsak: Fagsak
     private lateinit var aktørBarn: Aktør

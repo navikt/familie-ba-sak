@@ -54,15 +54,15 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class RestartAvSmåbarnstilleggTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val efSakRestKlient: FakeEfSakRestKlient,
-    @Autowired private val restartAvSmåbarnstilleggService: RestartAvSmåbarnstilleggService,
-    @Autowired private val brevmalService: BrevmalService,
-    @Autowired private val autovedtakSatsendringService: AutovedtakSatsendringService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val efSakRestKlient: FakeEfSakRestKlient,
+    @param:Autowired private val restartAvSmåbarnstilleggService: RestartAvSmåbarnstilleggService,
+    @param:Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val autovedtakSatsendringService: AutovedtakSatsendringService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
 ) : AbstractVerdikjedetest() {
     private val barnFødselsdato: LocalDate = LocalDate.now().minusYears(2)
 

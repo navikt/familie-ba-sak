@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class BehandlingHentOgPersisterServiceIntegrationTest(
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val fagsakService: FagsakService,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `skal hente aktiv fødselsnummere`() {

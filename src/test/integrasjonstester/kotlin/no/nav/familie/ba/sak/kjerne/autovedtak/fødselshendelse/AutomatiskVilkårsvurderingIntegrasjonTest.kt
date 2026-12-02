@@ -24,9 +24,9 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class AutomatiskVilkårsvurderingIntegrasjonTest(
-    @Autowired val stegService: StegService,
-    @Autowired val persongrunnlagService: PersongrunnlagService,
-    @Autowired val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired val stegService: StegService,
+    @param:Autowired val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Ikke bosatt i riket, skal ikke passere vilkår`() {

@@ -24,12 +24,12 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDateTime.now
 
 class StønadsstatistikkServiceIntegrasjonsTest(
-    @Autowired private val stønadsstatistikkService: StønadsstatistikkService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val persongrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired private val vedtakRepository: VedtakRepository,
+    @param:Autowired private val stønadsstatistikkService: StønadsstatistikkService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val persongrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired private val vedtakRepository: VedtakRepository,
 ) : AbstractSpringIntegrationTest() {
     @Autowired
     private lateinit var tilkjentYtelseRepository: TilkjentYtelseRepository

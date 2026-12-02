@@ -29,11 +29,11 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.util.UUID
 
 class EksternKlageControllerTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val eksternBehandlingRelasjonRepository: EksternBehandlingRelasjonRepository,
-    @Autowired private val klageService: KlageService,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val eksternBehandlingRelasjonRepository: EksternBehandlingRelasjonRepository,
+    @param:Autowired private val klageService: KlageService,
 ) : AbstractSpringIntegrationTest() {
     private val tilgangService = mockk<TilgangService>()
     private val eksternKlageController =

@@ -15,10 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.YearMonth
 
 class KompetanseRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val kompetanseRepository: KompetanseRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val kompetanseRepository: KompetanseRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Skal lagre flere kompetanser med gjenbruk av flere aktører`() {

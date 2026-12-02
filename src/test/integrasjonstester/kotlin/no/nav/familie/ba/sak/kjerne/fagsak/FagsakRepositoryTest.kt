@@ -32,13 +32,13 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 
 class FagsakRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
-    @Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired private val taskService: TaskService,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
+    @param:Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
+    @param:Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired private val taskService: TaskService,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class FinnFagsakerSomSkalAvsluttes {

@@ -15,8 +15,8 @@ import org.junit.jupiter.api.assertDoesNotThrow
 import org.springframework.beans.factory.annotation.Autowired
 
 class BehandlingStateTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class AktivBehandling {

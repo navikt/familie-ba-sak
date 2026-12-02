@@ -151,7 +151,7 @@ class StartSatsendring(
 
         when (resultatSatsendringBehandling) {
             SatsendringSvar.SATSENDRING_KJØRT_OK -> {
-                Unit
+                // Satsendringen er gjennomført, ingen feil å kaste
             }
 
             SatsendringSvar.SATSENDRING_ER_ALLEREDE_UTFØRT -> {

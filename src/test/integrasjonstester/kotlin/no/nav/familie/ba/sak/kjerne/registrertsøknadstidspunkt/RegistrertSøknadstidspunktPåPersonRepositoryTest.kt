@@ -17,10 +17,10 @@ import org.springframework.dao.DataIntegrityViolationException
 import java.time.LocalDate
 
 class RegistrertSøknadstidspunktPåPersonRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val registrertSøknadstidspunktRepository: RegistrertSøknadstidspunktPåPersonRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val registrertSøknadstidspunktRepository: RegistrertSøknadstidspunktPåPersonRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class FindByBehandlingIdTest {

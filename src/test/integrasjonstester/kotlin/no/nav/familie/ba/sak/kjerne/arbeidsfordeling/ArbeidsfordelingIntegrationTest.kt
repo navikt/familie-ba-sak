@@ -30,15 +30,15 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate.now
 
 class ArbeidsfordelingIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val arbeidsfordelingService: ArbeidsfordelingService,
-    @Autowired
+    @param:Autowired
     private val fakeIntegrasjonKlient: FakeIntegrasjonKlient,
-    @Autowired
+    @param:Autowired
     private val oppgaveService: OppgaveService,
 ) : AbstractSpringIntegrationTest() {
     @Test

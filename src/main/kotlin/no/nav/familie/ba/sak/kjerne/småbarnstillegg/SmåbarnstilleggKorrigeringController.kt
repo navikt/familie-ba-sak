@@ -69,7 +69,7 @@ class SmåbarnstilleggController(
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 data class SmåbarnstilleggKorrigeringRequest(
-    @Schema(
+    @param:Schema(
         implementation = String::class,
         example = "2020-12",
     ) val årMåned: YearMonth,

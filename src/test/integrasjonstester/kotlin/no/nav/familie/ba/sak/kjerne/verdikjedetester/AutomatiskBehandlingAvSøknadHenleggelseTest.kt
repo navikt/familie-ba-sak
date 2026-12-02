@@ -32,11 +32,11 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class AutomatiskBehandlingAvSøknadHenleggelseTest(
-    @Autowired private val behandleAutomatiskSøknadTask: BehandleAutomatiskSøknadTask,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val fakeIntegrasjonKlient: FakeIntegrasjonKlient,
-    @Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
-    @Autowired private val automatiskBehandlingAvSøknadStatistikkRepository: AutomatiskBehandlingAvSøknadStatistikkRepository,
+    @param:Autowired private val behandleAutomatiskSøknadTask: BehandleAutomatiskSøknadTask,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val fakeIntegrasjonKlient: FakeIntegrasjonKlient,
+    @param:Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
+    @param:Autowired private val automatiskBehandlingAvSøknadStatistikkRepository: AutomatiskBehandlingAvSøknadStatistikkRepository,
 ) : AbstractVerdikjedetest() {
     @BeforeEach
     fun førHverTest() {

@@ -30,23 +30,23 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class PeriodeOffsetIntegrasjonTest(
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val beregningService: BeregningService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
-    @Autowired
+    @param:Autowired
     private val simuleringService: SimuleringService,
-    @Autowired
+    @param:Autowired
     private val iverksettMotOppdrag: IverksettMotOppdrag,
 ) : AbstractSpringIntegrationTest() {
     @Test

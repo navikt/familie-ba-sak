@@ -20,10 +20,10 @@ import org.springframework.dao.DataIntegrityViolationException
 import java.util.UUID
 
 class EksternBehandlingRelasjonRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val eksternBehandlingRelasjonRepository: EksternBehandlingRelasjonRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val eksternBehandlingRelasjonRepository: EksternBehandlingRelasjonRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class SaveAll {

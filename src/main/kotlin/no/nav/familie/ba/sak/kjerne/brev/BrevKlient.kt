@@ -22,9 +22,9 @@ private val log = LoggerFactory.getLogger(BrevKlient::class.java)
 
 @Component
 class BrevKlient(
-    @Value("\${FAMILIE_BREV_API_URL}") private val familieBrevUri: String,
-    @Value("\${SANITY_DATASET}") private val sanityDataset: String,
-    @Qualifier("utenAuthRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_BREV_API_URL}") private val familieBrevUri: String,
+    @param:Value("\${SANITY_DATASET}") private val sanityDataset: String,
+    @param:Qualifier("utenAuthRestClient") private val restClient: RestClient,
     private val genererTabulærTestService: GenererTabulærTestService,
 ) {
     fun genererBrev(

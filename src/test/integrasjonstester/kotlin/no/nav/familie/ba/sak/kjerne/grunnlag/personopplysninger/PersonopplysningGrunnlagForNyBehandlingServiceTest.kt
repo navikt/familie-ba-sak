@@ -25,17 +25,17 @@ import java.time.YearMonth
 import kotlin.reflect.full.declaredMemberProperties
 
 class PersonopplysningGrunnlagForNyBehandlingServiceTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagForNyBehandlingService: PersonopplysningGrunnlagForNyBehandlingService,
 ) : AbstractSpringIntegrationTest() {
     @Test

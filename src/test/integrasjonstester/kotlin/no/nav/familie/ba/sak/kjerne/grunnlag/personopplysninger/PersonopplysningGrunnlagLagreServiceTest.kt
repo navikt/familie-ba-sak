@@ -15,12 +15,12 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 
 class PersonopplysningGrunnlagLagreServiceTest(
-    @Autowired private val personopplysningGrunnlagLagreService: PersonopplysningGrunnlagLagreService,
-    @Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired private val personRepository: PersonRepository,
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val personopplysningGrunnlagLagreService: PersonopplysningGrunnlagLagreService,
+    @param:Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired private val personRepository: PersonRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `skal lagre grunnlag når behandlingen ikke har grunnlag fra før`() {

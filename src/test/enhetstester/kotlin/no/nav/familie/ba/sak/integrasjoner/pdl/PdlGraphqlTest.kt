@@ -38,68 +38,57 @@ class PdlGraphqlTest {
                 .foedselsdato,
         ).isEqualTo("1955-09-13")
         assertThat(
-            resp.data.person!!
-                .navn
+            resp.data.person.navn
                 .first()
                 .fornavn,
         ).isEqualTo("ENGASJERT")
         assertThat(
-            resp.data.person!!
-                .navn
+            resp.data.person.navn
                 .first()
-                .metadata
-                .master
+                .metadata.master
                 .uppercase(),
         ).isEqualTo("PDL")
         assertThat(
-            resp.data.person!!
-                .kjoenn
+            resp.data.person.kjoenn
                 .first()
                 .kjoenn
                 .toString(),
         ).isEqualTo("MANN")
         assertThat(
-            resp.data.person!!
-                .forelderBarnRelasjon
+            resp.data.person.forelderBarnRelasjon
                 .first()
                 .relatertPersonsIdent,
         ).isEqualTo("12345678910")
         assertThat(
-            resp.data.person!!
-                .forelderBarnRelasjon
+            resp.data.person.forelderBarnRelasjon
                 .first()
                 .relatertPersonsRolle
                 .toString(),
         ).isEqualTo("BARN")
         assertThat(
-            resp.data.person!!
-                .sivilstand
+            resp.data.person.sivilstand
                 .first()
                 .type,
         ).isEqualTo(SIVILSTANDTYPE.UGIFT)
         assertThat(
-            resp.data.person!!
-                .bostedsadresse
+            resp.data.person.bostedsadresse
                 .first()
                 .vegadresse
                 ?.husnummer,
         ).isEqualTo("3")
         assertThat(
-            resp.data.person!!
-                .bostedsadresse
+            resp.data.person.bostedsadresse
                 .first()
                 .vegadresse
                 ?.matrikkelId,
         ).isEqualTo(1234)
         assertNull(
-            resp.data.person!!
-                .bostedsadresse
+            resp.data.person.bostedsadresse
                 .first()
                 .matrikkeladresse,
         )
         assertNull(
-            resp.data.person!!
-                .bostedsadresse
+            resp.data.person.bostedsadresse
                 .first()
                 .ukjentBosted,
         )
@@ -134,12 +123,9 @@ class PdlGraphqlTest {
                 .forelderBarnRelasjon
                 .first()
                 .relatertPersonsRolle,
-        ).isEqualTo(
-            FORELDERBARNRELASJONROLLE.BARN,
-        )
+        ).isEqualTo(FORELDERBARNRELASJONROLLE.BARN)
         assertThat(
-            resp.data.person!!
-                .forelderBarnRelasjon
+            resp.data.person.forelderBarnRelasjon
                 .first()
                 .relatertPersonsIdent,
         ).isEqualTo("32345678901")
@@ -160,8 +146,7 @@ class PdlGraphqlTest {
                 ?.postnummer,
         ).isEqualTo("0274")
         assertThat(
-            resp.data.person!!
-                .bostedsadresse
+            resp.data.person.bostedsadresse
                 .first()
                 .matrikkeladresse
                 ?.matrikkelId,

@@ -15,8 +15,8 @@ import java.util.UUID
 
 @Component
 class KlageKlient(
-    @Qualifier("klageRestClient") private val restClient: RestClient,
-    @Value("\${FAMILIE_KLAGE_URL}") private val familieKlageUri: URI,
+    @param:Qualifier("klageRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_KLAGE_URL}") private val familieKlageUri: URI,
 ) {
     fun opprettKlage(opprettKlagebehandlingRequest: OpprettKlagebehandlingRequest): UUID {
         val uri =

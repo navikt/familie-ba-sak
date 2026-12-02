@@ -14,8 +14,8 @@ import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 
 class FerdigstiltBehandlingForPensjonRepositoryTest(
-    @Autowired private val ferdigstiltBehandlingForPensjonRepository: FerdigstiltBehandlingForPensjonRepository,
-    @Autowired private val jdbcTemplate: JdbcTemplate,
+    @param:Autowired private val ferdigstiltBehandlingForPensjonRepository: FerdigstiltBehandlingForPensjonRepository,
+    @param:Autowired private val jdbcTemplate: JdbcTemplate,
     @Autowired transactionManager: PlatformTransactionManager,
 ) : AbstractSpringIntegrationTest() {
     private val transactionTemplate = TransactionTemplate(transactionManager)
