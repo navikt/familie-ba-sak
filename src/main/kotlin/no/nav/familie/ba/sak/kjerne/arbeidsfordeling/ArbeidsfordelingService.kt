@@ -179,8 +179,10 @@ class ArbeidsfordelingService(
     ): Arbeidsfordelingsenhet =
         if (
             opprinneligArbeidsfordelingsenhet.enhetId == MIDLERTIDIG_ENHET.enhetsnummer &&
-            behandling.opprettetÅrsak == BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD &&
-            behandling.skalBehandlesAutomatisk &&
+            (
+                behandling.opprettetÅrsak == BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD ||
+                    behandling.opprettetÅrsak == BehandlingÅrsak.SØKNAD
+            ) &&
             SikkerhetContext.hentSaksbehandler() == SikkerhetContext.SYSTEM_FORKORTELSE &&
             envService.erPreprod() &&
             featureToggleService.isEnabled(FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD)
