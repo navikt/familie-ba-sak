@@ -17,15 +17,15 @@ import java.time.LocalDateTime
 @Primary
 @TestConfiguration
 class SnikeIKøenServiceTestConfig(
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val loggRepository: LoggRepository,
-    @Autowired
+    @param:Autowired
     private val loggService: LoggService,
-    @Autowired
+    @param:Autowired
     private val påVentService: SettPåVentService,
-    @Autowired
+    @param:Autowired
     private val tilbakestillBehandlingService: TilbakestillBehandlingService,
 ) : SnikeIKøenService(behandlingHentOgPersisterService, påVentService, loggService, tilbakestillBehandlingService) {
     override fun kanSnikeForbi(aktivOgÅpenBehandling: Behandling): Boolean {

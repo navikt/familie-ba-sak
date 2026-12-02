@@ -64,29 +64,29 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class StegServiceIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val totrinnskontrollService: TotrinnskontrollService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired
+    @param:Autowired
     private val oppgaveRepository: OppgaveRepository,
-    @Autowired
+    @param:Autowired
     private val brevmalService: BrevmalService,
 ) : AbstractSpringIntegrationTest() {
     @Test

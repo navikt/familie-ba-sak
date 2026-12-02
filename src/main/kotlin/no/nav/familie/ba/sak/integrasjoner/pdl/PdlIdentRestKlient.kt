@@ -21,7 +21,7 @@ import java.net.URI
 @Component
 class PdlIdentRestKlient(
     @Value("\${PDL_URL}") pdlBaseUrl: URI,
-    @Qualifier("pdlRestClient") private val restClient: RestClient,
+    @param:Qualifier("pdlRestClient") private val restClient: RestClient,
 ) {
     protected val pdlUri = URI.create("$pdlBaseUrl/$PATH_GRAPHQL")
 

@@ -23,7 +23,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 class EndretUtbetalingAndelMedUtvidetAndelTest(
-    @Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
+    @param:Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
 ) : AbstractVerdikjedetest() {
     @Test
     fun `Skal teste at endret utbetalingsandeler for ordinær og utvidet endrer utbetaling for søker og barn`() {

@@ -23,10 +23,10 @@ import java.util.UUID
 // Går mot familie-oppdrag-backend som kjører i GCP.
 @Service
 class OppdragBackendKlient(
-    @Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
+    @param:Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
     private val familieOppdragBackendUri: String,
-    @Qualifier("oppdragBackendRestClient") private val restClient: RestClient,
-    @Value("$RETRY_BACKOFF_5000MS") private val retryBackoffDelay: Long,
+    @param:Qualifier("oppdragBackendRestClient") private val restClient: RestClient,
+    @param:Value(RETRY_BACKOFF_5000MS) private val retryBackoffDelay: Long,
 ) {
     fun hentSimulering(utbetalingsoppdrag: Utbetalingsoppdrag): DetaljertSimuleringResultat {
         val uri = URI.create("$familieOppdragBackendUri/simulering/v1")

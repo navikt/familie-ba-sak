@@ -38,13 +38,13 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class ReduksjonFraForrigeIverksatteBehandlingTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val efSakRestKlient: FakeEfSakRestKlient,
-    @Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val efSakRestKlient: FakeEfSakRestKlient,
+    @param:Autowired private val brevmalService: BrevmalService,
 ) : AbstractVerdikjedetest() {
     private val barnFødselsdato: LocalDate = LocalDate.now().minusYears(2)
 

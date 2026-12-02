@@ -32,19 +32,19 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class FagsakDeltagerServiceIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val fagsakDeltagerService: FagsakDeltagerService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val saksstatistikkMellomlagringRepository: SaksstatistikkMellomlagringRepository,
-    @Autowired
+    @param:Autowired
     private val fakePdlIdentRestKlient: FakePdlIdentRestKlient,
 ) : AbstractSpringIntegrationTest() {
     /*

@@ -14,13 +14,13 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
 
 class TilbakekrevingsvedtakMotregningRepositoryTest(
-    @Autowired
+    @param:Autowired
     private val aktørIdRepository: AktørIdRepository,
-    @Autowired
+    @param:Autowired
     private val fagsakRepository: FagsakRepository,
-    @Autowired
+    @param:Autowired
     private val behandlingRepository: BehandlingRepository,
-    @Autowired
+    @param:Autowired
     private val tilbakekrevingsvedtakMotregningRepository: TilbakekrevingsvedtakMotregningRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested

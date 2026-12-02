@@ -21,12 +21,12 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class OppgaveIntegrationTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingService: BehandlingService,
-    @Autowired private val oppgaveService: OppgaveService,
-    @Autowired private val oppgaveRepository: OppgaveRepository,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val oppgaveService: OppgaveService,
+    @param:Autowired private val oppgaveRepository: OppgaveRepository,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Skal opprette oppgave og ferdigstille oppgave for behandling`() {

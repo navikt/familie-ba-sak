@@ -438,6 +438,7 @@
 
     <build>
         <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
+        <testSourceDirectory>${project.basedir}/src/test/enhetstester/kotlin</testSourceDirectory>
         <finalName>${project.artifactId}</finalName>
 
         <pluginManagement>

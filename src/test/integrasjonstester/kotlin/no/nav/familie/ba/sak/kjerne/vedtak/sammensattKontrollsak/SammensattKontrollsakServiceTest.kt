@@ -16,17 +16,17 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class SammensattKontrollsakServiceTest(
-    @Autowired
+    @param:Autowired
     private val sammensattKontrollsakService: SammensattKontrollsakService,
-    @Autowired
+    @param:Autowired
     private val aktørIdRepository: AktørIdRepository,
-    @Autowired
+    @param:Autowired
     private val fagsakRepository: FagsakRepository,
-    @Autowired
+    @param:Autowired
     private val behandlingRepository: BehandlingRepository,
-    @Autowired
+    @param:Autowired
     private val loggService: LoggService,
-    @Autowired
+    @param:Autowired
     private val sammensattKontrollsakRepository: SammensattKontrollsakRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test

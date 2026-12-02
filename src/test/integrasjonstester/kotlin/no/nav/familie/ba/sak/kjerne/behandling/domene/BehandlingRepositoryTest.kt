@@ -37,14 +37,14 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 
 class BehandlingRepositoryTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val tilkjentRepository: TilkjentYtelseRepository,
-    @Autowired private val valutakursRepository: ValutakursRepository,
-    @Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
-    @Autowired private val utenlandskPeriodebeløpRepository: UtenlandskPeriodebeløpRepository,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val tilkjentRepository: TilkjentYtelseRepository,
+    @param:Autowired private val valutakursRepository: ValutakursRepository,
+    @param:Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
+    @param:Autowired private val utenlandskPeriodebeløpRepository: UtenlandskPeriodebeløpRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class FinnSisteIverksatteBehandling {

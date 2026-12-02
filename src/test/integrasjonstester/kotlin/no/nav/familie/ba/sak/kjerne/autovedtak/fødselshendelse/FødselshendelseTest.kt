@@ -50,19 +50,19 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class FødselshendelseTest(
-    @Autowired private val autovedtakStegService: AutovedtakStegService,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val brevmalService: BrevmalService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val beregningService: BeregningService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val behandleFødselshendelseTask: BehandleFødselshendelseTask,
-    @Autowired private val fakeInfotrygdBarnetrygdKlient: FakeInfotrygdBarnetrygdKlient,
+    @param:Autowired private val autovedtakStegService: AutovedtakStegService,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val beregningService: BeregningService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val behandleFødselshendelseTask: BehandleFødselshendelseTask,
+    @param:Autowired private val fakeInfotrygdBarnetrygdKlient: FakeInfotrygdBarnetrygdKlient,
 ) : AbstractSpringIntegrationTest() {
     private val vegadresseIFinnmark =
         Vegadresse(

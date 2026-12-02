@@ -21,11 +21,11 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.repository.findByIdOrNull
 
 class PatchMergetAktørTaskTest(
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fakePdlIdentRestKlient: FakePdlIdentRestKlient,
-    @Autowired private val aktørMergeLoggRepository: AktørMergeLoggRepository,
-    @Autowired private val entityManager: EntityManager,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fakePdlIdentRestKlient: FakePdlIdentRestKlient,
+    @param:Autowired private val aktørMergeLoggRepository: AktørMergeLoggRepository,
+    @param:Autowired private val entityManager: EntityManager,
 ) : AbstractSpringIntegrationTest() {
     private val patchMergetAktørTask =
         PatchMergetAktørTask(

@@ -15,10 +15,10 @@ import java.time.LocalDate
 import java.time.Month
 
 class RefusjonEøsServiceIT(
-    @Autowired val refusjonEøsService: RefusjonEøsService,
-    @Autowired val aktørIdRepository: AktørIdRepository,
-    @Autowired val fagsakRepository: FagsakRepository,
-    @Autowired val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired val refusjonEøsService: RefusjonEøsService,
+    @param:Autowired val aktørIdRepository: AktørIdRepository,
+    @param:Autowired val fagsakRepository: FagsakRepository,
+    @param:Autowired val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun kanLagreEndreOgSlette() {

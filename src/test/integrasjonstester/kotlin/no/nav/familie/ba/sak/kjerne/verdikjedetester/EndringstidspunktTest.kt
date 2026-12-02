@@ -29,12 +29,12 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class EndringstidspunktTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val brevmalService: BrevmalService,
 ) : AbstractVerdikjedetest() {
     @Test
     fun `Skal filtrere bort alle vedtaksperioder før endringstidspunktet`() {

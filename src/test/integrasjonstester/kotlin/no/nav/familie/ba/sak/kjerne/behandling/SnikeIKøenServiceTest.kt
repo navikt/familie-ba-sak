@@ -38,16 +38,16 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class SnikeIKøenServiceTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired private val hentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val snikeIKøenService: SnikeIKøenService,
-    @Autowired private val settPåVentService: SettPåVentService,
-    @Autowired private val vedtakRepository: VedtakRepository,
-    @Autowired private val vedtaksperiodeHentOgPersisterService: VedtaksperiodeHentOgPersisterService,
-    @Autowired private val arbeidsfordelingPåBehandlingRepository: ArbeidsfordelingPåBehandlingRepository,
-    @Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
+    @param:Autowired private val hentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val snikeIKøenService: SnikeIKøenService,
+    @param:Autowired private val settPåVentService: SettPåVentService,
+    @param:Autowired private val vedtakRepository: VedtakRepository,
+    @param:Autowired private val vedtaksperiodeHentOgPersisterService: VedtaksperiodeHentOgPersisterService,
+    @param:Autowired private val arbeidsfordelingPåBehandlingRepository: ArbeidsfordelingPåBehandlingRepository,
+    @param:Autowired private val behandlingService: BehandlingService,
 ) : AbstractSpringIntegrationTest() {
     private fun opprettLøpendeFagsak(): Fagsak {
         val søkerFnr = leggTilPersonInfo(fødselsdato = randomSøkerFødselsdato())

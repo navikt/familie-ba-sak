@@ -26,10 +26,10 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 internal class BrevmottakerControllerTest(
-    @Autowired private val brevmottakerService: BrevmottakerService,
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val brevmottakerService: BrevmottakerService,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
 ) : AbstractSpringIntegrationTest() {
     private val tilgangService = mockk<TilgangService>(relaxed = true)
     private val brevmottakerController =

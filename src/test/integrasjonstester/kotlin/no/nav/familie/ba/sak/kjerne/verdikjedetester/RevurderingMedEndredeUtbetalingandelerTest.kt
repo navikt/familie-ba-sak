@@ -43,27 +43,27 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class RevurderingMedEndredeUtbetalingandelerTest(
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val vilkårService: VilkårService,
-    @Autowired
+    @param:Autowired
     private val stegService: StegService,
-    @Autowired
+    @param:Autowired
     private val endretUtbetalingAndelHentOgPersisterService: EndretUtbetalingAndelHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val endretUtbetalingAndelService: EndretUtbetalingAndelService,
-    @Autowired
+    @param:Autowired
     private val andelerTilkjentYtelseOgEndreteUtbetalingerService: AndelerTilkjentYtelseOgEndreteUtbetalingerService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingForNyBehandlingService: VilkårsvurderingForNyBehandlingService,
-    @Autowired
+    @param:Autowired
     private val søknadGrunnlagRepository: SøknadGrunnlagRepository,
 ) : AbstractVerdikjedetest() {
     @Test

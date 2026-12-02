@@ -68,18 +68,18 @@ import java.time.YearMonth
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class BehandleSmåbarnstilleggTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val efSakRestKlient: FakeEfSakRestKlient,
-    @Autowired private val autovedtakStegService: AutovedtakStegService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val opprettTaskService: OpprettTaskService,
-    @Autowired private val brevmalService: BrevmalService,
-    @Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val efSakRestKlient: FakeEfSakRestKlient,
+    @param:Autowired private val autovedtakStegService: AutovedtakStegService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val opprettTaskService: OpprettTaskService,
+    @param:Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
 ) : AbstractVerdikjedetest() {
     private val barnFødselsdato = LocalDate.now().minusYears(2)
     private val periodeMedFullOvergangsstønadFom = barnFødselsdato.plusYears(1)

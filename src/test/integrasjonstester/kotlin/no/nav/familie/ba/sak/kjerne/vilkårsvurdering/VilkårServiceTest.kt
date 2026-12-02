@@ -50,15 +50,15 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class VilkårServiceTest(
-    @Autowired private val vilkårService: VilkårService,
-    @Autowired private val behandlingService: BehandlingService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val endringIPreutfyltVilkårLoggRepository: EndringIPreutfyltVilkårLoggRepository,
-    @Autowired private val vedtakRepository: VedtakRepository,
+    @param:Autowired private val vilkårService: VilkårService,
+    @param:Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val endringIPreutfyltVilkårLoggRepository: EndringIPreutfyltVilkårLoggRepository,
+    @param:Autowired private val vedtakRepository: VedtakRepository,
 ) : AbstractSpringIntegrationTest() {
     private lateinit var behandling: Behandling
     private lateinit var søkerFnr: String

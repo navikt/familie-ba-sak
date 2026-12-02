@@ -15,7 +15,6 @@ import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.Årsak
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.KompetanseAktivitet
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.KompetanseResultat
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakType
-import no.nav.familie.ba.sak.kjerne.vedtak.begrunnelser.VedtakBegrunnelseType
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
 
 data class SanityEØSBegrunnelseDto(
@@ -33,15 +32,9 @@ data class SanityEØSBegrunnelseDto(
     val stotterFritekst: Boolean?,
     val eosVilkaar: List<String>? = null,
     val ovrigeTriggere: List<String>? = emptyList(),
-    @Deprecated("Skal bruke periodeResultatForPerson i stedet")
-    val vedtakResultat: String?,
     val periodeResultatForPerson: String?,
     val fagsakType: String?,
-    @Deprecated("Skal bruke regelverk i stedet")
-    val tema: String?,
     val regelverk: String?,
-    @Deprecated("Skal bruke periodeResultatForPerson i stedet")
-    val periodeType: String?,
     val brevPeriodeType: String?,
     val valgbarhet: String?,
     val ikkeIBruk: Boolean?,
@@ -76,14 +69,10 @@ data class SanityEØSBegrunnelseDto(
             hjemlerEØSForordningen987 = hjemlerEOSForordningen987 ?: emptyList(),
             hjemlerSeperasjonsavtalenStorbritannina = hjemlerSeperasjonsavtalenStorbritannina ?: emptyList(),
             vilkår = eosVilkaar?.mapNotNull { konverterTilEnumverdi<Vilkår>(it) }?.toSet() ?: emptySet(),
-            periodeResultat =
-                (
-                    periodeResultatForPerson
-                        ?: vedtakResultat
-                ).finnEnumverdi<SanityPeriodeResultat>(apiNavn),
+            periodeResultat = periodeResultatForPerson.finnEnumverdi<SanityPeriodeResultat>(apiNavn),
             fagsakType = fagsakType.finnEnumverdiNullable<FagsakType>(),
-            tema = (regelverk ?: tema).finnEnumverdi<Tema>(apiNavn),
-            periodeType = (brevPeriodeType ?: periodeType).finnEnumverdi<BrevPeriodeType>(apiNavn),
+            tema = regelverk.finnEnumverdi<Tema>(apiNavn),
+            periodeType = brevPeriodeType.finnEnumverdi<BrevPeriodeType>(apiNavn),
             valgbarhet = valgbarhet?.finnEnumverdi<Valgbarhet>(apiNavn),
             øvrigeTriggere =
                 ovrigeTriggere?.mapNotNull {

@@ -47,7 +47,7 @@ import java.time.LocalDate
 @Service
 open class PdlRestKlient(
     @Value("\${PDL_URL}") pdlBaseUrl: URI,
-    @Qualifier("pdlRestClient") protected val restClient: RestClient,
+    @param:Qualifier("pdlRestClient") protected val restClient: RestClient,
     protected val personidentService: PersonidentService,
 ) {
     protected val pdlUri = URI.create("$pdlBaseUrl/$PATH_GRAPHQL")

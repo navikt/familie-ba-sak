@@ -24,15 +24,15 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 
 class InnkommendeJournalføringServiceIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val behandlingSøknadsinfoService: BehandlingSøknadsinfoService,
-    @Autowired
+    @param:Autowired
     private val innkommendeJournalføringService: InnkommendeJournalføringService,
-    @Autowired
+    @param:Autowired
     private val behandlingSøknadsinfoRepository: BehandlingSøknadsinfoRepository,
-    @Autowired
+    @param:Autowired
     private val integrasjonsKlient: FakeIntegrasjonKlient,
 ) : AbstractSpringIntegrationTest() {
     @BeforeEach
@@ -132,7 +132,7 @@ class InnkommendeJournalføringServiceIntegrationTest(
         assertEquals(2, søknadsinfo.size)
 
         val søknadMottattDato = behandlingSøknadsinfoService.hentSøknadMottattDato(behandling.id)
-        assertEquals(førsteSøknad.datoMottatt!!.toLocalDate(), søknadMottattDato!!.toLocalDate())
+        assertEquals(førsteSøknad.datoMottatt.toLocalDate(), søknadMottattDato!!.toLocalDate())
     }
 
     @Test

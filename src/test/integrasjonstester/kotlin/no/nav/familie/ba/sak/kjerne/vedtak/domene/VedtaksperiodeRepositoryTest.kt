@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class VedtaksperiodeRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val vedtakRepository: VedtakRepository,
-    @Autowired private val vedtaksperiodeRepository: VedtaksperiodeRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val vedtakRepository: VedtakRepository,
+    @param:Autowired private val vedtaksperiodeRepository: VedtaksperiodeRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class FinnBehandlingIdForVedtaksperiode {

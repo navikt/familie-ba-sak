@@ -38,25 +38,25 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class PensjonServiceIntegrationTest(
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val pensjonService: PensjonService,
-    @Autowired
+    @param:Autowired
     private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val fakeInfotrygdBarnetrygdKlient: FakeInfotrygdBarnetrygdKlient,
-    @Autowired
+    @param:Autowired
     private val envService: FakeEnvService,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
 ) : AbstractSpringIntegrationTest() {
     @BeforeEach

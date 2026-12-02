@@ -27,8 +27,8 @@ data class FinnesBehandlingsresponsDto(
 
 @Component
 class TilbakekrevingKlient(
-    @Value("\${FAMILIE_TILBAKE_URL}") private val familieTilbakeUri: URI,
-    @Qualifier("tilbakekrevingRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_TILBAKE_URL}") private val familieTilbakeUri: URI,
+    @param:Qualifier("tilbakekrevingRestClient") private val restClient: RestClient,
 ) {
     fun hentForhåndsvisningVarselbrev(forhåndsvisVarselbrevRequest: ForhåndsvisVarselbrevRequest): ByteArray {
         val uri = URI.create("$familieTilbakeUri/dokument/forhandsvis-varselbrev")

@@ -63,7 +63,7 @@ data class FalskIdentitetPersonInfo(
 data class PersonInfo(
     override val fødselsdato: LocalDate,
     override val navn: String? = null,
-    @JsonDeserialize(using = KjonnDeserializer::class)
+    @param:JsonDeserialize(using = KjonnDeserializer::class)
     override val kjønn: Kjønn = Kjønn.UKJENT,
     // Observer at ForelderBarnRelasjon og ForelderBarnRelasjonMaskert ikke er en PDL-objekt.
     override val forelderBarnRelasjon: Set<ForelderBarnRelasjon> = emptySet(),
@@ -79,12 +79,7 @@ data class PersonInfo(
     val kontaktinformasjonForDoedsbo: PdlKontaktinformasjonForDødsbo? = null,
     override val erEgenAnsatt: Boolean? = null,
     val historiskeIdenter: List<PdlFolkeregisteridentifikator>? = null,
-) : PersonInfoBase {
-    fun eldsteBarnsFødselsdato(): LocalDate? =
-        forelderBarnRelasjon
-            .filter { it.fødselsdato != null && it.relasjonsrolle == FORELDERBARNRELASJONROLLE.BARN }
-            .minOfOrNull { it.fødselsdato!! }
-}
+) : PersonInfoBase
 
 fun List<Bostedsadresse>.filtrerUtKunNorskeBostedsadresser() = this.filter { it.vegadresse != null || it.matrikkeladresse != null || it.ukjentBosted != null }
 

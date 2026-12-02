@@ -113,8 +113,6 @@ spec:
           cluster: dev-gcp
         - application: familie-ba-infotrygd-replika
           cluster: dev-gcp
-        - application: familie-ba-infotrygd
-          cluster: dev-fss
         - application: familie-ef-sak
           cluster: dev-gcp
         - application: tilbakekreving-backend
@@ -131,7 +129,6 @@ spec:
         - host: unleash.nais.io
         - host: pdl-api.dev-fss-pub.nais.io
         - host: familie-integrasjoner.dev-fss-pub.nais.io
-        - host: familie-ba-infotrygd.dev-fss-pub.nais.io
         - host: sdw-wsrest.ecb.europa.eu
         - host: data-api.ecb.europa.eu
         - host: teamfamilie-unleash-api.nav.cloud.nais.io

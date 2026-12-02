@@ -35,13 +35,13 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class TriggingAvAutobrevOmregningPgaAlderTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val autobrevOmregningPgaAlderService: AutobrevOmregningPgaAlderService,
-    @Autowired private val brevmalService: BrevmalService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val autobrevOmregningPgaAlderService: AutobrevOmregningPgaAlderService,
+    @param:Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
 ) : AbstractVerdikjedetest() {
     @Test
     fun `Omregning og autobrev skal ikke kjøre hvis behandling er begrunnet for 18 åringer`() {

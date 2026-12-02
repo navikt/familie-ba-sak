@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 
 class ModiaContextControllerTest(
-    @Autowired private val modiaContextService: ModiaContextService,
+    @param:Autowired private val modiaContextService: ModiaContextService,
 ) : AbstractSpringIntegrationTest() {
     val modiaContextController =
         ModiaContextController(

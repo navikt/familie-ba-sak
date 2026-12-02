@@ -43,20 +43,20 @@ import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDate
 
 class SettPåVentServiceTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingService: BehandlingService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val stegService: StegService,
-    @Autowired private val settPåVentService: SettPåVentService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val settPåVentRepository: SettPåVentRepository,
-    @Autowired private val taBehandlingerEtterVentefristAvVentTask: TaBehandlingerEtterVentefristAvVentTask,
-    @Autowired private val brevmalService: BrevmalService,
-    @Autowired private val snikeIKøenService: SnikeIKøenService,
-    @Autowired private val tilbakekrevingsvedtakMotregningService: TilbakekrevingsvedtakMotregningService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val settPåVentService: SettPåVentService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val settPåVentRepository: SettPåVentRepository,
+    @param:Autowired private val taBehandlingerEtterVentefristAvVentTask: TaBehandlingerEtterVentefristAvVentTask,
+    @param:Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val snikeIKøenService: SnikeIKøenService,
+    @param:Autowired private val tilbakekrevingsvedtakMotregningService: TilbakekrevingsvedtakMotregningService,
 ) : AbstractSpringIntegrationTest() {
     private val frist = LocalDate.now().plusDays(DAGER_FRIST_FOR_AVVENTER_SAMTYKKE_ULOVFESTET_MOTREGNING)
 

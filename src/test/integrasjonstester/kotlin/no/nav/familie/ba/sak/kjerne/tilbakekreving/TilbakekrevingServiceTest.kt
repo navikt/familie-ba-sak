@@ -35,16 +35,16 @@ import java.util.stream.Stream
 import no.nav.familie.kontrakter.felles.tilbakekreving.Brevmottaker as TilbakekrevingBrevmottaker
 
 class TilbakekrevingServiceTest(
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val tilbakekrevingService: TilbakekrevingService,
-    @Autowired private val tilbakekrevingRepository: TilbakekrevingRepository,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val brevmalService: BrevmalService,
-    @Autowired private val brevmottakerRepository: BrevmottakerRepository,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val tilbakekrevingService: TilbakekrevingService,
+    @param:Autowired private val tilbakekrevingRepository: TilbakekrevingRepository,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val brevmottakerRepository: BrevmottakerRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `tilbakekreving skal bli OPPRETT_TILBAKEKREVING_MED_VARSEL når man oppretter tilbakekreving med varsel`() {

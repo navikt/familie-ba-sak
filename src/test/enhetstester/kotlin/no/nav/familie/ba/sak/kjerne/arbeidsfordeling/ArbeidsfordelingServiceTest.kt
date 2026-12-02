@@ -2,12 +2,16 @@ package no.nav.familie.ba.sak.kjerne.arbeidsfordeling
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.slot
+import io.mockk.unmockkObject
 import io.mockk.verify
+import no.nav.familie.ba.sak.common.EnvService
 import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.common.FunksjonellFeil
 import no.nav.familie.ba.sak.common.PdlPersonKanIkkeBehandlesIFagSystemÅrsak
 import no.nav.familie.ba.sak.common.PdlPersonKanIkkeBehandlesIFagsystem
+import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
 import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
 import no.nav.familie.ba.sak.datagenerator.lagArbeidsfordelingPåBehandling
 import no.nav.familie.ba.sak.datagenerator.lagBehandling
@@ -39,6 +43,7 @@ import no.nav.familie.kontrakter.felles.NavIdent
 import no.nav.familie.kontrakter.felles.oppgave.Behandlingstype
 import no.nav.familie.kontrakter.felles.personopplysning.ADRESSEBESKYTTELSEGRADERING
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -57,6 +62,8 @@ class ArbeidsfordelingServiceTest {
     private val saksstatistikkEventPublisher: SaksstatistikkEventPublisher = mockk()
     private val tilpassArbeidsfordelingService: TilpassArbeidsfordelingService = mockk()
     private val strengtFortroligService: StrengtFortroligService = mockk(relaxed = true)
+    private val envService: EnvService = mockk()
+    private val featureToggleService: FeatureToggleService = mockk()
 
     private val arbeidsfordelingService: ArbeidsfordelingService =
         ArbeidsfordelingService(
@@ -70,12 +77,214 @@ class ArbeidsfordelingServiceTest {
             saksstatistikkEventPublisher = saksstatistikkEventPublisher,
             tilpassArbeidsfordelingService = tilpassArbeidsfordelingService,
             strengtFortroligService = strengtFortroligService,
+            envService = envService,
+            featureToggleService = featureToggleService,
         )
+
+    @Nested
+    inner class OverstyrEnhetForAutomatiskSøknadIPreprod {
+        @AfterEach
+        fun ryddSikkerhetskontekst() {
+            unmockkObject(SikkerhetContext)
+        }
+
+        @ParameterizedTest
+        @EnumSource(value = BehandlingÅrsak::class, names = ["AUTOMATISK_BEHANDLING_AV_SØKNAD", "SØKNAD"], mode = EnumSource.Mode.INCLUDE)
+        fun `skal overstyre enhet 4863 til Drammen for søknad i preprod med toggle på og VL`(årsak: BehandlingÅrsak) {
+            // Arrange, Act & Assert
+            assertScenario(
+                erPreprod = true,
+                togglePå = true,
+                saksbehandler = SikkerhetContext.SYSTEM_FORKORTELSE,
+                årsak = årsak,
+                skalBehandlesAutomatisk = true,
+                hentetEnhet = MIDLERTIDIG_ENHET,
+                forventetEnhetEtterOverstyring = BarnetrygdEnhet.DRAMMEN,
+            )
+        }
+
+        @Test
+        fun `skal beholde enhet 4863 når toggle er av`() {
+            // Arrange, Act & Assert
+            assertScenario(
+                erPreprod = true,
+                togglePå = false,
+                saksbehandler = SikkerhetContext.SYSTEM_FORKORTELSE,
+                årsak = BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD,
+                skalBehandlesAutomatisk = true,
+                hentetEnhet = MIDLERTIDIG_ENHET,
+                forventetEnhetEtterOverstyring = MIDLERTIDIG_ENHET,
+            )
+        }
+
+        @Test
+        fun `skal beholde enhet 4863 utenfor preprod uten å spørre togglen`() {
+            assertScenario(
+                erPreprod = false,
+                togglePå = true,
+                forventetToggleKall = false,
+            )
+        }
+
+        @Test
+        fun `skal beholde enhet 4863 når saksbehandler ikke er VL uten å spørre miljø eller toggle`() {
+            assertScenario(
+                saksbehandler = "Z123456",
+                forventetEnvKall = false,
+                forventetToggleKall = false,
+            )
+        }
+
+        @ParameterizedTest
+        @EnumSource(value = BehandlingÅrsak::class, names = ["FØDSELSHENDELSE"], mode = EnumSource.Mode.INCLUDE)
+        fun `skal beholde enhet 4863 for andre opprettelsesårsaker uten å spørre miljø eller toggle`(årsak: BehandlingÅrsak) {
+            assertScenario(
+                årsak = årsak,
+                forventetEnvKall = false,
+                forventetToggleKall = false,
+            )
+        }
+
+        @ParameterizedTest
+        @EnumSource(value = BarnetrygdEnhet::class, names = ["MIDLERTIDIG_ENHET"], mode = EnumSource.Mode.EXCLUDE)
+        fun `skal beholde andre enheter enn 4863 uten å spørre miljø eller toggle`(enhet: BarnetrygdEnhet) {
+            assertScenario(
+                hentetEnhet = enhet,
+                forventetEnhetEtterOverstyring = enhet,
+                forventetEnvKall = false,
+                forventetToggleKall = false,
+            )
+        }
+
+        @ParameterizedTest
+        @EnumSource(value = BehandlingÅrsak::class, names = ["AUTOMATISK_BEHANDLING_AV_SØKNAD", "SØKNAD"], mode = EnumSource.Mode.INCLUDE)
+        fun `skal overstyre enhet 4863 selv om behandlingen ikke er automatisk`(årsak: BehandlingÅrsak) {
+            assertScenario(
+                årsak = årsak,
+                skalBehandlesAutomatisk = false,
+                forventetEnhetEtterOverstyring = BarnetrygdEnhet.DRAMMEN,
+            )
+        }
+
+        @Test
+        fun `skal bevare manuelt overstyrt aktiv arbeidsfordeling uten å lagre på nytt`() {
+            // Arrange
+            mockkObject(SikkerhetContext)
+            every { SikkerhetContext.hentSaksbehandler() } returns SikkerhetContext.SYSTEM_FORKORTELSE
+            val behandling =
+                lagBehandling(
+                    årsak = BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD,
+                    skalBehandlesAutomatisk = true,
+                )
+            val aktivArbeidsfordeling =
+                lagArbeidsfordelingPåBehandling(
+                    behandlingId = behandling.id,
+                    behandlendeEnhetId = BarnetrygdEnhet.OSLO.enhetsnummer,
+                    behandlendeEnhetNavn = BarnetrygdEnhet.OSLO.enhetsnavn,
+                    manueltOverstyrt = true,
+                )
+            val midlertidigEnhet = Arbeidsfordelingsenhet.opprettFra(MIDLERTIDIG_ENHET)
+            val drammen = Arbeidsfordelingsenhet.opprettFra(BarnetrygdEnhet.DRAMMEN)
+
+            every { envService.erPreprod() } returns true
+            every {
+                featureToggleService.isEnabled(
+                    FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
+                )
+            } returns true
+            every { arbeidsfordelingPåBehandlingRepository.finnArbeidsfordelingPåBehandling(behandling.id) } returns aktivArbeidsfordeling
+            every { personopplysningGrunnlagRepository.finnSøkerOgBarnAktørerTilAktiv(behandling.id) } returns emptyList()
+            every { personopplysningerService.hentPdlPersonInfoEnkel(any()) } returns PdlPersonInfo.Person(lagPersonInfo())
+            every { integrasjonKlient.hentBehandlendeEnhet(any(), any()) } returns listOf(midlertidigEnhet)
+            every {
+                tilpassArbeidsfordelingService.tilpassArbeidsfordelingsenhetTilSaksbehandler(
+                    arbeidsfordelingsenhet = drammen,
+                    navIdent = NavIdent(SikkerhetContext.SYSTEM_FORKORTELSE),
+                )
+            } returns drammen
+
+            // Act
+            arbeidsfordelingService.fastsettBehandlendeEnhet(behandling)
+
+            // Assert
+            verify(exactly = 0) { arbeidsfordelingPåBehandlingRepository.save(any()) }
+            verify(exactly = 1) {
+                tilpassArbeidsfordelingService.tilpassArbeidsfordelingsenhetTilSaksbehandler(
+                    arbeidsfordelingsenhet = drammen,
+                    navIdent = NavIdent(SikkerhetContext.SYSTEM_FORKORTELSE),
+                )
+            }
+            verify(exactly = 1) {
+                featureToggleService.isEnabled(
+                    FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
+                )
+            }
+            assertThat(arbeidsfordelingService.hentArbeidsfordelingPåBehandling(behandling.id)).isSameAs(aktivArbeidsfordeling)
+        }
+
+        private fun assertScenario(
+            erPreprod: Boolean = true,
+            togglePå: Boolean = true,
+            saksbehandler: String = SikkerhetContext.SYSTEM_FORKORTELSE,
+            årsak: BehandlingÅrsak = BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD,
+            skalBehandlesAutomatisk: Boolean = true,
+            hentetEnhet: BarnetrygdEnhet = MIDLERTIDIG_ENHET,
+            forventetEnhetEtterOverstyring: BarnetrygdEnhet = MIDLERTIDIG_ENHET,
+            forventetEnvKall: Boolean = true,
+            forventetToggleKall: Boolean = true,
+        ) {
+            val behandling =
+                lagBehandling(
+                    årsak = årsak,
+                    skalBehandlesAutomatisk = skalBehandlesAutomatisk,
+                )
+            val hentetArbeidsfordelingsenhet = Arbeidsfordelingsenhet.opprettFra(hentetEnhet)
+            val forventetArbeidsfordelingsenhet = Arbeidsfordelingsenhet.opprettFra(forventetEnhetEtterOverstyring)
+            val lagretArbeidsfordeling = slot<ArbeidsfordelingPåBehandling>()
+
+            if (forventetEnvKall) every { envService.erPreprod() } returns erPreprod
+            if (forventetToggleKall) {
+                every {
+                    featureToggleService.isEnabled(
+                        FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
+                    )
+                } returns togglePå
+            }
+            mockkObject(SikkerhetContext)
+            every { SikkerhetContext.hentSaksbehandler() } returns saksbehandler
+            every { arbeidsfordelingPåBehandlingRepository.finnArbeidsfordelingPåBehandling(behandling.id) } returns null
+            every { personopplysningGrunnlagRepository.finnSøkerOgBarnAktørerTilAktiv(behandling.id) } returns emptyList()
+            every { personopplysningerService.hentPdlPersonInfoEnkel(any()) } returns PdlPersonInfo.Person(lagPersonInfo())
+            every { integrasjonKlient.hentBehandlendeEnhet(any(), any()) } returns listOf(hentetArbeidsfordelingsenhet)
+            every {
+                tilpassArbeidsfordelingService.tilpassArbeidsfordelingsenhetTilSaksbehandler(any(), any())
+            } answers { firstArg() }
+            every { arbeidsfordelingPåBehandlingRepository.save(capture(lagretArbeidsfordeling)) } answers { firstArg() }
+
+            arbeidsfordelingService.fastsettBehandlendeEnhet(behandling)
+
+            verify(exactly = 1) {
+                tilpassArbeidsfordelingService.tilpassArbeidsfordelingsenhetTilSaksbehandler(
+                    arbeidsfordelingsenhet = forventetArbeidsfordelingsenhet,
+                    navIdent = NavIdent(saksbehandler),
+                )
+            }
+            verify(exactly = if (forventetEnvKall) 1 else 0) { envService.erPreprod() }
+            verify(exactly = if (forventetToggleKall) 1 else 0) {
+                featureToggleService.isEnabled(
+                    FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
+                )
+            }
+            assertThat(lagretArbeidsfordeling.captured.behandlendeEnhetId).isEqualTo(forventetArbeidsfordelingsenhet.enhetId)
+            assertThat(lagretArbeidsfordeling.captured.behandlendeEnhetNavn).isEqualTo(forventetArbeidsfordelingsenhet.enhetNavn)
+        }
+    }
 
     @Nested
     inner class FastsettBehandlendeEnhet {
         @BeforeEach
         fun setup() {
+            every { envService.erPreprod() } returns false
             every { personopplysningGrunnlagRepository.finnSøkerOgBarnAktørerTilAktiv(any()) } returns emptyList()
             every { personopplysningerService.hentPdlPersonInfoEnkel(any()) } returns PdlPersonInfo.Person(lagPersonInfo())
             every { arbeidsfordelingPåBehandlingRepository.finnArbeidsfordelingPåBehandling(any()) } returns null
