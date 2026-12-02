@@ -23,6 +23,7 @@ import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.arbeidsforhold.G
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.domene.PersonIdent
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.opphold.GrOpphold
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.statsborgerskap.GrStatsborgerskap
+import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE
@@ -270,6 +271,48 @@ class PreutfyllLovligOppholdServiceTest {
             assertThat(lovligOppholdResultater.resultat).isEqualTo(Resultat.OPPFYLT)
             assertThat(lovligOppholdResultater.begrunnelse)
                 .isEqualTo("$PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT- EØS-borger og har arbeidsforhold i Norge.")
+        }
+
+        @Test
+        fun `skal ikke preutfylle oppfylt lovlig opphold hvis tredjelandsborger har arbeidsforhold`() {
+            // Arrange
+            val vilkårsvurdering = lagVilkårsvurdering(behandling = behandling)
+
+            every { persongrunnlagService.hentAktivThrows(behandling.id) } returns
+                lagPersonopplysningGrunnlagMedSøkerOgBarn { søker ->
+                    søker.apply {
+                        statsborgerskap =
+                            mutableListOf(
+                                GrStatsborgerskap(
+                                    landkode = "AFG",
+                                    gyldigPeriode = sisteTiÅr,
+                                    medlemskap = Medlemskap.TREDJELANDSBORGER,
+                                    person = this,
+                                ),
+                            )
+                        arbeidsforhold =
+                            mutableListOf(
+                                GrArbeidsforhold(
+                                    arbeidsgiverId = null,
+                                    periode = sisteTiÅr,
+                                    person = this,
+                                    arbeidsgiverType = ArbeidsgiverType.Person.name,
+                                ),
+                            )
+                    }
+                }
+
+            // Act
+            preutfyllLovligOppholdService.preutfyllLovligOpphold(vilkårsvurdering = vilkårsvurdering, aktørerVilkårSkalPreutfyllesFor = vilkårsvurdering.personResultater.map { it.aktør })
+
+            // Assert
+            val lovligOppholdResultater =
+                vilkårsvurdering.personResultater
+                    .first { it.aktør == søkerAktør }
+                    .vilkårResultater
+                    .filter { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
+
+            assertThat(lovligOppholdResultater).noneMatch { it.begrunnelse.startsWith(PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT) }
         }
 
         @Test
@@ -975,6 +1018,150 @@ class PreutfyllLovligOppholdServiceTest {
         }
 
         @Test
+        fun `skal preutfylle oppfylt lovlig opphold fra fødselsdato for EØS-barn når søker er norsk statsborger`() {
+            // Arrange
+            val barnFødselsdato = LocalDate.now().minusYears(5)
+            val barnAktør = randomAktør()
+            val eøsBarn = lagEøsBarn(barnAktør, barnFødselsdato)
+
+            val vilkårsvurdering = lagVilkårsvurderingMedSøkerOgBarn(barnAktør)
+
+            every { persongrunnlagService.hentAktivThrows(behandling.id) } returns
+                lagPersonopplysningGrunnlag(behandlingId = behandling.id) { grunnlag ->
+                    setOf(
+                        eøsBarn,
+                        lagPerson(aktør = søkerAktør, personopplysningGrunnlag = grunnlag).apply {
+                            statsborgerskap =
+                                mutableListOf(
+                                    GrStatsborgerskap(
+                                        landkode = "NOR",
+                                        gyldigPeriode = sisteTiÅr,
+                                        medlemskap = Medlemskap.NORDEN,
+                                        person = this,
+                                    ),
+                                )
+                        },
+                    )
+                }
+
+            // Act
+            preutfyllLovligOppholdService.preutfyllLovligOpphold(vilkårsvurdering = vilkårsvurdering, aktørerVilkårSkalPreutfyllesFor = vilkårsvurdering.personResultater.map { it.aktør })
+
+            // Assert
+            val lovligOppholdResultat =
+                vilkårsvurdering.personResultater
+                    .first { it.aktør == barnAktør }
+                    .vilkårResultater
+                    .single { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
+
+            assertThat(lovligOppholdResultat.resultat).isEqualTo(Resultat.OPPFYLT)
+            assertThat(lovligOppholdResultat.periodeFom).isEqualTo(barnFødselsdato)
+            assertThat(lovligOppholdResultat.periodeTom).isNull()
+            assertThat(lovligOppholdResultat.begrunnelseForManuellKontroll).isNull()
+            assertThat(lovligOppholdResultat.begrunnelse)
+                .isEqualTo("$PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT- EØS-borger og søker har norsk/nordisk statsborgerskap.")
+        }
+
+        @Test
+        fun `skal ikke preutfylle lovlig opphold for barn som ikke er EØS-borger selv om søker er norsk statsborger`() {
+            // Arrange
+            val barnFødselsdato = LocalDate.now().minusYears(5)
+            val barnAktør = randomAktør()
+            val tredjelandsBarn =
+                lagPerson(aktør = barnAktør, type = PersonType.BARN, fødselsdato = barnFødselsdato).apply {
+                    statsborgerskap =
+                        mutableListOf(
+                            GrStatsborgerskap(
+                                landkode = "AFG",
+                                gyldigPeriode = DatoIntervallEntitet(fom = barnFødselsdato, tom = null),
+                                medlemskap = Medlemskap.TREDJELANDSBORGER,
+                                person = this,
+                            ),
+                        )
+                }
+
+            val vilkårsvurdering = lagVilkårsvurderingMedSøkerOgBarn(barnAktør)
+
+            every { persongrunnlagService.hentAktivThrows(behandling.id) } returns
+                lagPersonopplysningGrunnlag(behandlingId = behandling.id) { grunnlag ->
+                    setOf(
+                        tredjelandsBarn,
+                        lagPerson(aktør = søkerAktør, personopplysningGrunnlag = grunnlag).apply {
+                            statsborgerskap =
+                                mutableListOf(
+                                    GrStatsborgerskap(
+                                        landkode = "NOR",
+                                        gyldigPeriode = sisteTiÅr,
+                                        medlemskap = Medlemskap.NORDEN,
+                                        person = this,
+                                    ),
+                                )
+                        },
+                    )
+                }
+
+            // Act
+            preutfyllLovligOppholdService.preutfyllLovligOpphold(vilkårsvurdering = vilkårsvurdering, aktørerVilkårSkalPreutfyllesFor = vilkårsvurdering.personResultater.map { it.aktør })
+
+            // Assert
+            val lovligOppholdResultater =
+                vilkårsvurdering.personResultater
+                    .first { it.aktør == barnAktør }
+                    .vilkårResultater
+                    .filter { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
+
+            assertThat(lovligOppholdResultater).isEmpty()
+        }
+
+        @Test
+        fun `skal ikke preutfylle oppfylt lovlig opphold for EØS-barn når søker har oppholdstillatelse men ikke er norsk eller nordisk statsborger`() {
+            // Arrange
+            val barnFødselsdato = LocalDate.now().minusYears(5)
+            val barnAktør = randomAktør()
+            val eøsBarn = lagEøsBarn(barnAktør, barnFødselsdato)
+
+            val vilkårsvurdering = lagVilkårsvurderingMedSøkerOgBarn(barnAktør)
+
+            every { persongrunnlagService.hentAktivThrows(behandling.id) } returns
+                lagPersonopplysningGrunnlag(behandlingId = behandling.id) { grunnlag ->
+                    setOf(
+                        eøsBarn,
+                        lagPerson(aktør = søkerAktør, personopplysningGrunnlag = grunnlag).apply {
+                            statsborgerskap =
+                                mutableListOf(
+                                    GrStatsborgerskap(
+                                        landkode = "AFG",
+                                        gyldigPeriode = sisteTiÅr,
+                                        medlemskap = Medlemskap.TREDJELANDSBORGER,
+                                        person = this,
+                                    ),
+                                )
+                            opphold =
+                                mutableListOf(
+                                    GrOpphold(
+                                        type = OPPHOLDSTILLATELSE.PERMANENT,
+                                        gyldigPeriode = sisteTiÅr,
+                                        person = this,
+                                    ),
+                                )
+                        },
+                    )
+                }
+
+            // Act
+            preutfyllLovligOppholdService.preutfyllLovligOpphold(vilkårsvurdering = vilkårsvurdering, aktørerVilkårSkalPreutfyllesFor = vilkårsvurdering.personResultater.map { it.aktør })
+
+            // Assert
+            val lovligOppholdResultater =
+                vilkårsvurdering.personResultater
+                    .first { it.aktør == barnAktør }
+                    .vilkårResultater
+                    .filter { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
+
+            assertThat(lovligOppholdResultater).isEmpty()
+        }
+
+        @Test
         fun `skal kun preutfylle lovlig opphold for aktører i aktørerVilkårSkalPreutfyllesFor`() {
             // Arrange
             val vilkårsvurdering =
@@ -1299,5 +1486,32 @@ class PreutfyllLovligOppholdServiceTest {
                     søker(lagPerson(aktør = søkerAktør, personopplysningGrunnlag = grunnlag)),
                 )
             }
+
+        private fun lagEøsBarn(
+            barnAktør: Aktør,
+            barnFødselsdato: LocalDate,
+        ): Person =
+            lagPerson(aktør = barnAktør, type = PersonType.BARN, fødselsdato = barnFødselsdato).apply {
+                statsborgerskap =
+                    mutableListOf(
+                        GrStatsborgerskap(
+                            landkode = "POL",
+                            gyldigPeriode = DatoIntervallEntitet(fom = barnFødselsdato, tom = null),
+                            medlemskap = Medlemskap.EØS,
+                            person = this,
+                        ),
+                    )
+            }
+
+        private fun lagVilkårsvurderingMedSøkerOgBarn(barnAktør: Aktør) =
+            lagVilkårsvurdering(
+                behandling = behandling,
+                lagPersonResultater = {
+                    setOf(
+                        lagPersonResultat(vilkårsvurdering = it, aktør = søkerAktør),
+                        lagPersonResultat(vilkårsvurdering = it, aktør = barnAktør, lagVilkårResultater = { emptySet() }),
+                    )
+                },
+            )
     }
 }
