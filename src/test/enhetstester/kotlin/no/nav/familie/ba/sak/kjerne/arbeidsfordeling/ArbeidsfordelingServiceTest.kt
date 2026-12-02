@@ -88,14 +88,15 @@ class ArbeidsfordelingServiceTest {
             unmockkObject(SikkerhetContext)
         }
 
-        @Test
-        fun `skal overstyre enhet 4863 til Drammen for automatisk søknad i preprod med toggle på og VL`() {
+        @ParameterizedTest
+        @EnumSource(value = BehandlingÅrsak::class, names = ["AUTOMATISK_BEHANDLING_AV_SØKNAD", "SØKNAD"], mode = EnumSource.Mode.INCLUDE)
+        fun `skal overstyre enhet 4863 til Drammen for søknad i preprod med toggle på og VL`(årsak: BehandlingÅrsak) {
             // Arrange, Act & Assert
             assertScenario(
                 erPreprod = true,
                 togglePå = true,
                 saksbehandler = SikkerhetContext.SYSTEM_FORKORTELSE,
-                årsak = BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD,
+                årsak = årsak,
                 skalBehandlesAutomatisk = true,
                 hentetEnhet = MIDLERTIDIG_ENHET,
                 forventetEnhetEtterOverstyring = BarnetrygdEnhet.DRAMMEN,
@@ -135,7 +136,7 @@ class ArbeidsfordelingServiceTest {
         }
 
         @ParameterizedTest
-        @EnumSource(value = BehandlingÅrsak::class, names = ["SØKNAD", "FØDSELSHENDELSE"], mode = EnumSource.Mode.INCLUDE)
+        @EnumSource(value = BehandlingÅrsak::class, names = ["FØDSELSHENDELSE"], mode = EnumSource.Mode.INCLUDE)
         fun `skal beholde enhet 4863 for andre opprettelsesårsaker uten å spørre miljø eller toggle`(årsak: BehandlingÅrsak) {
             assertScenario(
                 årsak = årsak,
@@ -155,12 +156,13 @@ class ArbeidsfordelingServiceTest {
             )
         }
 
-        @Test
-        fun `skal sende opprinnelig 4863 til tilpass når behandlingen ikke lenger er automatisk`() {
+        @ParameterizedTest
+        @EnumSource(value = BehandlingÅrsak::class, names = ["AUTOMATISK_BEHANDLING_AV_SØKNAD", "SØKNAD"], mode = EnumSource.Mode.INCLUDE)
+        fun `skal overstyre enhet 4863 selv om behandlingen ikke er automatisk`(årsak: BehandlingÅrsak) {
             assertScenario(
+                årsak = årsak,
                 skalBehandlesAutomatisk = false,
-                forventetEnvKall = false,
-                forventetToggleKall = false,
+                forventetEnhetEtterOverstyring = BarnetrygdEnhet.DRAMMEN,
             )
         }
 
@@ -282,6 +284,7 @@ class ArbeidsfordelingServiceTest {
     inner class FastsettBehandlendeEnhet {
         @BeforeEach
         fun setup() {
+            every { envService.erPreprod() } returns false
             every { personopplysningGrunnlagRepository.finnSøkerOgBarnAktørerTilAktiv(any()) } returns emptyList()
             every { personopplysningerService.hentPdlPersonInfoEnkel(any()) } returns PdlPersonInfo.Person(lagPersonInfo())
             every { arbeidsfordelingPåBehandlingRepository.finnArbeidsfordelingPåBehandling(any()) } returns null
