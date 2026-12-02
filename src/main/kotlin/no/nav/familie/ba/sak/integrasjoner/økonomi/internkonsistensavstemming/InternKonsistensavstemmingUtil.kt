@@ -42,7 +42,9 @@ fun erForskjellMellomAndelerOgOppdrag(
             )
         }
 
-        is IngenForskjell -> {}
+        is IngenForskjell -> {
+            // Ingen forskjell å logge
+        }
     }
 
     return forskjellMellomAndeleneOgUtbetalingsoppdraget !is IngenForskjell
