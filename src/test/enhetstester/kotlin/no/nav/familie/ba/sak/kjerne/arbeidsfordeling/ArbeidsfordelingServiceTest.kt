@@ -188,7 +188,6 @@ class ArbeidsfordelingServiceTest {
             every {
                 featureToggleService.isEnabled(
                     FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
-                    defaultValue = false,
                 )
             } returns true
             every { arbeidsfordelingPåBehandlingRepository.finnArbeidsfordelingPåBehandling(behandling.id) } returns aktivArbeidsfordeling
@@ -216,7 +215,6 @@ class ArbeidsfordelingServiceTest {
             verify(exactly = 1) {
                 featureToggleService.isEnabled(
                     FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
-                    defaultValue = false,
                 )
             }
             assertThat(arbeidsfordelingService.hentArbeidsfordelingPåBehandling(behandling.id)).isSameAs(aktivArbeidsfordeling)
@@ -247,7 +245,6 @@ class ArbeidsfordelingServiceTest {
                 every {
                     featureToggleService.isEnabled(
                         FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
-                        defaultValue = false,
                     )
                 } returns togglePå
             }
@@ -274,7 +271,6 @@ class ArbeidsfordelingServiceTest {
             verify(exactly = if (forventetToggleKall) 1 else 0) {
                 featureToggleService.isEnabled(
                     FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD,
-                    defaultValue = false,
                 )
             }
             assertThat(lagretArbeidsfordeling.captured.behandlendeEnhetId).isEqualTo(forventetArbeidsfordelingsenhet.enhetId)
