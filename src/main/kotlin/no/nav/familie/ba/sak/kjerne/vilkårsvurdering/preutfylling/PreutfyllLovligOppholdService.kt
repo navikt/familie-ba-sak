@@ -29,6 +29,7 @@ import no.nav.familie.tidslinje.Tidslinje
 import no.nav.familie.tidslinje.Verdi
 import no.nav.familie.tidslinje.isSameOrBefore
 import no.nav.familie.tidslinje.tilTidslinje
+import no.nav.familie.tidslinje.tomTidslinje
 import no.nav.familie.tidslinje.utvidelser.beskjærFraOgMed
 import no.nav.familie.tidslinje.utvidelser.kombiner
 import no.nav.familie.tidslinje.utvidelser.kombinerMed
@@ -84,7 +85,7 @@ class PreutfyllLovligOppholdService(
         personResultat: PersonResultat,
         person: Person,
         søkerErEøsBorgerOgHarArbeidsforholdTidslinje: Tidslinje<Boolean>,
-        søkerErNordiskStatsborgerTidslinje: Tidslinje<Boolean>?,
+        søkerErNordiskStatsborgerTidslinje: Tidslinje<Boolean>,
         datoForBeskjæringAvFom: LocalDate,
     ): Set<VilkårResultat> {
         val erNordiskStatsborgerTidslinje = lagErNordiskStatsborgerTidslinje(person.statsborgerskap)
@@ -100,7 +101,7 @@ class PreutfyllLovligOppholdService(
                         else -> IkkeOppfyltDelvilkår()
                     }
                 }.let { lovligOppholdTidslinje ->
-                    if (person.type == PersonType.BARN && søkerErNordiskStatsborgerTidslinje != null) {
+                    if (person.type == PersonType.BARN) {
                         lovligOppholdTidslinje.arvLovligOppholdFraNordiskSøkerForEøsBarn(person, søkerErNordiskStatsborgerTidslinje)
                     } else {
                         lovligOppholdTidslinje
@@ -127,30 +128,27 @@ class PreutfyllLovligOppholdService(
     }
 
     /**
-     * EØS-borgere arver foreldrenes oppholdsstatus. Barnet får oppfylt i perioder der det selv ikke har lovlig opphold,
-     * men er EØS-borger og søker er norsk/nordisk statsborger.
+     * EØS-barn arver lovlig opphold fra søker som er norsk/nordisk statsborger. Barnet får oppfylt i perioder der det
+     * selv ikke har lovlig opphold, men er EØS-borger og søker er norsk/nordisk statsborger.
      */
     private fun Tidslinje<Delvilkår>.arvLovligOppholdFraNordiskSøkerForEøsBarn(
         barn: Person,
         søkerErNordiskStatsborgerTidslinje: Tidslinje<Boolean>,
     ): Tidslinje<Delvilkår> =
         kombinerMed(lagErEøsBorgerTidslinje(barn.statsborgerskap), søkerErNordiskStatsborgerTidslinje) { lovligOpphold, erEøsBorger, søkerErNordisk ->
-            when {
-                lovligOpphold is OppfyltDelvilkår -> lovligOpphold
-                erEøsBorger == true && søkerErNordisk == true -> OppfyltDelvilkår("- EØS-borger og søker har norsk/nordisk statsborgerskap.")
-                else -> lovligOpphold
-            }
+            val skalArveLovligOpphold = lovligOpphold !is OppfyltDelvilkår && erEøsBorger == true && søkerErNordisk == true
+            if (skalArveLovligOpphold) OppfyltDelvilkår("- EØS-borger og søker har norsk/nordisk statsborgerskap.") else lovligOpphold
         }
 
     private fun lagSøkerErNordiskStatsborgerTidslinje(
         søker: Person,
         behandlingId: Long,
-    ): Tidslinje<Boolean>? =
+    ): Tidslinje<Boolean> =
         try {
             lagErNordiskStatsborgerTidslinje(søker.statsborgerskap)
         } catch (exception: Exception) {
             secureLogger.warn("Klarte ikke å lage tidslinje for nordisk statsborgerskap for søker ${søker.aktør.aktørId} i behandling $behandlingId, EØS-barn arver ikke lovlig opphold", exception)
-            null
+            tomTidslinje()
         }
 
     private fun finnDatoForBeskjæringAvFom(
