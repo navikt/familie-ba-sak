@@ -28,13 +28,13 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 class KonsistensavstemmingUtplukkingIntegrationTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val avstemmingService: AvstemmingService,
-    @Autowired private val behandlingService: BehandlingService,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val avstemmingService: AvstemmingService,
+    @param:Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
+    @param:Autowired private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Skal plukke iverksatt FGB`() {

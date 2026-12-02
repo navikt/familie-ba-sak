@@ -70,7 +70,7 @@ data class VedtaksperiodeGrunnlagForPersonVilkårInnvilget(
     val valutakurs: ValutakursForVedtaksperiode? = null,
     val overgangsstønad: OvergangsstønadForVedtaksperiode? = null,
 ) : VedtaksperiodeGrunnlagForPerson {
-    fun erInnvilgetEndretUtbetaling() = endretUtbetalingAndel?.prosent != BigDecimal.ZERO || endretUtbetalingAndel?.årsak == Årsak.DELT_BOSTED
+    fun erInnvilgetEndretUtbetaling() = endretUtbetalingAndel?.prosent != BigDecimal.ZERO || endretUtbetalingAndel.årsak == Årsak.DELT_BOSTED
 }
 
 data class VedtaksperiodeGrunnlagForPersonVilkårIkkeInnvilget(

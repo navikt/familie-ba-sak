@@ -47,27 +47,27 @@ import java.time.YearMonth
 import kotlin.reflect.full.declaredMemberProperties
 
 class VilkårsvurderingForNyBehandlingServiceTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingForNyBehandlingService: VilkårsvurderingForNyBehandlingService,
-    @Autowired
+    @param:Autowired
     private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired
+    @param:Autowired
     private val endretUtbetalingAndelRepository: EndretUtbetalingAndelRepository,
-    @Autowired
+    @param:Autowired
     private val personRepository: PersonRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test

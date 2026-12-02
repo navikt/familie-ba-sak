@@ -31,22 +31,22 @@ import java.net.URI
 import java.time.LocalDate
 
 internal class PersonopplysningerServiceIntegrationTest(
-    @Autowired
-    @Qualifier("utenAuthRestClient")
+    @param:Autowired
+    @param:Qualifier("utenAuthRestClient")
     private val restClient: RestClient,
-    @Autowired
+    @param:Autowired
     private val fakeTilgangsmaskinTilgangskontrollKlient: FakeTilgangsmaskinTilgangskontrollKlient,
-    @Autowired
+    @param:Autowired
     private val personTilgangService: PersonTilgangService,
-    @Autowired
+    @param:Autowired
     private val mockPersonidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val fakeIntegrasjonKlient: FakeIntegrasjonKlient,
-    @Autowired
+    @param:Autowired
     private val falskIdentitetService: FalskIdentitetService,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val cacheManager: CacheManager,
 ) : AbstractSpringIntegrationTest() {
     lateinit var personopplysningerService: PersonopplysningerService

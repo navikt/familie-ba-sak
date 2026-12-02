@@ -45,12 +45,12 @@ import org.springframework.http.HttpHeaders
 import java.time.LocalDate
 
 class JournalførOgBehandleFørstegangssøknadNasjonalTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val brevmalService: BrevmalService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
 ) : AbstractVerdikjedetest() {
     @BeforeEach
     fun førHverTest() {

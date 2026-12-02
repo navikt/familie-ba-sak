@@ -27,9 +27,9 @@ import java.time.YearMonth
 
 @Component
 class InfotrygdBarnetrygdKlient(
-    @Value("\${FAMILIE_BA_INFOTRYGD_API_URL}") private val klientUri: URI,
-    @Qualifier("infotrygdBarnetrygdRestClient") private val restClient: RestClient,
-    @Value("$RETRY_BACKOFF_3_MIN") private val retryBackoffDelay: Long,
+    @param:Value("\${FAMILIE_BA_INFOTRYGD_API_URL}") private val klientUri: URI,
+    @param:Qualifier("infotrygdBarnetrygdRestClient") private val restClient: RestClient,
+    @param:Value(RETRY_BACKOFF_3_MIN) private val retryBackoffDelay: Long,
 ) {
     fun hentSaker(
         søkersIdenter: List<String>,

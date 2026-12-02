@@ -12,7 +12,7 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 
 class AInntektControllerTest(
-    @Autowired
+    @param:Autowired
     private val ainntektController: AInntektController,
 ) : AbstractSpringIntegrationTest() {
     private val ainntektUrl = "/test/1234"

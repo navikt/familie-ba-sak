@@ -11,10 +11,10 @@ import org.springframework.test.context.ActiveProfiles
 
 @ActiveProfiles("integrasjonstest")
 class PreprodControllerIntegrasjonstest(
-    @Autowired
+    @param:Autowired
     val preprodController: PreprodController,
-    @Autowired
-    @Qualifier("shortCache")
+    @param:Autowired
+    @param:Qualifier("shortCache")
     val cacheManager: CacheManager,
 ) : AbstractSpringIntegrationTest() {
     @Test

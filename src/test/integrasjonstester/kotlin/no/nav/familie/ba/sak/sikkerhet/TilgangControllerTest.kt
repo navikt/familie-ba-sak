@@ -21,9 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class TilgangControllerTest(
-    @Autowired
+    @param:Autowired
     private val tilgangController: TilgangController,
-    @Autowired
+    @param:Autowired
     private val fakeTilgangsmaskinTilgangskontrollKlient: FakeTilgangsmaskinTilgangskontrollKlient,
 ) : AbstractSpringIntegrationTest() {
     @BeforeEach

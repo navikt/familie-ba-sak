@@ -24,13 +24,13 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate.now
 
 class FødselshendelseRevurderingTest(
-    @Autowired private val behandleFødselshendelseTask: BehandleFødselshendelseTask,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val personidentService: PersonidentService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val behandleFødselshendelseTask: BehandleFødselshendelseTask,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val personidentService: PersonidentService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val brevmalService: BrevmalService,
 ) : AbstractVerdikjedetest() {
     @Test
     fun `Skal innvilge fødselshendelse på mor med 1 barn med eksisterende utbetalinger`() {

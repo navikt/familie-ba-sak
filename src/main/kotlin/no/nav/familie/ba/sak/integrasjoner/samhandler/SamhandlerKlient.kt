@@ -1,9 +1,9 @@
 package no.nav.familie.ba.sak.integrasjoner.samhandler
 
 import no.nav.familie.ba.sak.common.kallEksternTjenesteRessurs
-import no.nav.familie.kontrakter.ba.tss.SamhandlerInfo
-import no.nav.familie.kontrakter.ba.tss.SøkSamhandlerInfo
-import no.nav.familie.kontrakter.ba.tss.SøkSamhandlerInfoRequest
+import no.nav.familie.kontrakter.felles.tss.SamhandlerInfo
+import no.nav.familie.kontrakter.felles.tss.SøkSamhandlerInfo
+import no.nav.familie.kontrakter.felles.tss.SøkSamhandlerInfoRequest
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.cache.annotation.Cacheable
@@ -14,9 +14,9 @@ import java.net.URI
 
 @Service
 class SamhandlerKlient(
-    @Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
+    @param:Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
     private val familieOppdragUri: String,
-    @Qualifier("oppdragBackendRestClient") private val restClient: RestClient,
+    @param:Qualifier("oppdragBackendRestClient") private val restClient: RestClient,
 ) {
     @Cacheable("hent-samhandler", cacheManager = "dailyCache")
     fun hentSamhandler(orgNummer: String): SamhandlerInfo {

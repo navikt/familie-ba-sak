@@ -45,47 +45,47 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class VedtakServiceTest(
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val behandlingstemaService: BehandlingstemaService,
-    @Autowired
+    @param:Autowired
     private val behandlingSøknadsinfoService: BehandlingSøknadsinfoService,
-    @Autowired
+    @param:Autowired
     private val vedtakRepository: VedtakRepository,
-    @Autowired
+    @param:Autowired
     private val behandlingMetrikker: BehandlingMetrikker,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val arbeidsfordelingService: ArbeidsfordelingService,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
-    @Autowired
+    @param:Autowired
     private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val fagsakRepository: FagsakRepository,
-    @Autowired
+    @param:Autowired
     private val totrinnskontrollService: TotrinnskontrollService,
-    @Autowired
+    @param:Autowired
     private val loggService: LoggService,
-    @Autowired
+    @param:Autowired
     private val saksstatistikkEventPublisher: SaksstatistikkEventPublisher,
-    @Autowired
+    @param:Autowired
     private val andelTilkjentYtelseRepository: AndelTilkjentYtelseRepository,
-    @Autowired
+    @param:Autowired
     private val taskRepository: TaskRepositoryWrapper,
-    @Autowired
+    @param:Autowired
     private val behandlingMigreringsinfoRepository: BehandlingMigreringsinfoRepository,
-    @Autowired
+    @param:Autowired
     private val eksternBehandlingRelasjonService: EksternBehandlingRelasjonService,
-    @Autowired
+    @param:Autowired
     private val fagsakLåsingService: FagsakLåsingService,
 ) : AbstractSpringIntegrationTest() {
     lateinit var behandlingService: BehandlingService

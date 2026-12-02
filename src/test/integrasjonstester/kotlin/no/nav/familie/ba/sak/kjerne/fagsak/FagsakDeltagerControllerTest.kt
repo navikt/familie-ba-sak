@@ -21,15 +21,15 @@ import org.slf4j.MDC
 import org.springframework.beans.factory.annotation.Autowired
 
 class FagsakDeltagerControllerTest(
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val fagsakDeltagerController: FagsakDeltagerController,
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val persongrunnlagService: PersongrunnlagService,
-    @Autowired
+    @param:Autowired
     private val mockPersonidentService: PersonidentService,
 ) : AbstractSpringIntegrationTest() {
     @BeforeEach

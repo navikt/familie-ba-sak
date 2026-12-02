@@ -14,9 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDateTime
 
 class FagsakLåsingRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val fagsakLåsingRepository: FagsakLåsingRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val fagsakLåsingRepository: FagsakLåsingRepository,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class FinnAktivLåsForFagsak {

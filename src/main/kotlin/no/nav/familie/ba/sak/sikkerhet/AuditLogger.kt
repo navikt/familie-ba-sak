@@ -32,7 +32,7 @@ data class CustomKeyValue(
 
 @Component
 class AuditLogger(
-    @Value("\${NAIS_APP_NAME}") private val applicationName: String,
+    @param:Value("\${NAIS_APP_NAME}") private val applicationName: String,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val audit = LoggerFactory.getLogger("auditLogger")

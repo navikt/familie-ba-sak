@@ -28,10 +28,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class AutovedtakFødselshendelseServiceIntegrationTest(
-    @Autowired private val autovedtakFødselshendelseService: AutovedtakFødselshendelseService,
-    @Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val autovedtakFødselshendelseService: AutovedtakFødselshendelseService,
+    @param:Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
 ) : AbstractSpringIntegrationTest() {
     @Nested
     inner class KjørBehandling {

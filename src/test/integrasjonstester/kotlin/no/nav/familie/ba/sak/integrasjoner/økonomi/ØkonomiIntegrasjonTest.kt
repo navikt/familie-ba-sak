@@ -31,23 +31,23 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class ØkonomiIntegrasjonTest(
-    @Autowired
+    @param:Autowired
     private val behandlingService: BehandlingService,
-    @Autowired
+    @param:Autowired
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired
+    @param:Autowired
     private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired
+    @param:Autowired
     private val fagsakService: FagsakService,
-    @Autowired
+    @param:Autowired
     private val personopplysningGrunnlagRepository: PersonopplysningGrunnlagRepository,
-    @Autowired
+    @param:Autowired
     private val økonomiService: ØkonomiService,
-    @Autowired
+    @param:Autowired
     private val beregningService: BeregningService,
-    @Autowired
+    @param:Autowired
     private val personidentService: PersonidentService,
-    @Autowired
+    @param:Autowired
     private val vedtakService: VedtakService,
 ) : AbstractSpringIntegrationTest() {
     @Test

@@ -16,10 +16,10 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class ValutakursRepositoryTest(
-    @Autowired private val aktørIdRepository: AktørIdRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val valutakursRepository: ValutakursRepository,
+    @param:Autowired private val aktørIdRepository: AktørIdRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val valutakursRepository: ValutakursRepository,
 ) : AbstractSpringIntegrationTest() {
     @Test
     fun `Skal lagre flere valutakurser med gjenbruk av flere aktører`() {

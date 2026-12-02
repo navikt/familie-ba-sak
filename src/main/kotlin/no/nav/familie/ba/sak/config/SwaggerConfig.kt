@@ -14,11 +14,11 @@ import org.springframework.context.annotation.Configuration
 
 @Configuration
 class SwaggerConfig(
-    @Value("\${AUTHORIZATION_URL}")
+    @param:Value("\${AUTHORIZATION_URL}")
     val authorizationUrl: String,
-    @Value("\${TOKEN_URL}")
+    @param:Value("\${TOKEN_URL}")
     val tokenUrl: String,
-    @Value("\${API_SCOPE}")
+    @param:Value("\${API_SCOPE}")
     val apiScope: String,
 ) {
     @Bean

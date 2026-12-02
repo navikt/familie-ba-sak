@@ -14,8 +14,8 @@ import java.net.URI
 
 @Component
 class EfSakRestKlient(
-    @Value("\${FAMILIE_EF_SAK_URL}") private val efSakBaseUrl: URI,
-    @Qualifier("efSakRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_EF_SAK_URL}") private val efSakBaseUrl: URI,
+    @param:Qualifier("efSakRestClient") private val restClient: RestClient,
 ) {
     fun hentPerioderMedFullOvergangsstønad(personIdent: String): EksternePerioderResponse {
         val uri = URI.create("$efSakBaseUrl/ekstern/perioder/full-overgangsstonad")

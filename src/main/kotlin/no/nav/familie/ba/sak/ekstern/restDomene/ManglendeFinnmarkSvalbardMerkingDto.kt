@@ -10,8 +10,8 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.tilTidslinje
 import no.nav.familie.kontrakter.ba.finnmarkstillegg.kommuneErIFinnmarkEllerNordTroms
-import no.nav.familie.kontrakter.ba.tss.SamhandlerAdresse
-import no.nav.familie.kontrakter.ba.tss.SamhandlerInfo
+import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
+import no.nav.familie.kontrakter.felles.tss.SamhandlerInfo
 import no.nav.familie.tidslinje.Periode
 import no.nav.familie.tidslinje.Tidslinje
 import no.nav.familie.tidslinje.beskjærEtter

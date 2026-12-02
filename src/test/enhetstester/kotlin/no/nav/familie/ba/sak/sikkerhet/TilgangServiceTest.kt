@@ -43,7 +43,6 @@ import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.slf4j.MDC
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager
-import org.springframework.web.client.RestTemplate
 import java.time.LocalDate
 import java.time.YearMonth
 

@@ -32,17 +32,17 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDate
 
 class OpplysningspliktTest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val vedtakService: VedtakService,
-    @Autowired private val stegService: StegService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @Autowired private val vedtaksperiodeHentOgPersisterService: VedtaksperiodeHentOgPersisterService,
-    @Autowired private val dokumentService: DokumentService,
-    @Autowired private val brevService: BrevService,
-    @Autowired private val settPåVentService: SettPåVentService,
-    @Autowired private val brevmalService: BrevmalService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val vedtakService: VedtakService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
+    @param:Autowired private val vedtaksperiodeHentOgPersisterService: VedtaksperiodeHentOgPersisterService,
+    @param:Autowired private val dokumentService: DokumentService,
+    @param:Autowired private val brevService: BrevService,
+    @param:Autowired private val settPåVentService: SettPåVentService,
+    @param:Autowired private val brevmalService: BrevmalService,
 ) : AbstractVerdikjedetest() {
     @Test
     fun `Skal opprette opplysningsplikt-vilkår på søker når 'innhente opplysninger'-brev sendes ut og ta med hjemmel 17 og 18 i vedtaksbrev når opplysningsplikt-vilkåret ikke er oppfylt`() {

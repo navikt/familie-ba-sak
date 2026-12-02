@@ -13,11 +13,11 @@ import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.KodeverkService
 import no.nav.familie.ba.sak.integrasjoner.organisasjon.OrganisasjonService
 import no.nav.familie.ba.sak.integrasjoner.samhandler.SamhandlerKlient
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
-import no.nav.familie.kontrakter.ba.tss.SamhandlerAdresse
-import no.nav.familie.kontrakter.ba.tss.SøkSamhandlerInfo
 import no.nav.familie.kontrakter.felles.organisasjon.Gyldighetsperiode
 import no.nav.familie.kontrakter.felles.organisasjon.Organisasjon
 import no.nav.familie.kontrakter.felles.organisasjon.OrganisasjonAdresse
+import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
+import no.nav.familie.kontrakter.felles.tss.SøkSamhandlerInfo
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -96,7 +96,7 @@ internal class SamhandlerControllerTest {
                     adresseType = "Forretningsaddresse",
                     kommunenummer = "0301",
                     gyldighetsperiode =
-                        no.nav.familie.kontrakter.ba.tss
+                        no.nav.familie.kontrakter.felles.tss
                             .Gyldighetsperiode(LocalDate.now(), null),
                 ),
             )
@@ -145,13 +145,13 @@ internal class SamhandlerControllerTest {
             every { samhandlerKlientMock.søkSamhandlere("BUFETAT", null, null, 0) } returns
                 SøkSamhandlerInfo(
                     true,
-                    listOf(samhandlereInfoMock.get(0)),
+                    listOf(samhandlereInfoMock[0]),
                 )
 
             every { samhandlerKlientMock.søkSamhandlere("BUFETAT", null, null, 1) } returns
                 SøkSamhandlerInfo(
                     false,
-                    listOf(samhandlereInfoMock.get(1)),
+                    listOf(samhandlereInfoMock[1]),
                 )
 
             // Act
@@ -215,7 +215,7 @@ internal class SamhandlerControllerTest {
             every { organisasjonService.hentOrganisasjon(any()) } returns Organisasjon(samhandlereInfoMock.first().orgNummer!!, "Testinstitusjon")
 
             // Act
-            val samhandlerInfo = samhandlerController.hentSamhandlerDataForBehandling(42L)
+            val samhandlerInfo = samhandlerController.hentSamhandlerDataForBehandling(42L) // Her mangler det noe assertion på testen!
         }
 
         @Test

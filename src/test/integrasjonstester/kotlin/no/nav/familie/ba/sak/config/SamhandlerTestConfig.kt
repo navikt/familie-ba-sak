@@ -4,9 +4,9 @@ import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.ba.sak.integrasjoner.samhandler.SamhandlerKlient
-import no.nav.familie.kontrakter.ba.tss.SamhandlerAdresse
-import no.nav.familie.kontrakter.ba.tss.SamhandlerInfo
-import no.nav.familie.kontrakter.ba.tss.SøkSamhandlerInfo
+import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
+import no.nav.familie.kontrakter.felles.tss.SamhandlerInfo
+import no.nav.familie.kontrakter.felles.tss.SøkSamhandlerInfo
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary

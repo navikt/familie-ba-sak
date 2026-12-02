@@ -38,8 +38,8 @@ data class ØkonomiSimuleringPostering(
     val id: Long = 0,
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_okonomi_simulering_mottaker_id", nullable = false, updatable = false)
-    @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator::class, property = "id")
-    @JsonIdentityReference(alwaysAsId = true)
+    @param:JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator::class, property = "id")
+    @param:JsonIdentityReference(alwaysAsId = true)
     val økonomiSimuleringMottaker: ØkonomiSimuleringMottaker,
     @Enumerated(EnumType.STRING)
     @Column(name = "fag_omraade_kode", nullable = false)

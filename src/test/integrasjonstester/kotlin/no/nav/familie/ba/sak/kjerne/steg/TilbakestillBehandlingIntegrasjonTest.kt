@@ -17,13 +17,13 @@ import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 
 class TilbakestillBehandlingIntegrasjonTest(
-    @Autowired private val stegService: StegService,
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val persongrunnlagService: PersongrunnlagService,
-    @Autowired private val vilkårsvurderingService: VilkårsvurderingService,
-    @Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
-    @Autowired private val tilbakestillBehandlingService: TilbakestillBehandlingService,
-    @Autowired private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingTilBehandlingsresultatService,
+    @param:Autowired private val stegService: StegService,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val persongrunnlagService: PersongrunnlagService,
+    @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
+    @param:Autowired private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    @param:Autowired private val tilbakestillBehandlingService: TilbakestillBehandlingService,
+    @param:Autowired private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingTilBehandlingsresultatService,
     @Autowired transactionManager: PlatformTransactionManager,
 ) : AbstractSpringIntegrationTest() {
     private val transactionTemplate = TransactionTemplate(transactionManager)

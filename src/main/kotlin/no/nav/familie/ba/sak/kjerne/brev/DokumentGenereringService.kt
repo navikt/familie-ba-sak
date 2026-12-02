@@ -31,7 +31,7 @@ class DokumentGenereringService(
     private val kodeverkService: KodeverkService,
     private val saksbehandlerContext: SaksbehandlerContext,
     private val sammensattKontrollsakService: SammensattKontrollsakService,
-    @Lazy private val genererTabulærTestService: GenererTabulærTestService,
+    @param:Lazy private val genererTabulærTestService: GenererTabulærTestService,
     private val personopplysningerService: PersonopplysningerService,
     private val organisasjonService: OrganisasjonService,
 ) {

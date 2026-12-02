@@ -4,15 +4,12 @@ import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.common.feilHvis
 import no.nav.familie.ba.sak.ekstern.restDomene.RefusjonEøsDto
 import no.nav.familie.ba.sak.kjerne.logg.LoggService
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class RefusjonEøsService(
-    @Autowired
     private val refusjonEøsRepository: RefusjonEøsRepository,
-    @Autowired
     private val loggService: LoggService,
 ) {
     private fun hentRefusjonEøs(

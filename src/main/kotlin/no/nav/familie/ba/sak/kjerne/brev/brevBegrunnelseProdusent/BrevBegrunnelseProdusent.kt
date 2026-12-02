@@ -343,7 +343,7 @@ private fun hentPersonerMedDeltBostedIForrigePeriodeMenIkkeDenne(begrunnelsesGru
     begrunnelsesGrunnlagPerPerson
         .filter { (_, begrunnelseGrunnlagForPersonIPeriode) ->
             val deltBostedIForrigePeriode = begrunnelseGrunnlagForPersonIPeriode.forrigePeriode?.endretUtbetalingAndel?.prosent == BigDecimal.valueOf(50)
-            val deltBostedIDennePerioden = begrunnelseGrunnlagForPersonIPeriode.dennePerioden?.endretUtbetalingAndel?.prosent == BigDecimal.valueOf(50)
+            val deltBostedIDennePerioden = begrunnelseGrunnlagForPersonIPeriode.dennePerioden.endretUtbetalingAndel?.prosent == BigDecimal.valueOf(50)
 
             deltBostedIForrigePeriode && !deltBostedIDennePerioden
         }.keys
