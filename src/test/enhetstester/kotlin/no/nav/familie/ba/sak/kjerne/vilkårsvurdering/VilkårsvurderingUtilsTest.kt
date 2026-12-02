@@ -3,6 +3,7 @@ package no.nav.familie.ba.sak.kjerne.vilkårsvurdering
 import no.nav.familie.ba.sak.common.FunksjonellFeil
 import no.nav.familie.ba.sak.common.til18ÅrsVilkårsdato
 import no.nav.familie.ba.sak.datagenerator.lagBehandling
+import no.nav.familie.ba.sak.datagenerator.lagGrSivilstand
 import no.nav.familie.ba.sak.datagenerator.lagPerson
 import no.nav.familie.ba.sak.datagenerator.lagVilkårsvurdering
 import no.nav.familie.ba.sak.datagenerator.randomAktør
@@ -11,11 +12,14 @@ import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
 import no.nav.familie.ba.sak.kjerne.brev.domene.SanityBegrunnelse
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.lagDødsfallFraPdl
+import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.sivilstand.GrSivilstand
 import no.nav.familie.ba.sak.kjerne.vedtak.begrunnelser.Standardbegrunnelse
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.PersonResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
+import no.nav.familie.kontrakter.felles.personopplysning.SIVILSTANDTYPE
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
@@ -288,5 +292,38 @@ class VilkårsvurderingUtilsTest {
 
         Assertions.assertEquals(under18ÅrVilkår.begrunnelse, "Vurdert og satt automatisk")
         Assertions.assertEquals(under18ÅrVilkår.periodeTom, levendeBarn.fødselsdato.til18ÅrsVilkårsdato())
+    }
+
+    @Test
+    fun `genererPersonResultatForPerson skal gi begrunnelse med barnets sivilstand når barnet ikke er ugift`() {
+        // Arrange
+        val barn = lagPerson(type = PersonType.BARN).apply { sivilstander = mutableListOf(lagGrSivilstand(person = this, type = SIVILSTANDTYPE.REGISTRERT_PARTNER)) }
+
+        // Act
+        val personResultat = genererPersonResultatForPerson(vilkårsvurdering = Vilkårsvurdering(behandling = lagBehandling()), person = barn)
+
+        // Assert
+        val giftPartnerskap = personResultat.vilkårResultater.single { it.vilkårType == Vilkår.GIFT_PARTNERSKAP }
+        assertThat(giftPartnerskap.begrunnelse).isEqualTo("Ikke fylt ut automatisk\n- Barnet er registrert som registrert partner i folkeregisteret. Vurder hvilke konsekvenser dette skal ha for behandlingen.")
+    }
+
+    @Test
+    fun `genererPersonResultatForPerson skal gi begrunnelse om uavklart sivilstand når barnet har flere sivilstander uten fra-dato`() {
+        // Arrange
+        val barn =
+            lagPerson(type = PersonType.BARN).apply {
+                sivilstander =
+                    mutableListOf(
+                        GrSivilstand(fom = null, type = SIVILSTANDTYPE.UGIFT, person = this),
+                        GrSivilstand(fom = null, type = SIVILSTANDTYPE.GIFT, person = this),
+                    )
+            }
+
+        // Act
+        val personResultat = genererPersonResultatForPerson(vilkårsvurdering = Vilkårsvurdering(behandling = lagBehandling()), person = barn)
+
+        // Assert
+        val giftPartnerskap = personResultat.vilkårResultater.single { it.vilkårType == Vilkår.GIFT_PARTNERSKAP }
+        assertThat(giftPartnerskap.begrunnelse).isEqualTo("Ikke fylt ut automatisk\n- Uavklart sivilstand i folkeregisteret.")
     }
 }

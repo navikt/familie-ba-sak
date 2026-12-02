@@ -25,6 +25,8 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseFo
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLLING_FEILET_ÅRSAK
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.UKRAINSK_STATSBORGERSKAP_ÅRSAK
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE.MIDLERTIDIG
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE.PERMANENT
 import no.nav.familie.tidslinje.Periode
@@ -67,6 +69,7 @@ class PreutfyllBosattIRiketService(
                     }
 
                     if (person.statsborgerskap.iUkraina()) {
+                        personResultat.settVilkårTilIkkeVurdert(vilkårType = BOSATT_I_RIKET, årsak = UKRAINSK_STATSBORGERSKAP_ÅRSAK)
                         return@forEach
                     }
 
@@ -91,6 +94,7 @@ class PreutfyllBosattIRiketService(
                     }
                 } catch (exception: Exception) {
                     secureLogger.warn("Preutfylling av bosatt i riket feilet for aktør ${personResultat.aktør.aktørId} i behandling ${behandling.id}", exception)
+                    personResultat.settVilkårTilIkkeVurdert(vilkårType = BOSATT_I_RIKET, årsak = PREUTFYLLING_FEILET_ÅRSAK)
                 }
             }
     }
