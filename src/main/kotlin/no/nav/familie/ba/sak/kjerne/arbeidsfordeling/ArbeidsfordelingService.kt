@@ -1,9 +1,12 @@
 package no.nav.familie.ba.sak.kjerne.arbeidsfordeling
 
+import no.nav.familie.ba.sak.common.EnvService
 import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.common.FunksjonellFeil
 import no.nav.familie.ba.sak.common.PdlPersonKanIkkeBehandlesIFagsystem
 import no.nav.familie.ba.sak.common.secureLogger
+import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
+import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
 import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.IntegrasjonKlient
 import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.domene.Arbeidsfordelingsenhet
 import no.nav.familie.ba.sak.integrasjoner.oppgave.OppgaveService
@@ -16,6 +19,7 @@ import no.nav.familie.ba.sak.kjerne.arbeidsfordeling.domene.ArbeidsfordelingPåB
 import no.nav.familie.ba.sak.kjerne.arbeidsfordeling.domene.hentArbeidsfordelingPåBehandling
 import no.nav.familie.ba.sak.kjerne.arbeidsfordeling.domene.tilArbeidsfordelingsenhet
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
+import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
 import no.nav.familie.ba.sak.kjerne.fagsak.Fagsak
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonopplysningGrunnlagRepository
@@ -45,6 +49,8 @@ class ArbeidsfordelingService(
     private val saksstatistikkEventPublisher: SaksstatistikkEventPublisher,
     private val tilpassArbeidsfordelingService: TilpassArbeidsfordelingService,
     private val strengtFortroligService: StrengtFortroligService,
+    private val envService: EnvService,
+    private val featureToggleService: FeatureToggleService,
 ) {
     @Transactional
     fun manueltOppdaterBehandlendeEnhet(
@@ -130,9 +136,10 @@ class ArbeidsfordelingService(
         aktivArbeidsfordelingPåBehandling: ArbeidsfordelingPåBehandling?,
     ): ArbeidsfordelingPåBehandling {
         val arbeidsfordelingsenhet = hentArbeidsfordelingsenhet(behandling)
+        val arbeidsfordelingsenhetEtterOverstyring = overstyrEnhetForAutomatiskSøknadIPreprod(behandling, arbeidsfordelingsenhet)
         val tilpassetArbeidsfordelingsenhet =
             tilpassArbeidsfordelingService.tilpassArbeidsfordelingsenhetTilSaksbehandler(
-                arbeidsfordelingsenhet = arbeidsfordelingsenhet,
+                arbeidsfordelingsenhet = arbeidsfordelingsenhetEtterOverstyring,
                 navIdent = NavIdent(SikkerhetContext.hentSaksbehandler()),
             )
 
@@ -165,6 +172,23 @@ class ArbeidsfordelingService(
             }
         }
     }
+
+    private fun overstyrEnhetForAutomatiskSøknadIPreprod(
+        behandling: Behandling,
+        opprinneligArbeidsfordelingsenhet: Arbeidsfordelingsenhet,
+    ): Arbeidsfordelingsenhet =
+        if (
+            opprinneligArbeidsfordelingsenhet.enhetId == MIDLERTIDIG_ENHET.enhetsnummer &&
+            behandling.opprettetÅrsak == BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD &&
+            behandling.skalBehandlesAutomatisk &&
+            SikkerhetContext.hentSaksbehandler() == SikkerhetContext.SYSTEM_FORKORTELSE &&
+            envService.erPreprod() &&
+            featureToggleService.isEnabled(FeatureToggle.OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD)
+        ) {
+            Arbeidsfordelingsenhet.opprettFra(BarnetrygdEnhet.DRAMMEN)
+        } else {
+            opprinneligArbeidsfordelingsenhet
+        }
 
     private fun fastsettArbeidsfordelingFraTidligereBehandlinger(
         behandling: Behandling,

@@ -78,4 +78,6 @@ enum class FeatureToggle(
 
     // NAV-30770
     FERDIGSTILL_BEHANDLING_MELDING_TIL_PENSJON("familie-ba-sak.ferdigstill-behandling-melding-til-pensjon"),
+
+    OVERSTYR_ENHET_4863_TIL_DRAMMEN_FOR_AUTOMATISK_SØKNAD_I_PREPROD("familie-ba-sak.overstyr-enhet-4863-til-4806-for-automatisk-soknad-i-preprod"),
 }
