@@ -7,7 +7,7 @@ import io.mockk.verify
 import no.nav.familie.ba.sak.config.AuditLoggerEvent
 import no.nav.familie.ba.sak.config.BehandlerRolle
 import no.nav.familie.ba.sak.datagenerator.lagBehandling
-import no.nav.familie.ba.sak.kjerne.totrinnskontroll.domene.Totrinnskontroll
+import no.nav.familie.ba.sak.datagenerator.lagTotrinnskontroll
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import no.nav.familie.kontrakter.felles.Ressurs
 import org.assertj.core.api.Assertions.assertThat
@@ -27,10 +27,8 @@ class TotrinnskontrollControllerTest {
 
     private val behandling = lagBehandling()
     private val totrinnskontroll =
-        Totrinnskontroll(
+        lagTotrinnskontroll(
             behandling = behandling,
-            saksbehandler = "Saksbehandler Saksbehandlersen",
-            saksbehandlerId = "Z123456",
             beslutter = "Beslutter Besluttersen",
             beslutterId = "Z654321",
         )
