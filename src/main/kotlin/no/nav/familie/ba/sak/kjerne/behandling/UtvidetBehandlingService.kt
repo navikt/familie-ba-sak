@@ -12,7 +12,6 @@ import no.nav.familie.ba.sak.ekstern.restDomene.tilPersonerMedAndelerDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilSettPåVentDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilUtenlandskPeriodebeløpDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilValutakursDto
-import no.nav.familie.ba.sak.ekstern.restDomene.tilVedtakDto
 import no.nav.familie.ba.sak.kjerne.arbeidsfordeling.ArbeidsfordelingService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingSøknadsinfoService
 import no.nav.familie.ba.sak.kjerne.behandling.settpåvent.SettPåVentService
@@ -29,7 +28,6 @@ import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagSe
 import no.nav.familie.ba.sak.kjerne.grunnlag.søknad.SøknadGrunnlagService
 import no.nav.familie.ba.sak.kjerne.institusjon.InstitusjonService
 import no.nav.familie.ba.sak.kjerne.strengtfortrolig.StrengtFortroligService
-import no.nav.familie.ba.sak.kjerne.vedtak.VedtakRepository
 import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingService
 import no.nav.familie.ba.sak.sikkerhet.PersonTilgangService
@@ -42,7 +40,6 @@ class UtvidetBehandlingService(
     private val persongrunnlagService: PersongrunnlagService,
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
     private val vilkårsvurderingService: VilkårsvurderingService,
-    private val vedtakRepository: VedtakRepository,
     private val vedtaksperiodeService: VedtaksperiodeService,
     private val søknadGrunnlagService: SøknadGrunnlagService,
     private val settPåVentService: SettPåVentService,
@@ -75,8 +72,6 @@ class UtvidetBehandlingService(
         val personer = personopplysningGrunnlag?.søkerOgBarn
 
         val arbeidsfordeling = arbeidsfordelingService.hentArbeidsfordelingPåBehandling(behandlingId = behandling.id)
-
-        val vedtak = vedtakRepository.findByBehandlingAndAktivOptional(behandling.id)
 
         val personResultater = vilkårsvurderingService.hentAktivForBehandling(behandling.id)?.personResultater
 
@@ -132,7 +127,6 @@ class UtvidetBehandlingService(
                 endretUtbetalingAndeler =
                     endreteUtbetalingerMedAndeler
                         .map { it.tilEndretUtbetalingAndelDto() },
-                vedtak = vedtak?.tilVedtakDto(),
                 kompetanser = kompetanser.map { it.tilKompetanseDto() }.sortedByDescending { it.fom },
                 aktivSettPåVent =
                     settPåVentService
