@@ -3,10 +3,7 @@ package no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration
-import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
-import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
 import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
 import no.nav.familie.ba.sak.kjerne.arbeidsfordeling.BarnetrygdEnhet
 import no.nav.familie.kontrakter.felles.BrukerIdType
@@ -24,8 +21,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.RestClient
 import java.net.URI
@@ -42,13 +37,11 @@ class IntegrasjonKlientTest {
     fun initClass() {
         wiremockServerItem = WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort())
         wiremockServerItem.start()
-        every { featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false) } returns false
-        val fssUri = URI.create(wiremockServerItem.baseUrl())
-        val gcpUri = URI.create("${wiremockServerItem.baseUrl()}/gcp")
-        val restClientFss = RestClient.builder().defaultHeader("X-Test-Cluster", "fss").build()
-        val restClientGcp = RestClient.builder().defaultHeader("X-Test-Cluster", "gcp").build()
-        integrasjonKlient = IntegrasjonKlient(fssUri, restClientFss, gcpUri, restClientGcp, featureToggleService, 1)
-        systemOnlyIntegrasjonKlient = SystemOnlyIntegrasjonKlient(fssUri, restClientFss, gcpUri, restClientGcp, featureToggleService, 1)
+        val integrasjonUri = URI.create(wiremockServerItem.baseUrl())
+        val restClient = RestClient.builder().defaultHeader("X-Test-Client", "hybrid").build()
+        val systemRestClient = RestClient.builder().defaultHeader("X-Test-Client", "m2m").build()
+        integrasjonKlient = IntegrasjonKlient(integrasjonUri, restClient, featureToggleService, 1)
+        systemOnlyIntegrasjonKlient = SystemOnlyIntegrasjonKlient(integrasjonUri, systemRestClient, 1)
     }
 
     @AfterEach
@@ -56,17 +49,21 @@ class IntegrasjonKlientTest {
         wiremockServerItem.stop()
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun `skal velge URL og klient fra samme cluster ut fra togglen`(brukGcp: Boolean) {
+    @Test
+    fun `skal bruke konfigurert URL og klient`() {
         // Arrange
-        every { featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false) } returns brukGcp
-        val sti = if (brukGcp) "/gcp/kodeverk/landkoder/NOR" else "/kodeverk/landkoder/NOR"
-        val cluster = if (brukGcp) "gcp" else "fss"
+        val sti = "/gcp/kodeverk/landkoder/NOR"
+        integrasjonKlient =
+            IntegrasjonKlient(
+                URI.create("${wiremockServerItem.baseUrl()}/gcp"),
+                RestClient.builder().defaultHeader("X-Test-Client", "hybrid").build(),
+                featureToggleService,
+                1,
+            )
         wiremockServerItem.stubFor(
             WireMock
                 .get(WireMock.urlEqualTo(sti))
-                .withHeader("X-Test-Cluster", WireMock.equalTo(cluster))
+                .withHeader("X-Test-Client", WireMock.equalTo("hybrid"))
                 .willReturn(WireMock.okJson("""{"data":"Norge","status":"SUKSESS","melding":"OK"}""")),
         )
 
@@ -75,21 +72,23 @@ class IntegrasjonKlientTest {
 
         // Assert
         assertThat(land).isEqualTo("Norge")
-        wiremockServerItem.verify(WireMock.getRequestedFor(WireMock.urlEqualTo(sti)).withHeader("X-Test-Cluster", WireMock.equalTo(cluster)))
-        verify(exactly = 1) { featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false) }
+        wiremockServerItem.verify(WireMock.getRequestedFor(WireMock.urlEqualTo(sti)).withHeader("X-Test-Client", WireMock.equalTo("hybrid")))
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun `skal velge URL og systemklient fra samme cluster ut fra togglen`(brukGcp: Boolean) {
+    @Test
+    fun `skal bruke konfigurert URL og systemklient`() {
         // Arrange
-        every { featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false) } returns brukGcp
-        val sti = if (brukGcp) "/gcp/aareg/arbeidsforhold" else "/aareg/arbeidsforhold"
-        val cluster = if (brukGcp) "gcp" else "fss"
+        val sti = "/gcp/aareg/arbeidsforhold"
+        systemOnlyIntegrasjonKlient =
+            SystemOnlyIntegrasjonKlient(
+                URI.create("${wiremockServerItem.baseUrl()}/gcp"),
+                RestClient.builder().defaultHeader("X-Test-Client", "m2m").build(),
+                1,
+            )
         wiremockServerItem.stubFor(
             WireMock
                 .post(WireMock.urlEqualTo(sti))
-                .withHeader("X-Test-Cluster", WireMock.equalTo(cluster))
+                .withHeader("X-Test-Client", WireMock.equalTo("m2m"))
                 .willReturn(WireMock.okJson("""{"data":[],"status":"SUKSESS","melding":"OK"}""")),
         )
 
@@ -98,41 +97,27 @@ class IntegrasjonKlientTest {
 
         // Assert
         assertThat(arbeidsforhold).isEmpty()
-        wiremockServerItem.verify(WireMock.postRequestedFor(WireMock.urlEqualTo(sti)).withHeader("X-Test-Cluster", WireMock.equalTo(cluster)))
-        verify(exactly = 1) { featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false) }
+        wiremockServerItem.verify(WireMock.postRequestedFor(WireMock.urlEqualTo(sti)).withHeader("X-Test-Client", WireMock.equalTo("m2m")))
     }
 
     @Test
-    fun `skal kunne bytte til GCP og tilbake til FSS uten omstart`() {
+    fun `skal videreformidle serverfeil fra konfigurert URL`() {
         // Arrange
-        every {
-            featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false)
-        } returnsMany listOf(false, true, false)
-        listOf("/kodeverk/landkoder/NOR", "/gcp/kodeverk/landkoder/NOR").forEach { sti ->
-            wiremockServerItem.stubFor(
-                WireMock.get(WireMock.urlEqualTo(sti)).willReturn(WireMock.okJson("""{"data":"Norge","status":"SUKSESS","melding":"OK"}""")),
-            )
-        }
-
-        // Act
-        repeat(3) { integrasjonKlient.hentLand("NOR") }
-
-        // Assert
-        wiremockServerItem.verify(2, WireMock.getRequestedFor(WireMock.urlEqualTo("/kodeverk/landkoder/NOR")).withHeader("X-Test-Cluster", WireMock.equalTo("fss")))
-        wiremockServerItem.verify(1, WireMock.getRequestedFor(WireMock.urlEqualTo("/gcp/kodeverk/landkoder/NOR")).withHeader("X-Test-Cluster", WireMock.equalTo("gcp")))
-        verify(exactly = 3) { featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false) }
-    }
-
-    @Test
-    fun `skal ikke falle tilbake til FSS når et kall til GCP feiler`() {
-        // Arrange
-        every { featureToggleService.isEnabled(FeatureToggle.BRUK_FAMILIE_INTEGRASJONER_I_GCP, defaultValue = false) } returns true
-        wiremockServerItem.stubFor(WireMock.get(WireMock.urlEqualTo("/gcp/kodeverk/landkoder/NOR")).willReturn(WireMock.serverError()))
+        wiremockServerItem.stubFor(WireMock.get(WireMock.urlEqualTo("/kodeverk/landkoder/NOR")).willReturn(WireMock.serverError()))
 
         // Act & Assert
         assertThrows<IntegrasjonException> { integrasjonKlient.hentLand("NOR") }
-        wiremockServerItem.verify(0, WireMock.getRequestedFor(WireMock.urlEqualTo("/kodeverk/landkoder/NOR")))
-        wiremockServerItem.verify(1, WireMock.getRequestedFor(WireMock.urlEqualTo("/gcp/kodeverk/landkoder/NOR")))
+        wiremockServerItem.verify(1, WireMock.getRequestedFor(WireMock.urlEqualTo("/kodeverk/landkoder/NOR")).withHeader("X-Test-Client", WireMock.equalTo("hybrid")))
+    }
+
+    @Test
+    fun `skal videreformidle serverfeil fra systemklienten etter retry`() {
+        // Arrange
+        wiremockServerItem.stubFor(WireMock.post(WireMock.urlEqualTo("/aareg/arbeidsforhold")).willReturn(WireMock.serverError()))
+
+        // Act & Assert
+        assertThrows<IntegrasjonException> { systemOnlyIntegrasjonKlient.hentArbeidsforholdMedSystembruker("test-ident", LocalDate.of(2026, 1, 1)) }
+        wiremockServerItem.verify(4, WireMock.postRequestedFor(WireMock.urlEqualTo("/aareg/arbeidsforhold")).withHeader("X-Test-Client", WireMock.equalTo("m2m")))
     }
 
     @Test

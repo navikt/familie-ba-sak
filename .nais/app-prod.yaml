@@ -108,8 +108,6 @@ spec:
         - application: familie-brev
           cluster: prod-gcp
         - application: familie-integrasjoner
-          cluster: prod-fss
-        - application: familie-integrasjoner
           cluster: prod-gcp
         - application: populasjonstilgangskontroll
           namespace: tilgangsmaskin
@@ -133,7 +131,6 @@ spec:
         - host: xsrv1mh6.api.sanity.io
         - host: unleash.nais.io
         - host: pdl-api.prod-fss-pub.nais.io
-        - host: familie-integrasjoner.prod-fss-pub.nais.io
         - host: sdw-wsrest.ecb.europa.eu
         - host: data-api.ecb.europa.eu
         - host: teamfamilie-unleash-api.nav.cloud.nais.io

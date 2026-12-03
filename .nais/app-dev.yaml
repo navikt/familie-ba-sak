@@ -105,8 +105,6 @@ spec:
         - application: familie-brev
           cluster: dev-gcp
         - application: familie-integrasjoner
-          cluster: dev-fss
-        - application: familie-integrasjoner
           cluster: dev-gcp
         - application: populasjonstilgangskontroll
           namespace: tilgangsmaskin
@@ -128,7 +126,6 @@ spec:
         - host: xsrv1mh6.api.sanity.io
         - host: unleash.nais.io
         - host: pdl-api.dev-fss-pub.nais.io
-        - host: familie-integrasjoner.dev-fss-pub.nais.io
         - host: sdw-wsrest.ecb.europa.eu
         - host: data-api.ecb.europa.eu
         - host: teamfamilie-unleash-api.nav.cloud.nais.io
