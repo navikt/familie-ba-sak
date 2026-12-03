@@ -9,12 +9,10 @@ import no.nav.familie.ba.sak.ekstern.restDomene.tilManglendeFinnmarkmerkingPerio
 import no.nav.familie.ba.sak.ekstern.restDomene.tilManglendeSvalbardmerkingPerioder
 import no.nav.familie.ba.sak.ekstern.restDomene.tilPersonResultatDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilPersonerMedAndelerDto
-import no.nav.familie.ba.sak.ekstern.restDomene.tilSettPåVentDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilUtenlandskPeriodebeløpDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilValutakursDto
 import no.nav.familie.ba.sak.kjerne.arbeidsfordeling.ArbeidsfordelingService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingSøknadsinfoService
-import no.nav.familie.ba.sak.kjerne.behandling.settpåvent.SettPåVentService
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelerTilkjentYtelseOgEndreteUtbetalingerService
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.tilEndretUtbetalingAndelDto
@@ -42,7 +40,6 @@ class UtvidetBehandlingService(
     private val vilkårsvurderingService: VilkårsvurderingService,
     private val vedtaksperiodeService: VedtaksperiodeService,
     private val søknadGrunnlagService: SøknadGrunnlagService,
-    private val settPåVentService: SettPåVentService,
     private val kompetanseRepository: KompetanseRepository,
     private val valutakursRepository: ValutakursRepository,
     private val utenlandskPeriodebeløpRepository: UtenlandskPeriodebeløpRepository,
@@ -128,10 +125,6 @@ class UtvidetBehandlingService(
                     endreteUtbetalingerMedAndeler
                         .map { it.tilEndretUtbetalingAndelDto() },
                 kompetanser = kompetanser.map { it.tilKompetanseDto() }.sortedByDescending { it.fom },
-                aktivSettPåVent =
-                    settPåVentService
-                        .finnAktivSettPåVentPåBehandling(behandlingId = behandlingId)
-                        ?.tilSettPåVentDto(),
                 valutakurser = valutakurser.map { it.tilValutakursDto() },
                 utenlandskePeriodebeløp = utenlandskePeriodebeløp.map { it.tilUtenlandskPeriodebeløpDto() },
                 vurderingsstrategiForValutakurser = vurderingsstrategiForValutakurserRepository.findByBehandlingId(behandling.id)?.vurderingsstrategiForValutakurser,
