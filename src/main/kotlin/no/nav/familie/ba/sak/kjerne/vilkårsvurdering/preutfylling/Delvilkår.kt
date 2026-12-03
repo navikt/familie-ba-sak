@@ -83,12 +83,12 @@ fun List<Periode<Delvilkår>>.tilBosattIRiketVilkårResultater(personResultat: P
         .map { erBosattINorgePeriode ->
             VilkårResultat(
                 personResultat = personResultat,
-                erAutomatiskVurdert = true,
+                erAutomatiskVurdert = erBosattINorgePeriode.verdi !is IkkeVurdertVilkår,
                 resultat = erBosattINorgePeriode.verdi.tilResultat(),
                 vilkårType = BOSATT_I_RIKET,
                 periodeFom = erBosattINorgePeriode.fom,
                 periodeTom = erBosattINorgePeriode.tom,
-                begrunnelse = PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT + erBosattINorgePeriode.verdi.begrunnelse,
+                begrunnelse = erBosattINorgePeriode.verdi.tilBegrunnelse(),
                 sistEndretIBehandlingId = personResultat.vilkårsvurdering.behandling.id,
                 begrunnelseForManuellKontroll = erBosattINorgePeriode.verdi.begrunnelseForManuellKontroll,
                 utdypendeVilkårsvurderinger = erBosattINorgePeriode.verdi.utdypendeVilkårsvurderinger,
