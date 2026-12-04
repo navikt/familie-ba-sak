@@ -12,11 +12,8 @@ import java.time.LocalDate
 
 class FakeSystemOnlyIntegrasjonKlient :
     SystemOnlyIntegrasjonKlient(
-        integrasjonFssUri = URI("http://dummy-uri"),
-        restClientFss = mockk<RestClient>(relaxed = true),
-        integrasjonGcpUri = URI("http://dummy-gcp-uri"),
-        restClientGcp = mockk<RestClient>(relaxed = true),
-        featureToggleService = mockk(relaxed = true),
+        integrasjonUri = URI("http://dummy-uri"),
+        restClient = mockk<RestClient>(relaxed = true),
         retryBackoffDelay = 1L,
     ) {
     override fun hentArbeidsforholdMedSystembruker(

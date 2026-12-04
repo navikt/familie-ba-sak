@@ -59,10 +59,8 @@ import java.util.UUID
 
 class FakeIntegrasjonKlient :
     IntegrasjonKlient(
-        integrasjonFssUri = URI("integrasjoner-url"),
-        restClientFss = mockk<RestClient>(relaxed = true),
-        integrasjonGcpUri = URI("integrasjoner-gcp-url"),
-        restClientGcp = mockk<RestClient>(relaxed = true),
+        integrasjonUri = URI("integrasjoner-url"),
+        restClient = mockk<RestClient>(relaxed = true),
         featureToggleService = mockk(relaxed = true),
         retryBackoffDelay = 1,
     ) {
