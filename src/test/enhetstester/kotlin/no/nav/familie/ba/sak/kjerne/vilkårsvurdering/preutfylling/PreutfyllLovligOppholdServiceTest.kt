@@ -324,7 +324,7 @@ class PreutfyllLovligOppholdServiceTest {
                     .vilkårResultater
                     .filter { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
 
-            assertThat(lovligOppholdResultater).isEmpty()
+            assertThat(lovligOppholdResultater.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Fant ikke tilstrekkelig grunnlag i registrene for å vurdere lovlig opphold.")
         }
 
         @Test
@@ -490,7 +490,7 @@ class PreutfyllLovligOppholdServiceTest {
                     .vilkårResultater
                     .filter { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
 
-            assertThat(lovligOppholdResultater).isEmpty()
+            assertThat(lovligOppholdResultater.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Fant ikke tilstrekkelig grunnlag i registrene for å vurdere lovlig opphold.")
         }
 
         @Test
@@ -653,7 +653,7 @@ class PreutfyllLovligOppholdServiceTest {
                     .first { it.aktør == aktør }
                     .vilkårResultater
 
-            assertThat(lovligOppholdVilkårResultater).isEmpty()
+            assertThat(lovligOppholdVilkårResultater.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Personen har ukrainsk statsborgerskap og må vurderes manuelt.")
         }
 
         @Test
@@ -1150,7 +1150,7 @@ class PreutfyllLovligOppholdServiceTest {
                     .vilkårResultater
                     .filter { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
 
-            assertThat(lovligOppholdResultater).isEmpty()
+            assertThat(lovligOppholdResultater.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Fant ikke tilstrekkelig grunnlag i registrene for å vurdere lovlig opphold.")
         }
 
         @Test
@@ -1226,7 +1226,7 @@ class PreutfyllLovligOppholdServiceTest {
         }
 
         @Test
-        fun `Ved preutfylling feil skal preutfyllingen bare hoppe over personen og fortsette med neste`() {
+        fun `Ved preutfylling feil skal personen få ikke vurdert med begrunnelse og preutfyllingen fortsette med neste`() {
             // Arrange
             val secureLogger = LoggerFactory.getLogger("secureLogger") as Logger
             val listAppender = ListAppender<ILoggingEvent>().apply { start() }
@@ -1305,7 +1305,7 @@ class PreutfyllLovligOppholdServiceTest {
                     .first { it.aktør == barnSomMangler.aktør }
                     .vilkårResultater
                     .filter { it.vilkårType == Vilkår.LOVLIG_OPPHOLD }
-            assertThat(barnSomManglerLovligOpphold).isEmpty()
+            assertThat(barnSomManglerLovligOpphold.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Automatisk behandling kunne ikke gjennomføres på grunn av feil ved innhenting av registerdata.")
 
             val barnLovligOpphold =
                 vilkårsvurdering.personResultater

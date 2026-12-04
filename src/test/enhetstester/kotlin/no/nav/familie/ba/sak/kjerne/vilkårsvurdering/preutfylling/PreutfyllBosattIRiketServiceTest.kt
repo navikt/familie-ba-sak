@@ -649,6 +649,10 @@ class PreutfyllBosattIRiketServiceTest {
                 ?.first { it.vilkårType == Vilkår.BOSATT_I_RIKET }!!
         assertThat(vilkårResultat.resultat).isEqualTo(Resultat.IKKE_VURDERT)
         assertThat(vilkårResultat.evalueringÅrsaker.first()).isEqualTo(VilkårKanskjeOppfyltÅrsak.BOSATT_I_RIKET_IKKE_MULIG_Å_FASTSETTE_SKAL_BO_LENGRE_ENN_12_MND.hentNavn())
+        assertThat(vilkårResultat.erAutomatiskVurdert).isFalse()
+        assertThat(vilkårResultat.begrunnelse).isEqualTo(
+            "Ikke fylt ut automatisk\n- Personen har hatt norsk bostedsadresse i under 12 måneder, og det finnes ingen digital søknad som viser om personen planlegger å bo i Norge i minst 12 måneder.",
+        )
     }
 
     @Test
@@ -2089,7 +2093,7 @@ class PreutfyllBosattIRiketServiceTest {
                 .first { it.aktør == aktør }
                 .vilkårResultater
 
-        assertThat(bosattIRiketResultater).isEmpty()
+        assertThat(bosattIRiketResultater.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Personen har ukrainsk statsborgerskap og må vurderes manuelt.")
     }
 
     @Test
@@ -2167,7 +2171,7 @@ class PreutfyllBosattIRiketServiceTest {
     }
 
     @Test
-    fun `Ved preutfylling feil skal preutfyllingen bare hoppe over personen og fortsette med neste`() {
+    fun `Ved preutfylling feil skal personen få ikke vurdert med begrunnelse og preutfyllingen fortsette med neste`() {
         // Arrange
         val secureLogger = LoggerFactory.getLogger("secureLogger") as Logger
         val listAppender = ListAppender<ILoggingEvent>().apply { start() }
@@ -2248,7 +2252,7 @@ class PreutfyllBosattIRiketServiceTest {
                 .first { it.aktør == barnSomManglerIGrunnlagAktør }
                 .vilkårResultater
                 .filter { it.vilkårType == Vilkår.BOSATT_I_RIKET }
-        assertThat(barnSomManglerBosattIRiket).isEmpty()
+        assertThat(barnSomManglerBosattIRiket.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Automatisk behandling kunne ikke gjennomføres på grunn av feil ved innhenting av registerdata.")
 
         val barnIGrunnlagBosattIRiket =
             vilkårsvurdering.personResultater

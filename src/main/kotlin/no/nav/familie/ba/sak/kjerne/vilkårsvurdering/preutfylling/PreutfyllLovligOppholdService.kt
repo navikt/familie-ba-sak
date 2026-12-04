@@ -20,7 +20,9 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_ARBEIDSFORHOLD
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_OPPHOLDSTILLATELSE
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLLING_FEILET_ÅRSAK
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.UKRAINSK_STATSBORGERSKAP_ÅRSAK
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE.MIDLERTIDIG
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE.PERMANENT
 import no.nav.familie.tidslinje.PRAKTISK_TIDLIGSTE_DAG
@@ -57,6 +59,7 @@ class PreutfyllLovligOppholdService(
                 try {
                     val person = personResultat.aktør.tilPerson(personopplysningGrunnlag)
                     if (person.statsborgerskap.iUkraina()) {
+                        personResultat.settVilkårTilIkkeVurdert(vilkårType = LOVLIG_OPPHOLD, årsak = UKRAINSK_STATSBORGERSKAP_ÅRSAK)
                         return@forEach
                     }
 
@@ -74,9 +77,12 @@ class PreutfyllLovligOppholdService(
                     if (nyeLovligOppholdVilkårResultat.isNotEmpty()) {
                         personResultat.vilkårResultater.removeIf { it.vilkårType == LOVLIG_OPPHOLD }
                         personResultat.vilkårResultater.addAll(nyeLovligOppholdVilkårResultat)
+                    } else {
+                        personResultat.settVilkårTilIkkeVurdert(vilkårType = LOVLIG_OPPHOLD, årsak = "Fant ikke tilstrekkelig grunnlag i registrene for å vurdere lovlig opphold.")
                     }
                 } catch (exception: Exception) {
                     secureLogger.warn("Preutfylling av lovlig opphold feilet for aktør ${personResultat.aktør.aktørId} i behandling ${vilkårsvurdering.behandling.id}, fortsetter med neste person", exception)
+                    personResultat.settVilkårTilIkkeVurdert(vilkårType = LOVLIG_OPPHOLD, årsak = PREUTFYLLING_FEILET_ÅRSAK)
                 }
             }
     }

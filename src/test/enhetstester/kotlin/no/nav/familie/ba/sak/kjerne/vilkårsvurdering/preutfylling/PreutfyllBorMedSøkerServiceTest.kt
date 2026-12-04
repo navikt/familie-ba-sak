@@ -965,7 +965,7 @@ class PreutfyllBorMedSøkerServiceTest {
     }
 
     @Test
-    fun `Ved preutfylling feil skal preutfyllingen bare hoppe over personen og fortsette med neste`() {
+    fun `Ved preutfylling feil skal barnet få ikke vurdert med begrunnelse og preutfyllingen fortsette med neste`() {
         // Arrange
         val secureLogger = LoggerFactory.getLogger("secureLogger") as Logger
         val listAppender = ListAppender<ILoggingEvent>().apply { start() }
@@ -1028,13 +1028,50 @@ class PreutfyllBorMedSøkerServiceTest {
                 .first { it.aktør == aktørBarnSomManglerIGrunnlag }
                 .vilkårResultater
                 .filter { it.vilkårType == Vilkår.BOR_MED_SØKER }
-        assertThat(barnSomManglerBorMedSøker).isNotEmpty
+        assertThat(barnSomManglerBorMedSøker.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Automatisk behandling kunne ikke gjennomføres på grunn av feil ved innhenting av registerdata.")
         assertThat(barnSomManglerBorMedSøker).allMatch { !it.erAutomatiskVurdert }
 
         assertThat(listAppender.list).anySatisfy {
             assertThat(it.level.toString()).isEqualTo("WARN")
             assertThat(it.formattedMessage).contains("Preutfylling av bor med søker feilet for aktør ${aktørBarnSomManglerIGrunnlag.aktørId}")
         }
+    }
+
+    @Test
+    fun `skal sette bor med søker til ikke vurdert med begrunnelse når verken søker eller barn har bostedsadresse`() {
+        // Arrange
+        val aktørSøker = randomAktør()
+        val aktørBarn = randomAktør()
+        val behandling = lagBehandling()
+
+        val persongrunnlag =
+            lagTestPersonopplysningGrunnlag(
+                behandlingId = behandling.id,
+                søkerPersonIdent = aktørSøker.aktivFødselsnummer(),
+                barnasIdenter = listOf(aktørBarn.aktivFødselsnummer()),
+                søkerAktør = aktørSøker,
+                barnAktør = listOf(aktørBarn),
+            ).also { it.personer.forEach { person -> person.bostedsadresser = mutableListOf() } }
+        every { persongrunnlagService.hentAktivThrows(behandlingId = behandling.id) } returns persongrunnlag
+
+        val vilkårsvurdering =
+            lagVilkårsvurderingMedOverstyrendeResultater(
+                behandling = behandling,
+                søker = persongrunnlag.søker,
+                barna = persongrunnlag.barna,
+                overstyrendeVilkårResultater = emptyMap(),
+            )
+
+        // Act
+        preutfyllBorMedSøkerService.preutfyllBorMedSøker(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
+
+        // Assert
+        val borMedSøker =
+            vilkårsvurdering.personResultater
+                .first { it.aktør == aktørBarn }
+                .vilkårResultater
+                .filter { it.vilkårType == Vilkår.BOR_MED_SØKER }
+        assertThat(borMedSøker.map { it.begrunnelse }).containsExactly("Ikke fylt ut automatisk\n- Mangler adresseopplysninger for søker og/eller barn.")
     }
 
     @Test

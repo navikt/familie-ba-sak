@@ -18,6 +18,7 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_DELT_BOSTED
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_IKKE_BOR_FAST_MED_SØKER
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLLING_FEILET_ÅRSAK
 import no.nav.familie.tidslinje.PRAKTISK_TIDLIGSTE_DAG
 import no.nav.familie.tidslinje.Periode
 import no.nav.familie.tidslinje.Tidslinje
@@ -65,12 +66,15 @@ class PreutfyllBorMedSøkerService(
                     if (nyeBorMedSøkerVilkårResultat.isNotEmpty()) {
                         personResultat.vilkårResultater.removeIf { it.vilkårType == BOR_MED_SØKER }
                         personResultat.vilkårResultater.addAll(nyeBorMedSøkerVilkårResultat)
+                    } else {
+                        personResultat.settVilkårTilIkkeVurdert(vilkårType = BOR_MED_SØKER, årsak = "Mangler adresseopplysninger for søker og/eller barn.")
                     }
                 } catch (exception: Exception) {
                     secureLogger.warn(
                         "Preutfylling av bor med søker feilet for aktør ${personResultat.aktør.aktørId} i behandling ${vilkårsvurdering.behandling.id}, fortsetter med neste person",
                         exception,
                     )
+                    personResultat.settVilkårTilIkkeVurdert(vilkårType = BOR_MED_SØKER, årsak = PREUTFYLLING_FEILET_ÅRSAK)
                 }
             }
     }
