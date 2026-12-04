@@ -7,7 +7,6 @@ import no.nav.familie.ba.sak.ekstern.restDomene.KompetanseDto
 import no.nav.familie.ba.sak.ekstern.restDomene.UtvidetBehandlingDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilKompetanse
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.personident.PersonidentService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
@@ -49,7 +48,7 @@ class KompetanseController(
 
         validerOppdatering(kompetanse)
 
-        kompetanseService.oppdaterKompetanse(BehandlingId(behandlingId), kompetanse)
+        kompetanseService.oppdaterKompetanse(behandlingId, kompetanse)
 
         return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingId)))
     }
@@ -66,7 +65,7 @@ class KompetanseController(
         )
         tilgangService.validerKanRedigereBehandling(behandlingId)
 
-        kompetanseService.slettKompetanse(BehandlingId(behandlingId), kompetanseId)
+        kompetanseService.slettKompetanse(behandlingId, kompetanseId)
         return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingId)))
     }
 

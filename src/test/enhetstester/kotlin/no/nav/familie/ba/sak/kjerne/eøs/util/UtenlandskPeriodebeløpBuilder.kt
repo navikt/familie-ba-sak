@@ -2,7 +2,6 @@ package no.nav.familie.ba.sak.kjerne.eøs.util
 
 import no.nav.familie.ba.sak.ekstern.restDomene.tilKalkulertMånedligBeløp
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.domene.Intervall
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Person
 import no.nav.familie.ba.sak.kjerne.tidslinje.util.jan
@@ -10,7 +9,7 @@ import java.time.YearMonth
 
 class UtenlandskPeriodebeløpBuilder(
     startMåned: YearMonth = jan(2020),
-    behandlingId: BehandlingId = BehandlingId(1),
+    behandlingId: Long = 1L,
 ) : SkjemaBuilder<UtenlandskPeriodebeløp, UtenlandskPeriodebeløpBuilder>(startMåned, behandlingId) {
     fun medBeløp(
         k: String,

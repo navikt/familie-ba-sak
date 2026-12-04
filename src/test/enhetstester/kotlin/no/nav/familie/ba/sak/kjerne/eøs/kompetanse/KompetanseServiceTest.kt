@@ -17,7 +17,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelerTilkjentYtelseOgEndr
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.EndretUtbetalingAndelHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.eøs.assertEqualsUnordered
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassKompetanserTilRegelverkService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.eøs.utbetaling.UtbetalingTidslinjeService
@@ -78,7 +77,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `bare reduksjon av periode skal ikke føre til endring i kompetansen`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
 
         val lagretKompetanse =
@@ -99,7 +98,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `oppdatering som splitter kompetanse fulgt av sletting skal returnere til utgangspunktet`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -133,7 +132,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `oppdatering som endrer deler av en kompetanse, skal resultarere i en splitt`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -163,7 +162,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kunne sende inn oppdatering som overlapper flere kompetanser`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -194,7 +193,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kunne lukke åpen kompetanse ved å sende inn identisk skjema med til-og-med-dato`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -224,7 +223,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kunne forkorte til-og-med ved å sende inn identisk skjema med tidligere til-og-med-dato`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -254,7 +253,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal opprette tomt skjema for barn som fjernes fra ellers uendret skjema`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -285,7 +284,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `kompetanse skal vare uendelig når til regelverk-tidslinjer fortsetter etter nåtidspunktet`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val treMånederSiden = YearMonth.now().minusMonths(3)
         val søker = tilfeldigPerson(personType = PersonType.SØKER)
@@ -321,7 +320,7 @@ internal class KompetanseServiceTest {
             VilkårsvurderingTidslinjer(
                 vilkårsvurdering = vilkårsvurdering,
                 søkerOgBarn =
-                    lagTestPersonopplysningGrunnlag(behandlingId.id, søker, barn1, barn2)
+                    lagTestPersonopplysningGrunnlag(behandlingId, søker, barn1, barn2)
                         .tilPersonEnkelSøkerOgBarn(),
             )
 
@@ -330,14 +329,14 @@ internal class KompetanseServiceTest {
         val tilkjentYtelse =
             tilkjentYtelseGenerator.genererTilkjentYtelse(
                 behandling = vilkårsvurdering.behandling,
-                personopplysningGrunnlag = PersonopplysningGrunnlag(behandlingId = behandlingId.id, personer = mutableSetOf(søker, barn1, barn2)),
+                personopplysningGrunnlag = PersonopplysningGrunnlag(behandlingId = behandlingId, personer = mutableSetOf(søker, barn1, barn2)),
             )
 
         every { vilkårsvurderingTidslinjeService.hentTidslinjerThrows(behandlingId) } returns vilkårsvurderingTidslinjer
         every { vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId) } returns tomTidslinje()
-        every { endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId.id) } returns emptyList()
+        every { endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId) } returns emptyList()
         every { utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(behandlingId, emptyList()) } returns emptyMap()
-        every { andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId.id) } returns tilkjentYtelse.andelerTilkjentYtelse.toList().map { AndelTilkjentYtelseMedEndreteUtbetalinger(it, emptyList()) }
+        every { andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId) } returns tilkjentYtelse.andelerTilkjentYtelse.toList().map { AndelTilkjentYtelseMedEndreteUtbetalinger(it, emptyList()) }
 
         // Act
         tilpassKompetanserTilRegelverkService.tilpassKompetanserTilRegelverk(behandlingId)
@@ -350,7 +349,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `kompetanse skal ha sluttdato når til regelverk-tidslinjer avsluttes før nåtidspunktet`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val seksMånederSiden = YearMonth.now().minusMonths(6)
         val søker = tilfeldigPerson(personType = PersonType.SØKER)
@@ -387,7 +386,7 @@ internal class KompetanseServiceTest {
             VilkårsvurderingTidslinjer(
                 vilkårsvurdering = vilkårsvurdering,
                 søkerOgBarn =
-                    lagTestPersonopplysningGrunnlag(behandlingId.id, søker, barn1, barn2)
+                    lagTestPersonopplysningGrunnlag(behandlingId, søker, barn1, barn2)
                         .tilPersonEnkelSøkerOgBarn(),
             )
 
@@ -396,14 +395,14 @@ internal class KompetanseServiceTest {
         val tilkjentYtelse =
             tilkjentYtelseGenerator.genererTilkjentYtelse(
                 behandling = vilkårsvurdering.behandling,
-                personopplysningGrunnlag = PersonopplysningGrunnlag(behandlingId = behandlingId.id, personer = mutableSetOf(søker, barn1, barn2)),
+                personopplysningGrunnlag = PersonopplysningGrunnlag(behandlingId = behandlingId, personer = mutableSetOf(søker, barn1, barn2)),
             )
 
         every { vilkårsvurderingTidslinjeService.hentTidslinjerThrows(behandlingId) } returns vilkårsvurderingTidslinjer
         every { vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId) } returns tomTidslinje()
-        every { endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId.id) } returns emptyList()
+        every { endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId) } returns emptyList()
         every { utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(behandlingId, emptyList()) } returns emptyMap()
-        every { andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId.id) } returns tilkjentYtelse.andelerTilkjentYtelse.toList().map { AndelTilkjentYtelseMedEndreteUtbetalinger(it, emptyList()) }
+        every { andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId) } returns tilkjentYtelse.andelerTilkjentYtelse.toList().map { AndelTilkjentYtelseMedEndreteUtbetalinger(it, emptyList()) }
 
         // Act
         tilpassKompetanserTilRegelverkService.tilpassKompetanserTilRegelverk(behandlingId)
@@ -416,7 +415,7 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal tilpasse kompetanser til endrede regelverk-tidslinjer`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val søker = tilfeldigPerson(personType = PersonType.SØKER)
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
@@ -448,7 +447,7 @@ internal class KompetanseServiceTest {
             VilkårsvurderingTidslinjer(
                 vilkårsvurdering = vilkårsvurdering,
                 søkerOgBarn =
-                    lagTestPersonopplysningGrunnlag(behandlingId.id, søker, barn1, barn2, barn3)
+                    lagTestPersonopplysningGrunnlag(behandlingId, søker, barn1, barn2, barn3)
                         .tilPersonEnkelSøkerOgBarn(),
             )
 
@@ -457,14 +456,14 @@ internal class KompetanseServiceTest {
         val tilkjentYtelse =
             tilkjentYtelseGenerator.genererTilkjentYtelse(
                 behandling = vilkårsvurdering.behandling,
-                personopplysningGrunnlag = PersonopplysningGrunnlag(behandlingId = behandlingId.id, personer = mutableSetOf(søker, barn1, barn2, barn3)),
+                personopplysningGrunnlag = PersonopplysningGrunnlag(behandlingId = behandlingId, personer = mutableSetOf(søker, barn1, barn2, barn3)),
             )
 
         every { vilkårsvurderingTidslinjeService.hentTidslinjerThrows(behandlingId) } returns vilkårsvurderingTidslinjer
         every { vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId) } returns tomTidslinje()
-        every { endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId.id) } returns emptyList()
+        every { endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId) } returns emptyList()
         every { utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(behandlingId, emptyList()) } returns emptyMap()
-        every { andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId.id) } returns tilkjentYtelse.andelerTilkjentYtelse.toList().map { AndelTilkjentYtelseMedEndreteUtbetalinger(it, emptyList()) }
+        every { andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId) } returns tilkjentYtelse.andelerTilkjentYtelse.toList().map { AndelTilkjentYtelseMedEndreteUtbetalinger(it, emptyList()) }
 
         // Act
         tilpassKompetanserTilRegelverkService.tilpassKompetanserTilRegelverk(behandlingId)
@@ -485,8 +484,8 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kopiere over kompetanse-skjema fra forrige behandling til ny behandling`() {
         // Arrange
-        val behandlingId1 = BehandlingId(10L)
-        val behandlingId2 = BehandlingId(11L)
+        val behandlingId1 = 10L
+        val behandlingId2 = 11L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -520,13 +519,13 @@ internal class KompetanseServiceTest {
         assertEqualsUnordered(kompetanser, kompetanserBehandling2)
 
         kompetanserBehandling2.forEach {
-            assertEquals(behandlingId2.id, it.behandlingId)
+            assertEquals(behandlingId2, it.behandlingId)
         }
 
         val kompetanserBehandling1 = kompetanseService.hentKompetanser(behandlingId1)
 
         kompetanserBehandling1.forEach {
-            assertEquals(behandlingId1.id, it.behandlingId)
+            assertEquals(behandlingId1, it.behandlingId)
         }
 
         assertEqualsUnordered(kompetanser, kompetanserBehandling1)
@@ -535,8 +534,8 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kopiere kompetanser fra en behandling til en annen behandling, og overskrive eksisterende`() {
         // Arrange
-        val behandlingId1 = BehandlingId(10L)
-        val behandlingId2 = BehandlingId(22L)
+        val behandlingId1 = 10L
+        val behandlingId2 = 22L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -561,7 +560,7 @@ internal class KompetanseServiceTest {
         assertEqualsUnordered(kompetanser1, kompetanserBehandling2EtterEndring)
 
         kompetanserBehandling2EtterEndring.forEach {
-            assertEquals(behandlingId2.id, it.behandlingId)
+            assertEquals(behandlingId2, it.behandlingId)
         }
 
         val kompetanserBehandling1EtterEndring = kompetanseService.hentKompetanser(behandlingId1)
@@ -569,14 +568,14 @@ internal class KompetanseServiceTest {
         assertEqualsUnordered(kompetanser1, kompetanserBehandling1EtterEndring)
 
         kompetanserBehandling1EtterEndring.forEach {
-            assertEquals(behandlingId1.id, it.behandlingId)
+            assertEquals(behandlingId1, it.behandlingId)
         }
     }
 }
 
 fun kompetanse(
     tidspunkt: YearMonth,
-    behandlingId: BehandlingId,
+    behandlingId: Long,
     s: String,
     vararg barn: Person,
 ) = KompetanseBuilder(tidspunkt, behandlingId).medKompetanse(s, *barn).byggKompetanser().first()
@@ -588,7 +587,7 @@ fun kompetanse(
 ) = KompetanseBuilder(tidspunkt).medKompetanse(s, *barn).byggKompetanser().first()
 
 private fun KompetanseService.finnKompetanse(
-    behandlingId: BehandlingId,
+    behandlingId: Long,
     kompetanse: Kompetanse,
 ): Kompetanse =
     this

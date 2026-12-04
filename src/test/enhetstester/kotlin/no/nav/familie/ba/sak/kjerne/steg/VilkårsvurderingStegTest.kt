@@ -31,7 +31,6 @@ import no.nav.familie.ba.sak.kjerne.endretutbetaling.EndretUtbetalingAndelHentOg
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.EndretUtbetalingAndelService
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassKompetanserTilRegelverkService
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassUtenlandskePeriodebeløpTilKompetanserService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaEndringAbonnent
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
@@ -131,7 +130,7 @@ class VilkårsvurderingStegTest {
                 behandling,
             )
 
-        every { tilpassKompetanserTilRegelverkService.tilpassKompetanserTilRegelverk(BehandlingId(behandling.id)) } just Runs
+        every { tilpassKompetanserTilRegelverkService.tilpassKompetanserTilRegelverk(behandling.id) } just Runs
         justRun { automatiskOppdaterValutakursService.oppdaterAndelerMedValutakurser(any()) }
         every { endretUtbetalingAndelService.genererEndretUtbetalingAndelerMedÅrsakEtterbetaling3ÅrEller3Mnd(any()) } just runs
         every { registrertSøknadstidspunktService.settSøknadstidspunktForPersonerFremstiltKravFor(any()) } just runs
@@ -588,7 +587,7 @@ class VilkårsvurderingStegTest {
             val ecbSimulator =
                 object : PeriodeOgBarnSkjemaEndringAbonnent<UtenlandskPeriodebeløp> {
                     override fun skjemaerEndret(
-                        behandlingId: BehandlingId,
+                        behandlingId: Long,
                         endretTil: Collection<UtenlandskPeriodebeløp>,
                     ) {
                         if (endretTil.any { it.valutakode == BULGARSK_LEV && (it.tom == null || it.tom!! >= BULGARSK_LEV_CUTOFF) }) {
@@ -598,7 +597,7 @@ class VilkårsvurderingStegTest {
                 }
 
             val revurdering = lagBehandling(behandlingType = BehandlingType.REVURDERING, årsak = BehandlingÅrsak.ÅRLIG_KONTROLL)
-            val behandlingId = BehandlingId(revurdering.id)
+            val behandlingId = revurdering.id
 
             UtenlandskPeriodebeløpBuilder(startMåned, behandlingId)
                 .medBeløp("5>", BULGARSK_LEV, "BG", eøsBarn)
@@ -674,7 +673,7 @@ class VilkårsvurderingStegTest {
             assertDoesNotThrow { steg.utførStegOgAngiNeste(revurdering, null) }
 
             // BGN utenlandsk periodebeløp til cutoff
-            val utenlandskePeriodebeløp = utenlandskPeriodebeløpRepo.finnFraBehandlingId(behandlingId.id)
+            val utenlandskePeriodebeløp = utenlandskPeriodebeløpRepo.finnFraBehandlingId(behandlingId)
             assertThat(utenlandskePeriodebeløp.filter { it.valutakode == BULGARSK_LEV }).allSatisfy {
                 assertThat(it.tom).isNotNull()
                 assertThat(it.tom!!).isBefore(BULGARSK_LEV_CUTOFF)

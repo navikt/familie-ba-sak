@@ -1,6 +1,5 @@
 package no.nav.familie.ba.sak.kjerne.steg.grunnlagForNyBehandling
 
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseService
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpService
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.ValutakursService
@@ -13,8 +12,8 @@ class EøsSkjemaerForNyBehandlingService(
     private val valutakursService: ValutakursService,
 ) {
     fun kopierEøsSkjemaer(
-        behandlingId: BehandlingId,
-        forrigeBehandlingSomErVedtattId: BehandlingId?,
+        behandlingId: Long,
+        forrigeBehandlingSomErVedtattId: Long?,
     ) {
         if (forrigeBehandlingSomErVedtattId != null) {
             kompetanseService.kopierOgErstattKompetanser(

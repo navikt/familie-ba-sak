@@ -5,7 +5,6 @@ import no.nav.familie.ba.sak.common.AutovedtakSkalIkkeGjennomføresFeil
 import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.kjerne.autovedtak.satsendringeøs.SatsendringEøsKjøringService
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.konverterBeløpTilMånedlig
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.sats.EøsSatserRegister.hentSatsForLandIMåned
 import no.nav.familie.ba.sak.kjerne.eøs.sats.SatsendringEøsValidering.validerAtUtenlandskPeriodebeløpKanOppdateresAutomatisk
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
@@ -31,8 +30,8 @@ class SatsendringEøsService(
      *   oppdatert — f.eks. fordi alle perioder allerede har ny sats eller ikke overlapper den.
      */
     @Transactional
-    fun oppdaterUtenlandskPeriodebeløpMedSisteSats(behandlingId: BehandlingId) {
-        val kjøring = satsendringEøsKjøringService.hentSatsendringEøsKjøring(behandlingId.id)
+    fun oppdaterUtenlandskPeriodebeløpMedSisteSats(behandlingId: Long) {
+        val kjøring = satsendringEøsKjøringService.hentSatsendringEøsKjøring(behandlingId)
         val nySats = hentSatsForLandIMåned(kjøring.utbetalingsland, kjøring.satsTidspunkt)
         val forrigeSats = hentSatsForLandIMåned(kjøring.utbetalingsland, nySats.fom.minusMonths(1))
 
@@ -45,7 +44,7 @@ class SatsendringEøsService(
 
         if (antallOppdaterteUtenlandskPeriodebeløp == 0) {
             throw AutovedtakSkalIkkeGjennomføresFeil(
-                "Ingen UtenlandskPeriodebeløp trenger oppdatering for behandling ${behandlingId.id}.",
+                "Ingen UtenlandskPeriodebeløp trenger oppdatering for behandling $behandlingId.",
             )
         }
     }
@@ -84,7 +83,7 @@ class SatsendringEøsService(
                 kalkulertMånedligBeløp = nySats.intervall.konverterBeløpTilMånedlig(nySats.beløp),
             )
 
-        utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(BehandlingId(utenlandskPeriodebeløp.behandlingId), nyttUtenlandskPeriodebeløp)
+        utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(utenlandskPeriodebeløp.behandlingId, nyttUtenlandskPeriodebeløp)
 
         return true
     }

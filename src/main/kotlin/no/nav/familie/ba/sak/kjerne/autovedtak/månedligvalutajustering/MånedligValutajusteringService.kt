@@ -6,7 +6,6 @@ import no.nav.familie.ba.sak.common.isSameOrAfter
 import no.nav.familie.ba.sak.common.isSameOrBefore
 import no.nav.familie.ba.sak.common.toYearMonth
 import no.nav.familie.ba.sak.integrasjoner.ecb.ECBService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.UtfyltValutakurs
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.Valutakurs
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.ValutakursService
@@ -28,12 +27,12 @@ class MånedligValutajusteringService(
 
     @Transactional
     fun oppdaterValutakurserFraOgMedInneværendeMåned(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
     ) {
         val inneværendeMåned = YearMonth.now(clockProvider.get())
-        logger.info("Oppdaterer valutakurser fra og med $inneværendeMåned for behandlingId=${behandlingId.id}")
+        logger.info("Oppdaterer valutakurser fra og med $inneværendeMåned for behandlingId=$behandlingId")
 
-        val valutakurser = valutakursService.hentValutakurser(BehandlingId(behandlingId.id))
+        val valutakurser = valutakursService.hentValutakurser(behandlingId)
         val valutakurserSomMåOppdateres =
             valutakurser
                 .map { it.tilIValutakurs() }
@@ -57,7 +56,7 @@ class MånedligValutajusteringService(
                 )
             }
 
-        nyeValutaKurser.forEach { valutakursService.oppdaterValutakurs(BehandlingId(behandlingId.id), it) }
+        nyeValutaKurser.forEach { valutakursService.oppdaterValutakurs(behandlingId, it) }
     }
 }
 

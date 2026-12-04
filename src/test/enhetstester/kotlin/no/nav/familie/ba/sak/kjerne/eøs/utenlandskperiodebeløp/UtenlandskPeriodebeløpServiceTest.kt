@@ -10,7 +10,6 @@ import no.nav.familie.ba.sak.datagenerator.tilfeldigPerson
 import no.nav.familie.ba.sak.kjerne.eøs.assertEqualsUnordered
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.domene.Intervall
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassUtenlandskePeriodebeløpTilKompetanserService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseRepository
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpService.Companion.BULGARSK_LEV
@@ -56,7 +55,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
     @Test
     fun `skal tilpasse utenlandsk periodebeløp til endrede kompetanser`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
         val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
@@ -73,7 +72,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
                 .medKompetanse("--   ----", barn2, barn3, annenForeldersAktivitetsland = "N")
                 .byggKompetanser()
 
-        every { kompetanseRepository.finnFraBehandlingId(behandlingId.id) } returns kompetanser
+        every { kompetanseRepository.finnFraBehandlingId(behandlingId) } returns kompetanser
 
         // Act
         tilpassUtenlandskePeriodebeløpTilKompetanserService
@@ -93,7 +92,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
     @Test
     fun `Slette et utenlandskPeriodebeløp-skjema skal resultere i et skjema uten innhold, men som fortsatt har utbetalingsland`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
 
@@ -123,7 +122,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
     @Test
     fun `Skal kunne lukke åpen utenlandskPeriodebeløp-skjema ved å sende inn identisk skjema med satt tom-dato`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
 
@@ -164,7 +163,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
         val feilmelding =
             assertThrows<FunksjonellFeil> {
                 utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(
-                    BehandlingId(1),
+                    1L,
                     UtenlandskPeriodebeløp(
                         fom = null,
                         tom = null,
@@ -183,7 +182,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
         val feilmelding =
             assertThrows<FunksjonellFeil> {
                 utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(
-                    BehandlingId(1),
+                    1L,
                     UtenlandskPeriodebeløp(
                         fom = YearMonth.of(2026, 1),
                         tom = null,
@@ -202,7 +201,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
         val feilmelding =
             assertThrows<FunksjonellFeil> {
                 utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(
-                    BehandlingId(1),
+                    1L,
                     UtenlandskPeriodebeløp(
                         fom = YearMonth.of(2025, 1),
                         tom = YearMonth.of(2026, 1),
@@ -219,7 +218,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
     fun `Skal splitte utenlandskPeriodebeløp for Bulgarsk Lev til før og etter cut-off`() {
         // Arrange
         val behandling = lagBehandling()
-        val behandlingId = BehandlingId(behandling.id)
+        val behandlingId = behandling.id
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2024).toLocalDate())
         val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2025).toLocalDate())

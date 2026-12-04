@@ -18,7 +18,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.settpåvent.SettPåVentService
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelerTilkjentYtelseOgEndreteUtbetalingerService
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.tilEndretUtbetalingAndelDto
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseRepository
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpRepository
@@ -90,7 +89,7 @@ class UtvidetBehandlingService(
 
         val søknadMottattDato = behandlingSøknadsinfoService.hentSøknadMottattDato(behandlingId)
 
-        val samhandlerInfo = behandling.fagsak.institusjon?.let { institusjonService.hentSamhandlerForBehandling(BehandlingId(behandlingId)) }
+        val samhandlerInfo = behandling.fagsak.institusjon?.let { institusjonService.hentSamhandlerForBehandling(behandlingId) }
 
         val utvidetBehandlingDto =
             UtvidetBehandlingDto(

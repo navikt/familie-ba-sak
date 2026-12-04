@@ -3,7 +3,6 @@ package no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp
 import no.nav.familie.ba.sak.common.toYearMonth
 import no.nav.familie.ba.sak.ekstern.restDomene.UtvidetBehandlingDto
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.beregning.slåSammen
 import no.nav.familie.ba.sak.kjerne.eøs.util.UtenlandskPeriodebeløpBuilder
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonopplysningGrunnlag
@@ -34,18 +33,17 @@ class UtenlandskPeriodebeløpTestController(
         @PathVariable behandlingId: Long,
         @RequestBody UtenlandskePeriodebeløpDto: Map<LocalDate, String>,
     ): ResponseEntity<Ressurs<UtvidetBehandlingDto>> {
-        val behandlingIdObjekt = BehandlingId(behandlingId)
-        val personopplysningGrunnlag = personopplysningGrunnlagRepository.findByBehandlingAndAktiv(behandlingIdObjekt.id)!!
-        UtenlandskePeriodebeløpDto.tilUtenlandskePeriodebeløp(behandlingIdObjekt, personopplysningGrunnlag).forEach {
-            utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(behandlingIdObjekt, it)
+        val personopplysningGrunnlag = personopplysningGrunnlagRepository.findByBehandlingAndAktiv(behandlingId)!!
+        UtenlandskePeriodebeløpDto.tilUtenlandskePeriodebeløp(behandlingId, personopplysningGrunnlag).forEach {
+            utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(behandlingId, it)
         }
 
-        return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingIdObjekt.id)))
+        return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingId)))
     }
 }
 
 private fun Map<LocalDate, String>.tilUtenlandskePeriodebeløp(
-    behandlingId: BehandlingId,
+    behandlingId: Long,
     personopplysningGrunnlag: PersonopplysningGrunnlag,
 ): Collection<UtenlandskPeriodebeløp> =
     this

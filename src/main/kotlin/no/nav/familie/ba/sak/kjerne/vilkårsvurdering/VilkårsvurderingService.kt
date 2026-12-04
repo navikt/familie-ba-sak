@@ -4,7 +4,6 @@ import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.common.toYearMonth
 import no.nav.familie.ba.sak.ekstern.restDomene.VedtakBegrunnelseTilknyttetVilkårDto
 import no.nav.familie.ba.sak.integrasjoner.sanity.SanityService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.ba.sak.kjerne.vedtak.begrunnelser.VedtakBegrunnelseType
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
@@ -78,11 +77,11 @@ class VilkårsvurderingService(
 
     @Transactional
     fun oppdaterVilkårVedDødsfall(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         dødsfallsDato: LocalDate,
         aktør: Aktør,
     ) {
-        val vilkårsvurdering = hentAktivForBehandlingThrows(behandlingId.id)
+        val vilkårsvurdering = hentAktivForBehandlingThrows(behandlingId)
 
         val personResultat =
             vilkårsvurdering.personResultater.find { it.aktør == aktør }

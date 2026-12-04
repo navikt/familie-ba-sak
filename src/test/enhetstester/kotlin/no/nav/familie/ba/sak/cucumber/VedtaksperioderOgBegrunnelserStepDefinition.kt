@@ -44,7 +44,6 @@ import no.nav.familie.ba.sak.kjerne.brev.brevPeriodeProdusent.lagBrevPeriode
 import no.nav.familie.ba.sak.kjerne.brev.domene.maler.Brevmal
 import no.nav.familie.ba.sak.kjerne.brev.domene.maler.brevperioder.BrevPeriode
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.EndretUtbetalingAndel
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.Valutakurs
@@ -885,7 +884,7 @@ class VedtaksperioderOgBegrunnelserStepDefinition {
                 forrigeBehandling = null,
             )
 
-        mock.utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(BehandlingId(behandlingId), utenlandskPeriodebeløp.single())
+        mock.utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(behandlingId, utenlandskPeriodebeløp.single())
     }
 
     @Når("vi automatisk oppdaterer valutakurser for behandling {}")
@@ -898,7 +897,7 @@ class VedtaksperioderOgBegrunnelserStepDefinition {
                 nyBehandlingId = behandlingId,
             )
 
-        mock.automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(BehandlingId(behandlingId))
+        mock.automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId)
     }
 
     @Og("med overstyrt endringstidspunkt {} for behandling {}")

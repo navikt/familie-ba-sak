@@ -16,7 +16,6 @@ import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.EndretUtbetalingAnde
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.fraEndretUtbetalingAndelDto
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.Årsak.ETTERBETALING_3MND
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.Årsak.ETTERBETALING_3ÅR
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Person
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonopplysningGrunnlagRepository
@@ -388,7 +387,7 @@ class EndretUtbetalingAndelService(
 
         endretUtbetalingAndelOppdatertAbonnementer.forEach { abonnent ->
             abonnent.endretUtbetalingAndelerOppdatert(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
                 endretUtbetalingAndeler = endretUtbetalingAndelRepository.findByBehandlingId(behandling.id),
             )
         }
@@ -436,7 +435,7 @@ class EndretUtbetalingAndelService(
 
 interface EndretUtbetalingAndelerOppdatertAbonnent {
     fun endretUtbetalingAndelerOppdatert(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretUtbetalingAndeler: List<EndretUtbetalingAndel>,
     )
 }

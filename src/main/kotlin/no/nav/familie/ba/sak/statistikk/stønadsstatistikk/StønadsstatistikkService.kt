@@ -13,7 +13,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelerTilkjentYtelseOgEndr
 import no.nav.familie.ba.sak.kjerne.beregning.domene.TilkjentYtelseRepository
 import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.beregning.domene.tilTidslinjerPerAktørOgType
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseService
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Person
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
@@ -95,12 +94,12 @@ class StønadsstatistikkService(
             behandlingTypeV2 = BehandlingTypeV2.valueOf(behandling.type.name),
             utbetalingsperioderV2 = hentUtbetalingsperioderTilDatavarehus(behandling, persongrunnlag),
             funksjonellId = UUID.randomUUID().toString(),
-            kompetanseperioder = hentKompetanse(BehandlingId(behandlingId)),
+            kompetanseperioder = hentKompetanse(behandlingId),
             behandlingÅrsakV2 = BehandlingÅrsakV2.valueOf(behandling.opprettetÅrsak.name),
         )
     }
 
-    private fun hentKompetanse(behandlingId: BehandlingId): List<Kompetanse> {
+    private fun hentKompetanse(behandlingId: Long): List<Kompetanse> {
         val kompetanser = kompetanseService.hentKompetanser(behandlingId)
 
         return kompetanser.filter { it.resultat != null }.map { kompetanse ->

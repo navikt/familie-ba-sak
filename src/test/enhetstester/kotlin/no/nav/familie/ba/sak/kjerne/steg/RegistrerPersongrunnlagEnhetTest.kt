@@ -8,7 +8,6 @@ import io.mockk.verify
 import no.nav.familie.ba.sak.datagenerator.lagBehandling
 import no.nav.familie.ba.sak.datagenerator.lagPerson
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseService
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpService
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.ValutakursService
@@ -72,20 +71,20 @@ class RegistrerPersongrunnlagEnhetTest {
 
         every {
             kompetanseService.kopierOgErstattKompetanser(
-                BehandlingId(behandling1.id),
-                BehandlingId(behandling2.id),
+                behandling1.id,
+                behandling2.id,
             )
         } just runs
         every {
             valutakursService.kopierOgErstattValutakurser(
-                BehandlingId(behandling1.id),
-                BehandlingId(behandling2.id),
+                behandling1.id,
+                behandling2.id,
             )
         } just runs
         every {
             utenlandskPeriodebeløpService.kopierOgErstattUtenlandskPeriodebeløp(
-                BehandlingId(behandling1.id),
-                BehandlingId(behandling2.id),
+                behandling1.id,
+                behandling2.id,
             )
         } just runs
 
@@ -102,16 +101,16 @@ class RegistrerPersongrunnlagEnhetTest {
         // Assert
         verify(exactly = 1) {
             kompetanseService.kopierOgErstattKompetanser(
-                BehandlingId(behandling1.id),
-                BehandlingId(behandling2.id),
+                behandling1.id,
+                behandling2.id,
             )
             valutakursService.kopierOgErstattValutakurser(
-                BehandlingId(behandling1.id),
-                BehandlingId(behandling2.id),
+                behandling1.id,
+                behandling2.id,
             )
             utenlandskPeriodebeløpService.kopierOgErstattUtenlandskPeriodebeløp(
-                BehandlingId(behandling1.id),
-                BehandlingId(behandling2.id),
+                behandling1.id,
+                behandling2.id,
             )
         }
     }

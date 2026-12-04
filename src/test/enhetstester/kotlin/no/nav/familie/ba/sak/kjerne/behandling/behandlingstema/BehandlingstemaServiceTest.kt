@@ -27,7 +27,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori.NASJONA
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
 import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.vilkårsvurdering.VilkårsvurderingTidslinjeService
 import no.nav.familie.ba.sak.kjerne.eøs.vilkårsvurdering.VilkårsvurderingTidslinjer
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
@@ -595,7 +594,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns null
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns null
             every { vilkårsvurderingRepository.findByBehandlingAndAktiv(aktivBehandling.id) } returns null
             every {
                 loggService.opprettEndretBehandlingstema(
@@ -657,7 +656,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns null
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns null
             every { vilkårsvurderingRepository.findByBehandlingAndAktiv(aktivBehandling.id) } returns null
 
             val oppgave =
@@ -747,7 +746,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns null
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns null
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -764,7 +763,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns sisteVedtatteBehandling
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns null
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns null
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -868,7 +867,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -960,7 +959,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -1058,7 +1057,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -1156,7 +1155,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -1233,7 +1232,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -1314,7 +1313,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns sisteVedtatteBehandling
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -1394,7 +1393,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns null
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -1542,7 +1541,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns sisteVedtatteBehandling
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)
@@ -1666,7 +1665,7 @@ class BehandlingstemaServiceTest {
 
             every { behandlingHentOgPersisterService.finnAktivOgÅpenForFagsak(fagsak.id) } returns aktivBehandling
             every { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(fagsak.id) } returns sisteVedtatteBehandling
-            every { tidslinjeService.hentTidslinjer(BehandlingId(aktivBehandling.id)) } returns vilkårsvurderingTidslinjer
+            every { tidslinjeService.hentTidslinjer(aktivBehandling.id) } returns vilkårsvurderingTidslinjer
 
             // Act
             val kategori = behandlingstemaService.finnBehandlingKategori(fagsak.id)

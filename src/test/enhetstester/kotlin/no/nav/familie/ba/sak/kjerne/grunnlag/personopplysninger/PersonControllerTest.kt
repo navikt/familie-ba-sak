@@ -17,7 +17,6 @@ import no.nav.familie.ba.sak.integrasjoner.pdl.domene.FalskIdentitetPersonInfo
 import no.nav.familie.ba.sak.integrasjoner.pdl.domene.PdlPersonInfo
 import no.nav.familie.ba.sak.integrasjoner.pdl.domene.PersonInfo
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.personident.PersonidentService
 import no.nav.familie.ba.sak.sikkerhet.PersonTilgangService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
@@ -226,7 +225,7 @@ class PersonControllerTest {
                     handling = "Registrere manuelt dødsfall",
                 )
             }
-            verify(exactly = 1) { persongrunnlagService.registrerManuellDødsfallPåPerson(BehandlingId(behandlingId), any(), any(), any()) }
+            verify(exactly = 1) { persongrunnlagService.registrerManuellDødsfallPåPerson(behandlingId, any(), any(), any()) }
         }
 
         @Test

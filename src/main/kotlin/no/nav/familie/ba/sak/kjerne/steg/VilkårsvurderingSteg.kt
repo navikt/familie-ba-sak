@@ -11,7 +11,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.BeregningService
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.EndretUtbetalingAndelService
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassKompetanserTilRegelverkService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.sats.SatsendringEøsService
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpService
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.AutomatiskOppdaterValutakursService
@@ -124,26 +123,26 @@ class VilkårsvurderingSteg(
                 !behandling.skalBehandlesAutomatisk
 
         if (skalOppdatereBgnOgResetteValutakurser) {
-            utenlandskPeriodebeløpService.oppdaterBulgarskUtenlandskPeriodebeløpVedBehov(BehandlingId(behandling.id))
+            utenlandskPeriodebeløpService.oppdaterBulgarskUtenlandskPeriodebeløpVedBehov(behandling.id)
         }
 
         if (!behandling.erSatsendringNasjonal()) {
-            tilpassKompetanserTilRegelverkService.tilpassKompetanserTilRegelverk(BehandlingId(behandling.id))
+            tilpassKompetanserTilRegelverkService.tilpassKompetanserTilRegelverk(behandling.id)
         }
 
         if (skalOppdatereBgnOgResetteValutakurser) {
-            automatiskOppdaterValutakursService.resettValutakurserOgLagValutakurserEtterEndringstidspunkt(BehandlingId(behandling.id))
+            automatiskOppdaterValutakursService.resettValutakurserOgLagValutakurserEtterEndringstidspunkt(behandling.id)
         }
 
         if (behandling.erMånedligValutajustering()) {
-            månedligValutajusteringService.oppdaterValutakurserFraOgMedInneværendeMåned(BehandlingId(behandling.id))
+            månedligValutajusteringService.oppdaterValutakurserFraOgMedInneværendeMåned(behandling.id)
         }
 
         if (behandling.erSatsendringEøs()) {
-            satsendringEøsService.oppdaterUtenlandskPeriodebeløpMedSisteSats(BehandlingId(behandling.id))
+            satsendringEøsService.oppdaterUtenlandskPeriodebeløpMedSisteSats(behandling.id)
         }
 
-        automatiskOppdaterValutakursService.oppdaterAndelerMedValutakurser(BehandlingId(behandling.id))
+        automatiskOppdaterValutakursService.oppdaterAndelerMedValutakurser(behandling.id)
 
         behandlingstemaService.oppdaterBehandlingstemaForVilkår(
             behandling = behandlingHentOgPersisterService.hent(behandlingId = behandling.id),

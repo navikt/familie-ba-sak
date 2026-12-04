@@ -1,7 +1,6 @@
 package no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement
 
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaEndringAbonnent
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
@@ -15,11 +14,11 @@ class TilbakestillBehandlingFraKompetanseEndringService(
     private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingTilBehandlingsresultatService,
 ) : PeriodeOgBarnSkjemaEndringAbonnent<Kompetanse> {
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: Collection<Kompetanse>,
     ) {
         tilbakestillBehandlingTilBehandlingsresultatService
-            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId.id)
+            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId)
     }
 }
 
@@ -28,11 +27,11 @@ class TilbakestillBehandlingFraUtenlandskPeriodebeløpEndringService(
     private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingTilBehandlingsresultatService,
 ) : PeriodeOgBarnSkjemaEndringAbonnent<UtenlandskPeriodebeløp> {
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: Collection<UtenlandskPeriodebeløp>,
     ) {
         tilbakestillBehandlingTilBehandlingsresultatService
-            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId.id)
+            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId)
     }
 }
 
@@ -42,14 +41,14 @@ class TilbakestillBehandlingFraValutakursEndringService(
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
 ) : PeriodeOgBarnSkjemaEndringAbonnent<Valutakurs> {
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: Collection<Valutakurs>,
     ) {
-        val behandling = behandlingHentOgPersisterService.hent(behandlingId.id)
+        val behandling = behandlingHentOgPersisterService.hent(behandlingId)
 
         if (behandling.steg != StegType.BESLUTTE_VEDTAK) {
             tilbakestillBehandlingTilBehandlingsresultatService
-                .tilbakestillBehandlingTilBehandlingsresultat(behandlingId.id)
+                .tilbakestillBehandlingTilBehandlingsresultat(behandlingId)
         }
     }
 }

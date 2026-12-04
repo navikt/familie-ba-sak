@@ -4,7 +4,6 @@ import io.opentelemetry.instrumentation.annotations.WithSpan
 import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingStatus
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseService
 import no.nav.familie.ba.sak.kjerne.steg.TilbakestillBehandlingService
 import no.nav.familie.prosessering.AsyncTaskStep
@@ -32,7 +31,7 @@ class SlettKompetanserTask(
         if (!behandling.aktiv || behandling.status != BehandlingStatus.UTREDES) {
             throw Feil("Behandling $behandlingId er ikke i ferd med å utredes.")
         }
-        kompetanseService.skjemaService.slettSkjemaer(BehandlingId(behandlingId))
+        kompetanseService.skjemaService.slettSkjemaer(behandlingId)
         tilbakestillBehandlingService.tilbakestillBehandlingTilVilkårsvurdering(behandling)
     }
 
