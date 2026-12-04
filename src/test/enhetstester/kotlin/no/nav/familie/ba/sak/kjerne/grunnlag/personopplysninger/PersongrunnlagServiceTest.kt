@@ -26,7 +26,6 @@ import no.nav.familie.ba.sak.integrasjoner.pdl.domene.PersonInfo
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.statsborgerskap.StatsborgerskapService
 import no.nav.familie.ba.sak.kjerne.logg.LoggService
@@ -383,7 +382,7 @@ class PersongrunnlagServiceTest {
             val funksjonellFeil =
                 assertThrows<FunksjonellFeil> {
                     persongrunnlagService.registrerManuellDødsfallPåPerson(
-                        behandlingId = BehandlingId(behandling.id),
+                        behandlingId = behandling.id,
                         personIdent = PersonIdent(personFnr),
                         dødsfallDato = dødsfallsDato,
                         begrunnelse = "test",
@@ -416,7 +415,7 @@ class PersongrunnlagServiceTest {
             val funksjonellFeil =
                 assertThrows<FunksjonellFeil> {
                     persongrunnlagService.registrerManuellDødsfallPåPerson(
-                        behandlingId = BehandlingId(behandling.id),
+                        behandlingId = behandling.id,
                         personIdent = PersonIdent(personFnr),
                         dødsfallDato = dødsfallsDato,
                         begrunnelse = "test",
@@ -446,7 +445,7 @@ class PersongrunnlagServiceTest {
             every { vilkårsvurderingService.oppdaterVilkårVedDødsfall(any(), any(), any()) } just runs
 
             persongrunnlagService.registrerManuellDødsfallPåPerson(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
                 personIdent = PersonIdent(personFnr),
                 dødsfallDato = dødsfallsDato,
                 begrunnelse = "test",

@@ -9,12 +9,12 @@ class PeriodeOgBarnSkjemaService<S : PeriodeOgBarnSkjemaEntitet<S>>(
     val periodeOgBarnSkjemaRepository: PeriodeOgBarnSkjemaRepository<S>,
     val endringsabonnenter: Collection<PeriodeOgBarnSkjemaEndringAbonnent<S>>,
 ) {
-    fun hentMedBehandlingId(behandlingId: BehandlingId): Collection<S> = periodeOgBarnSkjemaRepository.finnFraBehandlingId(behandlingId.id)
+    fun hentMedBehandlingId(behandlingId: Long): Collection<S> = periodeOgBarnSkjemaRepository.finnFraBehandlingId(behandlingId)
 
     fun hentMedId(id: Long): S = periodeOgBarnSkjemaRepository.getReferenceById(id)
 
     fun endreSkjemaer(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         oppdatering: S,
     ) {
         val gjeldendeSkjemaer = hentMedBehandlingId(behandlingId)
@@ -30,7 +30,7 @@ class PeriodeOgBarnSkjemaService<S : PeriodeOgBarnSkjemaEntitet<S>>(
     }
 
     fun endreSkjemaer(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         oppdateringer: List<S>,
     ) {
         val gjeldendeSkjemaer = hentMedBehandlingId(behandlingId)
@@ -49,11 +49,11 @@ class PeriodeOgBarnSkjemaService<S : PeriodeOgBarnSkjemaEntitet<S>>(
     }
 
     fun slettSkjema(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         skjemaId: Long,
     ) {
         val skjemaTilSletting = periodeOgBarnSkjemaRepository.getReferenceById(skjemaId)
-        feilHvis(skjemaTilSletting.behandlingId != behandlingId.id) {
+        feilHvis(skjemaTilSletting.behandlingId != behandlingId) {
             "Prøver å slette et skjema som ikke er koblet til behandlingen man sender inn"
         }
         val gjeldendeSkjemaer = hentMedBehandlingId(behandlingId)
@@ -70,15 +70,15 @@ class PeriodeOgBarnSkjemaService<S : PeriodeOgBarnSkjemaEntitet<S>>(
     }
 
     fun slettSkjemaer(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
     ) {
         val gjeldendeSkjemaer = hentMedBehandlingId(behandlingId)
         lagreDifferanseOgVarsleAbonnenter(behandlingId, gjeldendeSkjemaer, emptySet())
     }
 
     fun kopierOgErstattSkjemaer(
-        fraBehandlingId: BehandlingId,
-        tilBehandlingId: BehandlingId,
+        fraBehandlingId: Long,
+        tilBehandlingId: Long,
     ) {
         val gjeldendeTilSkjemaer = hentMedBehandlingId(tilBehandlingId)
         val kopiAvFraSkjemaer =
@@ -91,7 +91,7 @@ class PeriodeOgBarnSkjemaService<S : PeriodeOgBarnSkjemaEntitet<S>>(
     }
 
     fun lagreDifferanseOgVarsleAbonnenter(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         gjeldende: Collection<S>,
         oppdaterte: Collection<S>,
     ) {
@@ -108,7 +108,7 @@ class PeriodeOgBarnSkjemaService<S : PeriodeOgBarnSkjemaEntitet<S>>(
     }
 }
 
-fun <T : PeriodeOgBarnSkjemaEntitet<T>> Collection<T>.medBehandlingId(behandlingId: BehandlingId): Collection<T> {
-    this.forEach { it.behandlingId = behandlingId.id }
+fun <T : PeriodeOgBarnSkjemaEntitet<T>> Collection<T>.medBehandlingId(behandlingId: Long): Collection<T> {
+    this.forEach { it.behandlingId = behandlingId }
     return this
 }

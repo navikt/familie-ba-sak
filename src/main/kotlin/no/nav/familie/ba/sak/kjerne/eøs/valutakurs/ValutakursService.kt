@@ -1,6 +1,5 @@
 package no.nav.familie.ba.sak.kjerne.eøs.valutakurs
 
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaEndringAbonnent
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaService
@@ -20,29 +19,29 @@ class ValutakursService(
 
     fun hentValutakurs(valutakursId: Long): Valutakurs = skjemaService.hentMedId(valutakursId)
 
-    fun hentValutakurser(behandlingId: BehandlingId) = skjemaService.hentMedBehandlingId(behandlingId)
+    fun hentValutakurser(behandlingId: Long) = skjemaService.hentMedBehandlingId(behandlingId)
 
     @Transactional
     fun oppdaterValutakurs(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         valutakurs: Valutakurs,
     ) = skjemaService.endreSkjemaer(behandlingId, valutakurs)
 
     @Transactional
     fun oppdaterValutakurser(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         valutakurser: List<Valutakurs>,
     ) = skjemaService.endreSkjemaer(behandlingId = behandlingId, oppdateringer = valutakurser)
 
     @Transactional
     fun slettValutakurs(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         valutakursId: Long,
     ) = skjemaService.slettSkjema(behandlingId, valutakursId)
 
     @Transactional
     fun kopierOgErstattValutakurser(
-        fraBehandlingId: BehandlingId,
-        tilBehandlingId: BehandlingId,
+        fraBehandlingId: Long,
+        tilBehandlingId: Long,
     ) = skjemaService.kopierOgErstattSkjemaer(fraBehandlingId, tilBehandlingId)
 }

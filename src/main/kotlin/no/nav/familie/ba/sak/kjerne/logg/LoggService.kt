@@ -22,7 +22,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
 import no.nav.familie.ba.sak.kjerne.brev.mottaker.BrevmottakerDb
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.fagsak.Beslutning
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Person
 import no.nav.familie.ba.sak.kjerne.korrigertetterbetaling.KorrigertEtterbetaling
@@ -688,12 +687,12 @@ class LoggService(
         )
 
     fun loggManueltRegistrertDødsfallDato(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         person: Person,
         begrunnelse: String,
     ) = lagre(
         Logg(
-            behandlingId = behandlingId.id,
+            behandlingId = behandlingId,
             type = LoggType.MANUELL_DØDSFALL_DATO_REGISTRERT,
             rolle = hentRolletilgangFraSikkerhetscontext(SAKSBEHANDLER),
             tekst = "Begrunnelse: $begrunnelse",

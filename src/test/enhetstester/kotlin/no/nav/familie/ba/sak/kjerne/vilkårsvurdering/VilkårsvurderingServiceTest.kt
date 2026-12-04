@@ -8,7 +8,6 @@ import no.nav.familie.ba.sak.datagenerator.randomAktør
 import no.nav.familie.ba.sak.integrasjoner.sanity.SanityService
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårsvurderingRepository
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.jupiter.api.Test
@@ -42,7 +41,7 @@ internal class VilkårsvurderingServiceTest {
         every { vilkårsvurderingRepository.findByBehandlingAndAktiv(behandlingId = behandling.id) } returns vilkårsvurdering
 
         // Act
-        vilkårsvurderingService.oppdaterVilkårVedDødsfall(behandlingId = BehandlingId(behandling.id), dødsfallsDato, aktør)
+        vilkårsvurderingService.oppdaterVilkårVedDødsfall(behandlingId = behandling.id, dødsfallsDato, aktør)
 
         // Assert
         val vilkårResultater = vilkårsvurdering.personResultater.single().vilkårResultater
@@ -71,7 +70,7 @@ internal class VilkårsvurderingServiceTest {
         every { vilkårsvurderingRepository.findByBehandlingAndAktiv(behandlingId = behandling.id) } returns vilkårsvurdering
 
         // Act
-        vilkårsvurderingService.oppdaterVilkårVedDødsfall(behandlingId = BehandlingId(behandling.id), dødsfallsDato, aktør)
+        vilkårsvurderingService.oppdaterVilkårVedDødsfall(behandlingId = behandling.id, dødsfallsDato, aktør)
 
         // Assert
         val vilkårResultater = vilkårsvurdering.personResultater.single().vilkårResultater
@@ -99,7 +98,7 @@ internal class VilkårsvurderingServiceTest {
         every { vilkårsvurderingRepository.findByBehandlingAndAktiv(behandlingId = behandling.id) } returns vilkårsvurdering
 
         // Act
-        vilkårsvurderingService.oppdaterVilkårVedDødsfall(behandlingId = BehandlingId(behandling.id), dødsfallsDato, aktør)
+        vilkårsvurderingService.oppdaterVilkårVedDødsfall(behandlingId = behandling.id, dødsfallsDato, aktør)
 
         // Assert
         val vilkårResultater = vilkårsvurdering.personResultater.single().vilkårResultater

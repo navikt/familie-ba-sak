@@ -9,7 +9,6 @@ import no.nav.familie.ba.sak.ekstern.restDomene.UtvidetBehandlingDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilPersonInfoDto
 import no.nav.familie.ba.sak.integrasjoner.pdl.PersonopplysningerService
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.personident.PersonidentService
 import no.nav.familie.ba.sak.sikkerhet.PersonTilgangService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
@@ -109,7 +108,7 @@ class PersonController(
         )
 
         persongrunnlagService.registrerManuellDødsfallPåPerson(
-            behandlingId = BehandlingId(behandlingId),
+            behandlingId = behandlingId,
             personIdent = PersonIdent(manuellDødsfallDto.personIdent),
             dødsfallDato = manuellDødsfallDto.dødsfallDato,
             begrunnelse = manuellDødsfallDto.begrunnelse,

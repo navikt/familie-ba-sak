@@ -3,7 +3,6 @@ package no.nav.familie.ba.sak.kjerne.eøs.kompetanse
 import no.nav.familie.ba.sak.common.toYearMonth
 import no.nav.familie.ba.sak.ekstern.restDomene.UtvidetBehandlingDto
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.beregning.slåSammen
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonopplysningGrunnlag
@@ -35,18 +34,17 @@ class KompetanseTestController(
         @PathVariable behandlingId: Long,
         @RequestBody kompetanserDto: Map<LocalDate, String>,
     ): ResponseEntity<Ressurs<UtvidetBehandlingDto>> {
-        val behandlingIdObjekt = BehandlingId(behandlingId)
-        val personopplysningGrunnlag = personopplysningGrunnlagRepository.findByBehandlingAndAktiv(behandlingIdObjekt.id)!!
-        kompetanserDto.tilKompetanser(behandlingIdObjekt, personopplysningGrunnlag).forEach {
-            kompetanseService.oppdaterKompetanse(behandlingIdObjekt, it)
+        val personopplysningGrunnlag = personopplysningGrunnlagRepository.findByBehandlingAndAktiv(behandlingId)!!
+        kompetanserDto.tilKompetanser(behandlingId, personopplysningGrunnlag).forEach {
+            kompetanseService.oppdaterKompetanse(behandlingId, it)
         }
 
-        return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingIdObjekt.id)))
+        return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingId)))
     }
 }
 
 private fun Map<LocalDate, String>.tilKompetanser(
-    behandlingId: BehandlingId,
+    behandlingId: Long,
     personopplysningGrunnlag: PersonopplysningGrunnlag,
 ): Collection<Kompetanse> =
     this

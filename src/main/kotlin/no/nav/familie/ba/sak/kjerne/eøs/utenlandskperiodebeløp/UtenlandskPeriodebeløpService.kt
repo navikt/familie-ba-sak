@@ -5,7 +5,6 @@ import no.nav.familie.ba.sak.common.TIDENES_ENDE
 import no.nav.familie.ba.sak.common.forrigeMåned
 import no.nav.familie.ba.sak.common.isSameOrAfter
 import no.nav.familie.ba.sak.common.toYearMonth
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaEndringAbonnent
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaService
@@ -24,11 +23,11 @@ class UtenlandskPeriodebeløpService(
             endringsabonnenter,
         )
 
-    fun hentUtenlandskePeriodebeløp(behandlingId: BehandlingId) = skjemaService.hentMedBehandlingId(behandlingId)
+    fun hentUtenlandskePeriodebeløp(behandlingId: Long) = skjemaService.hentMedBehandlingId(behandlingId)
 
     @Transactional
     fun oppdaterUtenlandskPeriodebeløp(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         utenlandskPeriodebeløp: UtenlandskPeriodebeløp,
     ) {
         validerUtenlandskPeriodeBeløp(utenlandskPeriodebeløp)
@@ -37,14 +36,14 @@ class UtenlandskPeriodebeløpService(
     }
 
     fun slettUtenlandskPeriodebeløp(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         utenlandskPeriodebeløpId: Long,
     ) = skjemaService.slettSkjema(behandlingId, utenlandskPeriodebeløpId)
 
     @Transactional
     fun kopierOgErstattUtenlandskPeriodebeløp(
-        fraBehandlingId: BehandlingId,
-        tilBehandlingId: BehandlingId,
+        fraBehandlingId: Long,
+        tilBehandlingId: Long,
     ) = skjemaService.kopierOgErstattSkjemaer(fraBehandlingId, tilBehandlingId)
 
     // Bulgarsk Lev (BGN) er ikke lenger gyldig valuta fra jan. 2026 da de har byttet til EUR
@@ -52,7 +51,7 @@ class UtenlandskPeriodebeløpService(
     // Da får vi en blank UPB som saksbehandler kan oppdatere til riktige verdier
     // Kan fjernes etter at behandlinger med løpende BGN er patchet
     @Transactional
-    fun oppdaterBulgarskUtenlandskPeriodebeløpVedBehov(behandlingId: BehandlingId) {
+    fun oppdaterBulgarskUtenlandskPeriodebeløpVedBehov(behandlingId: Long) {
         val utenlandskPeriodebeløp =
             hentUtenlandskePeriodebeløp(behandlingId)
                 .filter { løperBulgarskLevEtterCutoff(it) }

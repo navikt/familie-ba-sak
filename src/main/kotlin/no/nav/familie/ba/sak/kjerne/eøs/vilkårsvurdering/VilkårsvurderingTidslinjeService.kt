@@ -1,7 +1,6 @@
 package no.nav.familie.ba.sak.kjerne.eøs.vilkårsvurdering
 
 import no.nav.familie.ba.sak.common.feilHvis
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingForskyvningUtils.lagForskjøvetTidslinjeForOppfylteVilkår
@@ -19,9 +18,9 @@ class VilkårsvurderingTidslinjeService(
     private val vilkårsvurderingService: VilkårsvurderingService,
     private val persongrunnlagService: PersongrunnlagService,
 ) {
-    fun hentTidslinjerThrows(behandlingId: BehandlingId): VilkårsvurderingTidslinjer {
-        val vilkårsvurdering = vilkårsvurderingRepository.findByBehandlingAndAktiv(behandlingId = behandlingId.id)!!
-        val søkerOgBarn = persongrunnlagService.hentSøkerOgBarnPåBehandlingThrows(behandlingId = behandlingId.id)
+    fun hentTidslinjerThrows(behandlingId: Long): VilkårsvurderingTidslinjer {
+        val vilkårsvurdering = vilkårsvurderingRepository.findByBehandlingAndAktiv(behandlingId = behandlingId)!!
+        val søkerOgBarn = persongrunnlagService.hentSøkerOgBarnPåBehandlingThrows(behandlingId = behandlingId)
 
         return VilkårsvurderingTidslinjer(
             vilkårsvurdering = vilkårsvurdering,
@@ -29,7 +28,7 @@ class VilkårsvurderingTidslinjeService(
         )
     }
 
-    fun hentTidslinjer(behandlingId: BehandlingId): VilkårsvurderingTidslinjer? {
+    fun hentTidslinjer(behandlingId: Long): VilkårsvurderingTidslinjer? {
         return try {
             hentTidslinjerThrows(behandlingId)
         } catch (exception: NullPointerException) {
@@ -37,22 +36,22 @@ class VilkårsvurderingTidslinjeService(
         }
     }
 
-    fun hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId: BehandlingId): Tidslinje<Boolean> {
-        val søker = persongrunnlagService.hentAktivThrows(behandlingId = behandlingId.id).søker
+    fun hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId: Long): Tidslinje<Boolean> {
+        val søker = persongrunnlagService.hentAktivThrows(behandlingId = behandlingId).søker
         return hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId = behandlingId, søkerAktør = søker.aktør)
     }
 
     fun hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         søkerAktør: Aktør,
     ): Tidslinje<Boolean> {
         val personResultaterForSøker =
             vilkårsvurderingService
-                .hentAktivForBehandlingThrows(behandlingId = behandlingId.id)
+                .hentAktivForBehandlingThrows(behandlingId = behandlingId)
                 .personResultater
                 .filter { it.aktør == søkerAktør }
         feilHvis(personResultaterForSøker.size != 1) {
-            "Forventet ett personresultat for søker på behandling=${behandlingId.id}, fant ${personResultaterForSøker.size}"
+            "Forventet ett personresultat for søker på behandling=$behandlingId, fant ${personResultaterForSøker.size}"
         }
         val søkerPersonresultater = personResultaterForSøker.single()
 

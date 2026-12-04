@@ -7,7 +7,6 @@ import io.mockk.verify
 import no.nav.familie.ba.sak.TestClockProvider
 import no.nav.familie.ba.sak.datagenerator.randomAktør
 import no.nav.familie.ba.sak.integrasjoner.ecb.ECBService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.Valutakurs
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.ValutakursService
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.Vurderingsform
@@ -38,7 +37,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal oppdatere valutakurser fra og med inneværende måned`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         val eksisterendeValutakurs =
             Valutakurs(
@@ -74,7 +73,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal ikke oppdatere valutakurser som slutter før inneværende måned`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         val eksisterendeValutakurs =
             Valutakurs(
@@ -100,7 +99,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal oppdatere valutakurs som slutter etter inneværende måned`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         val eksisterendeValutakurs =
             Valutakurs(
@@ -132,7 +131,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal oppdatere flere valutakurser`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
         val barnAktør1 = randomAktør()
         val barnAktør2 = randomAktør()
 
@@ -174,7 +173,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal bruke maxOf for fom når valutakurs starter senere enn inneværende måned`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         val eksisterendeValutakurs =
             Valutakurs(
@@ -205,7 +204,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal ignorere valutakurser som ikke er utfylt`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         every { valutakursService.hentValutakurser(behandlingId) } returns listOf(Valutakurs.NULL)
 
@@ -220,7 +219,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal håndtere tom liste med valutakurser`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         every { valutakursService.hentValutakurser(behandlingId) } returns emptyList()
 
@@ -235,7 +234,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal oppdatere valutakurs som starter i inneværende måned`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         val eksisterendeValutakurs =
             Valutakurs(
@@ -266,7 +265,7 @@ class MånedligValutajusteringServiceTest {
     @Test
     fun `oppdaterValutakurserFraOgMedInneværendeMåned skal oppdatere valutakurs som slutter i inneværende måned`() {
         // Arrange
-        val behandlingId = BehandlingId(nextLong(1000000000))
+        val behandlingId = nextLong(1000000000)
 
         val eksisterendeValutakurs =
             Valutakurs(

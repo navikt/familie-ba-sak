@@ -1,6 +1,5 @@
 package no.nav.familie.ba.sak.kjerne.tidslinje.util
 
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.KompetanseAktivitet
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.KompetanseResultat
@@ -10,7 +9,7 @@ import java.time.YearMonth
 
 class KompetanseBuilder(
     startMåned: YearMonth = jan(2020),
-    behandlingId: BehandlingId = BehandlingId(1),
+    behandlingId: Long = 1L,
 ) : SkjemaBuilder<Kompetanse, KompetanseBuilder>(startMåned, behandlingId) {
     fun medKompetanse(
         k: String,

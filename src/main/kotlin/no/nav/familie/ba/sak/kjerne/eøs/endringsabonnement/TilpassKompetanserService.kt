@@ -5,7 +5,6 @@ import no.nav.familie.ba.sak.common.sisteDagIInneværendeMåned
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.EndretUtbetalingAndelHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.EndretUtbetalingAndelerOppdatertAbonnent
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.EndretUtbetalingAndel
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaEndringAbonnent
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaService
@@ -47,7 +46,7 @@ class TilpassKompetanserTilRegelverkService(
         )
 
     @Transactional
-    fun tilpassKompetanserTilRegelverk(behandlingId: BehandlingId) {
+    fun tilpassKompetanserTilRegelverk(behandlingId: Long) {
         val gjeldendeKompetanser = skjemaService.hentMedBehandlingId(behandlingId)
         val barnasRegelverkResultatTidslinjer =
             vilkårsvurderingTidslinjeService.hentBarnasRegelverkResultatTidslinjer(behandlingId)
@@ -55,7 +54,7 @@ class TilpassKompetanserTilRegelverkService(
         val annenForelderOmfattetAvNorskLovgivningTidslinje =
             vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId = behandlingId)
 
-        val endretUtbetalingAndeler = endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId.id)
+        val endretUtbetalingAndeler = endretUtbetalingAndelHentOgPersisterService.hentForBehandling(behandlingId)
 
         val endredeUtbetalingPerioderSomKreverKompetanse =
             utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(behandlingId = behandlingId, endretUtbetalingAndeler = endretUtbetalingAndeler)
@@ -89,7 +88,7 @@ class TilpassKompetanserTilEndretUtebetalingAndelerService(
 
     @Transactional
     override fun endretUtbetalingAndelerOppdatert(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretUtbetalingAndeler: List<EndretUtbetalingAndel>,
     ) {
         val gjeldendeKompetanser = skjemaService.hentMedBehandlingId(behandlingId)
@@ -147,7 +146,7 @@ fun tilpassKompetanserTilRegelverk(
         }.tilSkjemaer()
 }
 
-fun VilkårsvurderingTidslinjeService.hentBarnasRegelverkResultatTidslinjer(behandlingId: BehandlingId) =
+fun VilkårsvurderingTidslinjeService.hentBarnasRegelverkResultatTidslinjer(behandlingId: Long) =
     this
         .hentTidslinjerThrows(behandlingId)
         .barnasTidslinjer()

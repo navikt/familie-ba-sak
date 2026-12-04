@@ -8,7 +8,6 @@ import no.nav.familie.ba.sak.ekstern.restDomene.ValutakursDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilValutakurs
 import no.nav.familie.ba.sak.integrasjoner.ecb.ECBService
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.personident.PersonidentService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import no.nav.familie.kontrakter.felles.Ressurs
@@ -53,8 +52,8 @@ class ValutakursController(
                 oppdaterValutakursMedKursFraECB(valutakursDto, valutakursDto.tilValutakurs(barnAktører = barnAktører))
             }
 
-        valutakursService.oppdaterValutakurs(BehandlingId(behandlingId), valutaKurs)
-        automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(BehandlingId(behandlingId))
+        valutakursService.oppdaterValutakurs(behandlingId, valutaKurs)
+        automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId)
         return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingId)))
     }
 
@@ -70,9 +69,9 @@ class ValutakursController(
         )
         tilgangService.validerKanRedigereBehandling(behandlingId)
 
-        valutakursService.slettValutakurs(BehandlingId(behandlingId), valutakursId)
+        valutakursService.slettValutakurs(behandlingId, valutakursId)
 
-        automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(BehandlingId(behandlingId))
+        automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId)
 
         return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingId)))
     }
@@ -121,7 +120,7 @@ class ValutakursController(
         )
         tilgangService.validerKanRedigereBehandling(behandlingId)
 
-        automatiskOppdaterValutakursService.endreVurderingsstrategiForValutakurser(behandlingId = BehandlingId(behandlingId), nyStrategi = vurderingsstrategiForValutakurser)
+        automatiskOppdaterValutakursService.endreVurderingsstrategiForValutakurser(behandlingId = behandlingId, nyStrategi = vurderingsstrategiForValutakurser)
         return ResponseEntity.ok(Ressurs.success(utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandlingId)))
     }
 }

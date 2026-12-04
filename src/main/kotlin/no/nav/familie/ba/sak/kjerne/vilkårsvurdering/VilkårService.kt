@@ -13,7 +13,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.BehandlingService
 import no.nav.familie.ba.sak.kjerne.behandling.behandlingstema.BehandlingstemaService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseService
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
@@ -126,7 +125,7 @@ class VilkårService(
 
         val skalVurdereNullstillingAvKompetanse =
             eksisterendeVilkårResultat.vilkårType == Vilkår.BOSATT_I_RIKET &&
-                kompetanseService.hentKompetanser(BehandlingId(behandlingId)).isNotEmpty()
+                kompetanseService.hentKompetanser(behandlingId).isNotEmpty()
         val utdypendeVilkårsvurderingerFørEndringTidslinje =
             if (skalVurdereNullstillingAvKompetanse) {
                 personResultat.tilUtdypendeVilkårsvurderingerForBosattIRiketTidslinje()
@@ -156,7 +155,7 @@ class VilkårService(
         if (erEndringSomPåvirkerResultat) {
             // Kompetanseendring tilbakestiller steget til behandlingsresultat, så nullstilling må skje før tilbakestilling til vilkårsvurdering
             if (utdypendeVilkårsvurderingerFørEndringTidslinje != null) {
-                nullstillKompetanseVedEndringIUtdypendeVilkårsvurdering(BehandlingId(behandlingId), personResultat, utdypendeVilkårsvurderingerFørEndringTidslinje)
+                nullstillKompetanseVedEndringIUtdypendeVilkårsvurdering(behandlingId, personResultat, utdypendeVilkårsvurderingerFørEndringTidslinje)
             }
             tilbakestillBehandlingService.resettStegVedEndringPåVilkår(behandlingId)
         }
@@ -164,7 +163,7 @@ class VilkårService(
     }
 
     private fun nullstillKompetanseVedEndringIUtdypendeVilkårsvurdering(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         personResultat: PersonResultat,
         utdypendeVilkårsvurderingerFørEndringTidslinje: Tidslinje<Set<UtdypendeVilkårsvurdering>>,
     ) {

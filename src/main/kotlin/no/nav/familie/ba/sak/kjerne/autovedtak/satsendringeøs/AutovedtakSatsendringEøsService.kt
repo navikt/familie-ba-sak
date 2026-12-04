@@ -13,7 +13,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.sats.EøsSatserRegister
 import no.nav.familie.ba.sak.kjerne.eøs.sats.SatsendringEøsValidering.validerAtUtenlandskPeriodebeløpKanOppdateresAutomatisk
 import no.nav.familie.ba.sak.kjerne.eøs.sats.filtrerErRelevantForSats
@@ -66,7 +65,7 @@ class AutovedtakSatsendringEøsService(
         val nySats = EøsSatserRegister.hentSatsForLandIMåned(utbetalingsland, satsTidspunkt)
         val relevanteUtenlandskPeriodebeløp =
             utenlandskPeriodebeløpService
-                .hentUtenlandskePeriodebeløp(BehandlingId(sisteVedtatteBehandling.id))
+                .hentUtenlandskePeriodebeløp(sisteVedtatteBehandling.id)
                 .filtrerErRelevantForSats(nySats)
 
         if (relevanteUtenlandskPeriodebeløp.isEmpty()) {

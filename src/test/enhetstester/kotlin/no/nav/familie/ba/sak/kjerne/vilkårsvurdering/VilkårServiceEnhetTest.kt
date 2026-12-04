@@ -16,7 +16,6 @@ import no.nav.familie.ba.sak.ekstern.restDomene.VilkårResultatDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilPersonResultatDto
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseService
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
@@ -410,9 +409,9 @@ class VilkårServiceEnhetTest {
             every { personidentService.hentAktør(barn.aktivFødselsnummer()) } returns barn
             every { behandlingService.hentMigreringsdatoPåFagsak(behandling.fagsak.id) } returns null
             every { tilbakestillBehandlingService.resettStegVedEndringPåVilkår(behandling.id) } returns behandling
-            every { kompetanseService.hentKompetanser(BehandlingId(behandling.id)) } returns
+            every { kompetanseService.hentKompetanser(behandling.id) } returns
                 listOf(lagKompetanse(behandlingId = behandling.id, barnAktører = setOf(barn, barnUtenVilkårsvurdering)))
-            every { kompetanseService.oppdaterKompetanse(BehandlingId(behandling.id), capture(nullstilteKompetanser)) } just Runs
+            every { kompetanseService.oppdaterKompetanse(behandling.id, capture(nullstilteKompetanser)) } just Runs
 
             return vilkårsvurdering
         }

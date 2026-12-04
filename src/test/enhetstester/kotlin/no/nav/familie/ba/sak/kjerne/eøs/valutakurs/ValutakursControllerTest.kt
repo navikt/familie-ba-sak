@@ -14,7 +14,6 @@ import no.nav.familie.ba.sak.ekstern.restDomene.ValutakursDto
 import no.nav.familie.ba.sak.ekstern.restDomene.tilValutakurs
 import no.nav.familie.ba.sak.integrasjoner.ecb.ECBService
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.personident.PersonidentService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import org.assertj.core.api.Assertions.assertThat
@@ -166,7 +165,7 @@ class ValutakursControllerTest {
             )
         }
         verify(exactly = 1) { tilgangService.validerKanRedigereBehandling(1) }
-        verify(exactly = 1) { automatiskOppdaterValutakursService.endreVurderingsstrategiForValutakurser(BehandlingId(1), VurderingsstrategiForValutakurser.MANUELL) }
+        verify(exactly = 1) { automatiskOppdaterValutakursService.endreVurderingsstrategiForValutakurser(1L, VurderingsstrategiForValutakurser.MANUELL) }
     }
 
     @Test

@@ -1,7 +1,6 @@
 package no.nav.familie.ba.sak.kjerne.institusjon
 
 import no.nav.familie.ba.sak.common.FunksjonellFeil
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.tss.SamhandlerInfo
 import org.springframework.http.HttpStatus
@@ -43,7 +42,7 @@ class SamhandlerController(
         @PathVariable("behandlingId") behandlingId: Long,
     ): Ressurs<SamhandlerInfo> =
         try {
-            Ressurs.success(institusjonService.hentSamhandlerForBehandling(BehandlingId(behandlingId)))
+            Ressurs.success(institusjonService.hentSamhandlerForBehandling(behandlingId))
         } catch (e: Exception) {
             if (e.erNotFound()) {
                 throw FunksjonellFeil(
