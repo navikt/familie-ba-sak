@@ -20,7 +20,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.domene.Intervall
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.sats.EøsSats
 import no.nav.familie.ba.sak.kjerne.eøs.sats.EøsSatserRegister
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
@@ -106,7 +105,7 @@ class AutovedtakSatsendringEøsServiceTest {
         @Test
         fun `returnerer allerede utført når alle utenlandsk periodebeløp har korrekt beløp`() {
             // Arrange
-            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(BehandlingId(behandling.id)) } returns
+            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(behandling.id) } returns
                 listOf(lagUtenlandskPeriodebeløp(beløp = gjeldendeSats.beløp))
 
             // Act
@@ -128,7 +127,7 @@ class AutovedtakSatsendringEøsServiceTest {
         @Test
         fun `kaster feil når utenlandsk periodebeløp har annen valutakode enn gjeldende sats`() {
             // Arrange
-            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(BehandlingId(behandling.id)) } returns
+            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(behandling.id) } returns
                 listOf(lagUtenlandskPeriodebeløp(valutakode = "DKK", beløp = forrigeSats.beløp))
 
             // Act & Assert
@@ -140,7 +139,7 @@ class AutovedtakSatsendringEøsServiceTest {
         @Test
         fun `kaster feil når utenlandsk periodebeløp har annet intervall enn gjeldende sats`() {
             // Arrange
-            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(BehandlingId(behandling.id)) } returns
+            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(behandling.id) } returns
                 listOf(lagUtenlandskPeriodebeløp(intervall = Intervall.KVARTALSVIS, beløp = forrigeSats.beløp))
 
             // Act & Assert
@@ -152,7 +151,7 @@ class AutovedtakSatsendringEøsServiceTest {
         @Test
         fun `kaster feil når utenlandsk periodebeløp har avvikende beløp fra forrige sats`() {
             // Arrange
-            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(BehandlingId(behandling.id)) } returns
+            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(behandling.id) } returns
                 listOf(lagUtenlandskPeriodebeløp(beløp = BigDecimal("999")))
 
             // Act & Assert
@@ -194,7 +193,7 @@ class AutovedtakSatsendringEøsServiceTest {
                 autovedtakService.opprettAutomatiskBehandlingOgKjørTilBehandlingsresultat(any(), any(), any(), any())
             } returns lagBehandling(fagsak = fagsak, førsteSteg = StegType.IVERKSETT_MOT_OPPDRAG)
 
-            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(BehandlingId(behandling.id)) } returns
+            every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(behandling.id) } returns
                 listOf(
                     lagUtenlandskPeriodebeløp(beløp = forrigeSats.beløp),
                     lagUtenlandskPeriodebeløp(beløp = gjeldendeSats.beløp),

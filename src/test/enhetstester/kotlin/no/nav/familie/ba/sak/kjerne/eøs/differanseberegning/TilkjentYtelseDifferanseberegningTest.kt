@@ -7,7 +7,6 @@ import no.nav.familie.ba.sak.datagenerator.tilfeldigPerson
 import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.eøs.assertEqualsUnordered
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.domene.Intervall
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
 import no.nav.familie.ba.sak.kjerne.eøs.util.DeltBostedBuilder
 import no.nav.familie.ba.sak.kjerne.eøs.util.TilkjentYtelseBuilder
@@ -45,7 +44,7 @@ class TilkjentYtelseDifferanseberegningTest {
         val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = barnsFødselsdato)
 
         val behandling = lagBehandling()
-        val behandlingId = BehandlingId(behandling.id)
+        val behandlingId = behandling.id
         val startMåned = barnsFødselsdato.toYearMonth()
 
         val vilkårsvurderingBygger =
@@ -127,7 +126,7 @@ class TilkjentYtelseDifferanseberegningTest {
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = barnsFødselsdato)
 
         val behandling = lagBehandling()
-        val behandlingId = BehandlingId(behandling.id)
+        val behandlingId = behandling.id
         val startMåned = barnsFødselsdato.toYearMonth()
 
         val vilkårsvurderingBygger =

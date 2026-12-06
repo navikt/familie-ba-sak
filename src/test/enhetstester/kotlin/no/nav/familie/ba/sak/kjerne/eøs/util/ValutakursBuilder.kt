@@ -1,7 +1,6 @@
 package no.nav.familie.ba.sak.kjerne.eøs.util
 
 import no.nav.familie.ba.sak.kjerne.autovedtak.månedligvalutajustering.tilSisteVirkedag
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.Valutakurs
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.Vurderingsform
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Person
@@ -10,7 +9,7 @@ import java.time.YearMonth
 
 class ValutakursBuilder(
     startMåned: YearMonth = jan(2020),
-    behandlingId: BehandlingId = BehandlingId(1),
+    behandlingId: Long = 1L,
     private val automatiskSettValutakursdato: Boolean = false,
 ) : SkjemaBuilder<Valutakurs, ValutakursBuilder>(startMåned, behandlingId) {
     fun medKurs(

@@ -4,7 +4,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.TilkjentYtelseEndretAbonnent
 import no.nav.familie.ba.sak.kjerne.beregning.domene.TilkjentYtelse
 import no.nav.familie.ba.sak.kjerne.beregning.domene.TilkjentYtelseRepository
 import no.nav.familie.ba.sak.kjerne.beregning.oppdaterTilkjentYtelse
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaEndringAbonnent
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseRepository
@@ -29,9 +28,9 @@ class TilpassDifferanseberegningEtterTilkjentYtelseService(
 ) : TilkjentYtelseEndretAbonnent {
     @Transactional
     override fun endretTilkjentYtelse(tilkjentYtelse: TilkjentYtelse) {
-        val behandlingId = BehandlingId(tilkjentYtelse.behandling.id)
-        val valutakurser = valutakursRepository.finnFraBehandlingId(behandlingId.id)
-        val utenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId.id)
+        val behandlingId = tilkjentYtelse.behandling.id
+        val valutakurser = valutakursRepository.finnFraBehandlingId(behandlingId)
+        val utenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId)
 
         val oppdaterteAndeler =
             beregnDifferanse(
@@ -54,14 +53,14 @@ class TilpassDifferanseberegningEtterUtenlandskPeriodebeløpService(
 ) : PeriodeOgBarnSkjemaEndringAbonnent<UtenlandskPeriodebeløp> {
     @Transactional
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: Collection<UtenlandskPeriodebeløp>,
     ) {
-        val tilkjentYtelse = tilkjentYtelseRepository.findByBehandlingOptional(behandlingId.id) ?: return
+        val tilkjentYtelse = tilkjentYtelseRepository.findByBehandlingOptional(behandlingId) ?: return
 
         automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId, endretTil)
 
-        val valutakurser = valutakursRepository.finnFraBehandlingId(behandlingId.id)
+        val valutakurser = valutakursRepository.finnFraBehandlingId(behandlingId)
 
         val oppdaterteAndeler =
             beregnDifferanse(
@@ -83,11 +82,11 @@ class TilpassDifferanseberegningEtterValutakursService(
 ) : PeriodeOgBarnSkjemaEndringAbonnent<Valutakurs> {
     @Transactional
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: Collection<Valutakurs>,
     ) {
-        val tilkjentYtelse = tilkjentYtelseRepository.findByBehandlingOptional(behandlingId.id) ?: return
-        val utenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId.id)
+        val tilkjentYtelse = tilkjentYtelseRepository.findByBehandlingOptional(behandlingId) ?: return
+        val utenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId)
 
         val oppdaterteAndeler =
             beregnDifferanse(

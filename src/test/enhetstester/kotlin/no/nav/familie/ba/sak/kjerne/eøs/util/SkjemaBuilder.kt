@@ -1,7 +1,6 @@
 package no.nav.familie.ba.sak.kjerne.eøs.util
 
 import no.nav.familie.ba.sak.common.toYearMonth
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaEntitet
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Person
@@ -14,7 +13,7 @@ import java.time.YearMonth
 
 abstract class SkjemaBuilder<S, B>(
     private val startMåned: YearMonth = jan(2020),
-    private val behandlingId: BehandlingId,
+    private val behandlingId: Long,
 ) where S : PeriodeOgBarnSkjemaEntitet<S>, B : SkjemaBuilder<S, B> {
     private val skjemaer: MutableList<S> = mutableListOf()
 
@@ -54,7 +53,7 @@ abstract class SkjemaBuilder<S, B>(
 
     fun bygg(): Collection<S> =
         skjemaer
-            .map { skjema -> skjema.also { it.behandlingId = behandlingId.id } }
+            .map { skjema -> skjema.also { it.behandlingId = behandlingId } }
 
     fun lagreTil(repository: PeriodeOgBarnSkjemaRepository<S>): List<S> = repository.saveAll(bygg())
 }

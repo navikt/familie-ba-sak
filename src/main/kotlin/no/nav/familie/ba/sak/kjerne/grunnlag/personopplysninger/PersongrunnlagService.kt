@@ -21,7 +21,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakType.BARN_ENSLIG_MINDREÅRIG
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakType.INSTITUSJON
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakType.NORMAL
@@ -607,18 +606,18 @@ class PersongrunnlagService(
 
     @Transactional
     fun registrerManuellDødsfallPåPerson(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         personIdent: PersonIdent,
         dødsfallDato: LocalDate,
         begrunnelse: String,
     ) {
-        val personopplysningGrunnlag = hentAktivThrows(behandlingId.id)
+        val personopplysningGrunnlag = hentAktivThrows(behandlingId)
         val aktør = personidentService.hentAktør(personIdent.ident)
 
         val person =
             personopplysningGrunnlag.personer.singleOrNull { it.aktør == aktør } ?: run {
                 secureLogger.info("Klarte ikke registrere manuell dødsfall dato siden $aktør ikke finnes i personopplysningsgrunnlaget til behandlingen")
-                throw Feil("Manuell registrering av dødsfall dato feilet i behandling ${behandlingId.id}. Se securelog for mer informasjon.")
+                throw Feil("Manuell registrering av dødsfall dato feilet i behandling $behandlingId. Se securelog for mer informasjon.")
             }
 
         validerAtDødsfallKanManueltRegistreresPåPerson(person, dødsfallDato)

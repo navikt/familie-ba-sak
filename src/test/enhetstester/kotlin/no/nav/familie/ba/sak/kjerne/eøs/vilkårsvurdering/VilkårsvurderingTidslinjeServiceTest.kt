@@ -9,7 +9,6 @@ import no.nav.familie.ba.sak.datagenerator.lagVilkårResultat
 import no.nav.familie.ba.sak.datagenerator.lagVilkårsvurderingMedOverstyrendeResultater
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.fagsak.Fagsak
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
@@ -80,7 +79,7 @@ internal class VilkårsvurderingTidslinjeServiceTest {
         // Act
         val faktiskTidslinje =
             vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
             )
         // Assert
         val forventetTidslinje = "++".tilAnnenForelderOmfattetAvNorskLovgivningTidslinje(feb(2023))
@@ -126,7 +125,7 @@ internal class VilkårsvurderingTidslinjeServiceTest {
         // Act
         val faktiskTidslinje =
             vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
             )
 
         // Assert
@@ -180,7 +179,7 @@ internal class VilkårsvurderingTidslinjeServiceTest {
         // Act
         val faktiskTidslinje =
             vilkårsvurderingTidslinjeService
-                .hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId = BehandlingId(behandling.id))
+                .hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId = behandling.id)
 
         // Assert
         val forventetTidslinje = "++ +++".tilAnnenForelderOmfattetAvNorskLovgivningTidslinje(feb(2023))

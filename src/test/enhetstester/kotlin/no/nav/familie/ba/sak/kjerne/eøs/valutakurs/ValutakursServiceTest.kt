@@ -8,7 +8,6 @@ import no.nav.familie.ba.sak.datagenerator.lagValutakurs
 import no.nav.familie.ba.sak.datagenerator.tilfeldigPerson
 import no.nav.familie.ba.sak.kjerne.eøs.assertEqualsUnordered
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassValutakurserTilUtenlandskePeriodebeløpService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.felles.medBehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpRepository
@@ -53,7 +52,7 @@ internal class ValutakursServiceTest {
     @Test
     fun `skal tilpasse utenlandsk periodebeløp til endrede kompetanser`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
         val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
@@ -68,7 +67,7 @@ internal class ValutakursServiceTest {
                 .medBeløp("  777777777", "EUR", "N", barn1)
                 .bygg()
 
-        every { utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId.id) } returns utenlandskePeriodebeløp
+        every { utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId) } returns utenlandskePeriodebeløp
 
         // Act
         tilpassValutakurserTilUtenlandskePeriodebeløpService.tilpassValutakursTilUtenlandskPeriodebeløp(behandlingId)
@@ -87,7 +86,7 @@ internal class ValutakursServiceTest {
     @Test
     fun `slette et valutakurs-skjema skal resultere i et skjema uten innhold, men som fortsatt har valutakoden`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val lagretValutakurs =
             valutakursRepository
@@ -122,7 +121,7 @@ internal class ValutakursServiceTest {
     @Test
     fun `skal kunne lukke åpen valutakurs ved å sende inn identisk skjema med til-og-med-dato`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
 
         // Åpen (til-og-med er null) valutakurs for ett barn
@@ -150,7 +149,7 @@ internal class ValutakursServiceTest {
     @Test
     fun `skal kunne oppdatere valutakurs sin vurderingsform fra manuel til automatisk`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
 
         ValutakursBuilder(jan(2020), behandlingId)

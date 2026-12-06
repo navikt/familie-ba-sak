@@ -15,7 +15,6 @@ import no.nav.familie.ba.sak.kjerne.autovedtak.satsendringeøs.SatsendringEøsKj
 import no.nav.familie.ba.sak.kjerne.autovedtak.satsendringeøs.SatsendringEøsSvar
 import no.nav.familie.ba.sak.kjerne.autovedtak.satsendringeøs.domene.SatsendringEøsKjøring
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.domene.Intervall
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpService
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
@@ -32,7 +31,7 @@ class SatsendringEøsServiceTest {
     private val utenlandskPeriodebeløpService = mockk<UtenlandskPeriodebeløpService>()
     private val satsendringEøsKjøringService = mockk<SatsendringEøsKjøringService>()
     private val satsendringEøsService = SatsendringEøsService(utenlandskPeriodebeløpService, satsendringEøsKjøringService)
-    private val behandlingId = BehandlingId(42L)
+    private val behandlingId = 42L
     private val barnAktører = setOf(randomAktør())
 
     private val forrigeSats =
@@ -60,7 +59,7 @@ class SatsendringEøsServiceTest {
         mockkObject(EøsSatserRegister)
         every { EøsSatserRegister.satser } returns listOf(forrigeSats, nySats)
 
-        every { satsendringEøsKjøringService.hentSatsendringEøsKjøring(behandlingId.id) } returns
+        every { satsendringEøsKjøringService.hentSatsendringEøsKjøring(behandlingId) } returns
             SatsendringEøsKjøring(fagsakId = 1L, utbetalingsland = "PL", satsTidspunkt = YearMonth.of(2025, 1))
 
         every { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(behandlingId) } returns listOf(lagUtenlandskPeriodebeløp())
@@ -292,6 +291,6 @@ class SatsendringEøsServiceTest {
         utbetalingsland = utbetalingsland,
         kalkulertMånedligBeløp = beløp,
     ).also {
-        it.behandlingId = behandlingId.id
+        it.behandlingId = behandlingId
     }
 }

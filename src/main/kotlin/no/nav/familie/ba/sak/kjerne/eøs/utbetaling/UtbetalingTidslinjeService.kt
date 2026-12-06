@@ -8,7 +8,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.beregning.tilTidslinjeForSøkersYtelse
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.EndretUtbetalingAndel
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.skalUtbetales
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.tidslinje.Periode
 import no.nav.familie.tidslinje.Tidslinje
@@ -23,7 +22,7 @@ class UtbetalingTidslinjeService(
     private val beregningService: BeregningService,
 ) {
     fun hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretUtbetalingAndeler: List<EndretUtbetalingAndel>,
     ): Map<Aktør, Tidslinje<Boolean>> {
         // Boolsk tidslinje per barn som er true i alle perioder hvor ordinær barnetrygd ikke skal utbetales for barnet samtidig som søker ikke får utbetalt utvidet barnetrygd
@@ -55,10 +54,10 @@ class UtbetalingTidslinjeService(
     }
 
     fun hentIngenUtbetalingAvOrdinærBarnetrygdForBarnEllerUtvidetBarnetrygdForSøkerTidslinjePerBarn(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretUtbetalingAndeler: List<EndretUtbetalingAndel>,
     ): Map<Aktør, Tidslinje<Boolean>> {
-        val andelerTilkjentYtelse = beregningService.hentAndelerTilkjentYtelseForBehandling(behandlingId.id)
+        val andelerTilkjentYtelse = beregningService.hentAndelerTilkjentYtelseForBehandling(behandlingId)
         val barnasAktører = andelerTilkjentYtelse.filter { !it.erSøkersAndel() }.map { it.aktør }.toSet()
 
         val endretUtbetalingSkalIkkeUtbetalesTidslinjePerBarn =
@@ -81,10 +80,10 @@ class UtbetalingTidslinjeService(
     }
 
     private fun hentIngenUtbetalingAvOrdinærBarentrygdForBarnMenUtvidetBarnetrygdForSøkerOgKompetanseKrevesTidslinjePerBarn(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretUtbetalingAndeler: List<EndretUtbetalingAndel>,
     ): Map<Aktør, Tidslinje<Boolean>> {
-        val andelerTilkjentYtelse = beregningService.hentAndelerTilkjentYtelseForBehandling(behandlingId.id)
+        val andelerTilkjentYtelse = beregningService.hentAndelerTilkjentYtelseForBehandling(behandlingId)
         val barnasAktører = andelerTilkjentYtelse.filter { !it.erSøkersAndel() }.map { it.aktør }.toSet()
 
         val barnasEndretUtbetalingSkalIkkeUtbetalesTidslinjer =

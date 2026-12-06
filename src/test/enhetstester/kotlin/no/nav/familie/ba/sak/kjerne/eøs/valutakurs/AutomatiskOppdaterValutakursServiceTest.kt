@@ -17,7 +17,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.TilpassDifferanseberegningEtterValutakursService
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassValutakurserTilUtenlandskePeriodebeløpService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
 import no.nav.familie.ba.sak.kjerne.eøs.util.UtenlandskPeriodebeløpBuilder
@@ -71,8 +70,8 @@ class AutomatiskOppdaterValutakursServiceTest {
             tilpassDifferanseberegningEtterValutakursService = tilpassDifferanseberegningEtterValutakursService,
         )
 
-    val forrigeBehandlingId = BehandlingId(9L)
-    val behandlingId = BehandlingId(10L)
+    val forrigeBehandlingId = 9L
+    val behandlingId = 10L
 
     val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
     val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).toLocalDate())
@@ -81,7 +80,7 @@ class AutomatiskOppdaterValutakursServiceTest {
     @BeforeEach
     fun beforeEach() {
         every { simuleringService.oppdaterSimuleringPåBehandlingVedBehov(any()) } returns emptyList()
-        every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId.id) }
+        every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId) }
         every { behandlingHentOgPersisterService.hent(any()) } answers {
             lagBehandling(id = firstArg())
         }
@@ -108,7 +107,7 @@ class AutomatiskOppdaterValutakursServiceTest {
                 .medVurderingsform(Vurderingsform.MANUELL)
                 .lagreTil(valutakursRepository)
 
-            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId.id) } returns LocalDate.of(2023, 5, 15)
+            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId) } returns LocalDate.of(2023, 5, 15)
 
             automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId)
 
@@ -141,7 +140,7 @@ class AutomatiskOppdaterValutakursServiceTest {
                     behandlingType = BehandlingType.REVURDERING,
                 )
             }
-            every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId.id) }
+            every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId) }
             every { ecbService.hentValutakurs(any(), any()) } answers {
                 val dato = secondArg<LocalDate>()
                 (dato.month.value % 10).toBigDecimal()
@@ -156,7 +155,7 @@ class AutomatiskOppdaterValutakursServiceTest {
                 .medVurderingsform(Vurderingsform.MANUELL)
                 .lagreTil(valutakursRepository)
 
-            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId.id) } returns LocalDate.of(2022, 5, 15)
+            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId) } returns LocalDate.of(2022, 5, 15)
 
             automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId)
 
@@ -183,7 +182,7 @@ class AutomatiskOppdaterValutakursServiceTest {
 
         @Test
         fun `oppdaterValutakurserEtterEndringstidspunkt skal skal kun lage automatiske valutakurser etter siste manuelle postering`() {
-            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId.id) } returns LocalDate.of(2023, 2, 15)
+            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId) } returns LocalDate.of(2023, 2, 15)
             val tomDatoSisteManuellePostering = LocalDate.of(2023, 4, 30)
             every { simuleringService.oppdaterSimuleringPåBehandlingVedBehov(any()) } returns
                 listOf(
@@ -250,8 +249,8 @@ class AutomatiskOppdaterValutakursServiceTest {
             manuelleValutakurserTidslinje
                 .lagreTil(valutakursRepository)
 
-            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId.id) } returns LocalDate.of(2020, 5, 15)
-            every { vurderingsstrategiForValutakurserRepository.findByBehandlingId(any()) } returns VurderingsstrategiForValutakurserDB(behandlingId = behandlingId.id, vurderingsstrategiForValutakurser = VurderingsstrategiForValutakurser.MANUELL)
+            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId) } returns LocalDate.of(2020, 5, 15)
+            every { vurderingsstrategiForValutakurserRepository.findByBehandlingId(any()) } returns VurderingsstrategiForValutakurserDB(behandlingId = behandlingId, vurderingsstrategiForValutakurser = VurderingsstrategiForValutakurser.MANUELL)
 
             automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId)
 
@@ -272,7 +271,7 @@ class AutomatiskOppdaterValutakursServiceTest {
                     behandlingType = BehandlingType.FØRSTEGANGSBEHANDLING,
                 )
             }
-            every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId.id) }
+            every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId) }
             every { ecbService.hentValutakurs(any(), any()) } answers {
                 val dato = secondArg<LocalDate>()
                 (dato.month.value % 10).toBigDecimal()
@@ -287,7 +286,7 @@ class AutomatiskOppdaterValutakursServiceTest {
                 .medVurderingsform(Vurderingsform.MANUELL)
                 .lagreTil(valutakursRepository)
 
-            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId.id) } returns LocalDate.of(2022, 5, 15)
+            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId) } returns LocalDate.of(2022, 5, 15)
 
             automatiskOppdaterValutakursService.oppdaterValutakurserEtterEndringstidspunkt(behandlingId)
 
@@ -312,7 +311,7 @@ class AutomatiskOppdaterValutakursServiceTest {
         @Test
         fun `resettValutakurserOgLagValutakurserEtterEndringstidspunkt skal resette valutakursene før endringstidspunktet til forrige behandling`() {
             every { behandlingHentOgPersisterService.hent(any()) } answers { lagBehandling(id = firstArg()) }
-            every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId.id) }
+            every { behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(any()) } answers { lagBehandling(id = forrigeBehandlingId) }
 
             UtenlandskPeriodebeløpBuilder(jan(2023), forrigeBehandlingId)
                 .medBeløp("77777777", "EUR", "N", barn1, barn2, barn3)
@@ -332,7 +331,7 @@ class AutomatiskOppdaterValutakursServiceTest {
                 .medVurderingsform(Vurderingsform.AUTOMATISK)
                 .lagreTil(valutakursRepository)
 
-            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId.id) } returns LocalDate.of(2023, 5, 15)
+            every { vedtaksperiodeService.finnEndringstidspunktForBehandling(behandlingId) } returns LocalDate.of(2023, 5, 15)
 
             automatiskOppdaterValutakursService.resettValutakurserOgLagValutakurserEtterEndringstidspunkt(behandlingId)
 
@@ -372,7 +371,7 @@ class AutomatiskOppdaterValutakursServiceTest {
             // Assert
             verify(exactly = 0) { simuleringService.oppdaterSimuleringPåBehandling(behandling) }
 
-            val valutakurser = valutakursService.hentValutakurser(BehandlingId(behandling.id))
+            val valutakurser = valutakursService.hentValutakurser(behandling.id)
             assertThat(valutakurser).isEmpty()
         }
 
@@ -384,7 +383,7 @@ class AutomatiskOppdaterValutakursServiceTest {
             val forrigeForrigeMåned = dagensDato.minusMonths(2).toYearMonth()
 
             val behandling = lagBehandling()
-            val behandlingId = BehandlingId(behandling.id)
+            val behandlingId = behandling.id
             every { behandlingHentOgPersisterService.hent(behandling.id) } returns behandling
 
             ValutakursBuilder(forrigeForrigeMåned, behandlingId, automatiskSettValutakursdato = true)
@@ -419,7 +418,7 @@ class AutomatiskOppdaterValutakursServiceTest {
             val forrigeForrigeMåned = dagensDato.minusMonths(2).toYearMonth()
 
             val behandling = lagBehandling()
-            val behandlingId = BehandlingId(behandling.id)
+            val behandlingId = behandling.id
             every { behandlingHentOgPersisterService.hent(behandling.id) } returns behandling
 
             UtenlandskPeriodebeløpBuilder(forrigeForrigeMåned, behandlingId)
@@ -447,7 +446,7 @@ class AutomatiskOppdaterValutakursServiceTest {
             val forrigeForrigeMåned = dagensDato.minusMonths(2).toYearMonth()
 
             val behandling = lagBehandling()
-            val behandlingId = BehandlingId(behandling.id)
+            val behandlingId = behandling.id
             every { behandlingHentOgPersisterService.hent(behandling.id) } returns behandling
 
             UtenlandskPeriodebeløpBuilder(forrigeForrigeMåned, behandlingId)
@@ -476,7 +475,7 @@ class AutomatiskOppdaterValutakursServiceTest {
             val forrigeMåned = dagensDato.minusMonths(1).toYearMonth()
 
             val behandling = lagBehandling()
-            val behandlingId = BehandlingId(behandling.id)
+            val behandlingId = behandling.id
             every { behandlingHentOgPersisterService.hent(behandling.id) } returns behandling
 
             ValutakursBuilder(forrigeMåned, behandlingId, automatiskSettValutakursdato = true)

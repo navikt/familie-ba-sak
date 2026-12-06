@@ -11,7 +11,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.BeregningService
 import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.skalUtbetales
 import no.nav.familie.ba.sak.kjerne.endretutbetaling.domene.Årsak
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.ba.sak.kjerne.tidslinje.util.mar
 import no.nav.familie.ba.sak.kjerne.tidslinje.util.nov
@@ -42,7 +41,7 @@ class UtbetalingTidslinjeServiceTest {
         // Act
         val resultatMap =
             utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
                 endretUtbetalingAndeler = emptyList(),
             )
 
@@ -70,7 +69,7 @@ class UtbetalingTidslinjeServiceTest {
         // Act
         val resultatMap =
             utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
                 endretUtbetalingAndeler = emptyList(),
             )
 
@@ -116,7 +115,7 @@ class UtbetalingTidslinjeServiceTest {
         // Act
         val resultatMap =
             utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
                 endretUtbetalingAndeler = listOf(endretUtbetalingAndel),
             )
 
@@ -173,7 +172,7 @@ class UtbetalingTidslinjeServiceTest {
         // Act
         val resultatMap =
             utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
                 endretUtbetalingAndeler = listOf(endretUtbetalingAndel),
             )
 
@@ -224,7 +223,7 @@ class UtbetalingTidslinjeServiceTest {
         // Act
         val resultatMap =
             utbetalingTidslinjeService.hentEndredeUtbetalingsPerioderSomKreverKompetanseTidslinjer(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
                 endretUtbetalingAndeler = listOf(endretUtbetalingAndel),
             )
 

@@ -12,7 +12,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori.EØS
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori.NASJONAL
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.vilkårsvurdering.VilkårsvurderingTidslinjeService
 import no.nav.familie.ba.sak.kjerne.logg.LoggService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Regelverk.EØS_FORORDNINGEN
@@ -94,7 +93,7 @@ class BehandlingstemaService(
             return sisteVedtatteBehandling?.kategori ?: NASJONAL
         }
 
-        val tidslinjer = vilkårsvurderingTidslinjeService.hentTidslinjer(behandlingId = BehandlingId(aktivBehandling.id))
+        val tidslinjer = vilkårsvurderingTidslinjeService.hentTidslinjer(behandlingId = aktivBehandling.id)
 
         if (tidslinjer == null) {
             return sisteVedtatteBehandling?.kategori ?: NASJONAL

@@ -7,7 +7,6 @@ import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.KodeverkService
 import no.nav.familie.ba.sak.integrasjoner.organisasjon.OrganisasjonService
 import no.nav.familie.ba.sak.integrasjoner.samhandler.SamhandlerKlient
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakRepository
 import no.nav.familie.kontrakter.felles.tss.Gyldighetsperiode
 import no.nav.familie.kontrakter.felles.tss.SamhandlerAdresse
@@ -57,13 +56,13 @@ class InstitusjonService(
     }
 
     @Cacheable("samhandlerBehandling", cacheManager = "shortCache")
-    fun hentSamhandlerForBehandling(behandlingId: BehandlingId): SamhandlerInfo =
-        institusjonsinfoRepository.findByBehandlingId(behandlingId.id)?.tilSamhandlerInfo()
+    fun hentSamhandlerForBehandling(behandlingId: Long): SamhandlerInfo =
+        institusjonsinfoRepository.findByBehandlingId(behandlingId)?.tilSamhandlerInfo()
             ?: hentSamhandlerInfo(behandlingId)
 
-    private fun hentSamhandlerInfo(behandlingId: BehandlingId): SamhandlerInfo {
+    private fun hentSamhandlerInfo(behandlingId: Long): SamhandlerInfo {
         val institusjon =
-            behandlingHentOgPersisterService.hent(behandlingId.id).fagsak.institusjon
+            behandlingHentOgPersisterService.hent(behandlingId).fagsak.institusjon
                 ?: throw FunksjonellFeil("Behandlingen hører ikke til en institusjon")
         return hentSamhandlerFraTssOgEreg(institusjon.orgNummer)
     }

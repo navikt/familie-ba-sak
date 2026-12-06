@@ -17,7 +17,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.eøs.differanseberegning.TilpassDifferanseberegningEtterValutakursService
 import no.nav.familie.ba.sak.kjerne.eøs.endringsabonnement.TilpassValutakurserTilUtenlandskePeriodebeløpService
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.eøs.felles.PeriodeOgBarnSkjemaRepository
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløp
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.filtrerErUtfylt
@@ -51,22 +50,22 @@ class AutomatiskOppdaterValutakursService(
     private val tilpassDifferanseberegningEtterValutakursService: TilpassDifferanseberegningEtterValutakursService,
 ) {
     @Transactional
-    fun oppdaterAndelerMedValutakurser(behandlingId: BehandlingId) {
+    fun oppdaterAndelerMedValutakurser(behandlingId: Long) {
         val valutakurser = valutakursService.hentValutakurser(behandlingId)
         tilpassDifferanseberegningEtterValutakursService.skjemaerEndret(behandlingId, valutakurser)
     }
 
     @Transactional
     fun resettValutakurserOgLagValutakurserEtterEndringstidspunkt(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
     ) {
-        val behandling = behandlingHentOgPersisterService.hent(behandlingId.id)
+        val behandling = behandlingHentOgPersisterService.hent(behandlingId)
         val forrigeBehandlingVedtatt = behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(behandling)
 
         if (forrigeBehandlingVedtatt != null) {
             // Resetter valutaen til slik den var i forrige behandling
             valutakursService.kopierOgErstattValutakurser(
-                fraBehandlingId = BehandlingId(forrigeBehandlingVedtatt.id),
+                fraBehandlingId = forrigeBehandlingVedtatt.id,
                 tilBehandlingId = behandlingId,
             )
         }
@@ -78,20 +77,20 @@ class AutomatiskOppdaterValutakursService(
 
         oppdaterValutakurserEtterEndringstidspunkt(
             behandling = behandling,
-            utenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId.id),
+            utenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId),
             endringstidspunkt = endringstidspunktUtenValutakursendringer,
         )
     }
 
     @Transactional
     fun oppdaterValutakurserEtterEndringstidspunkt(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         utenlandskePeriodebeløp: Collection<UtenlandskPeriodebeløp>? = null,
     ) {
-        val behandling = behandlingHentOgPersisterService.hent(behandlingId.id)
+        val behandling = behandlingHentOgPersisterService.hent(behandlingId)
         oppdaterValutakurserEtterEndringstidspunkt(
             behandling = behandling,
-            utenlandskePeriodebeløp = utenlandskePeriodebeløp ?: utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId.id),
+            utenlandskePeriodebeløp = utenlandskePeriodebeløp ?: utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandlingId),
             endringstidspunkt = finnEndringstidspunktForOppdateringAvValutakurs(behandling),
         )
     }
@@ -136,7 +135,7 @@ class AutomatiskOppdaterValutakursService(
         val automatiskGenererteValutakurser =
             utenlandskePeriodebeløp.tilAutomatiskeValutakurserEtter(månedForTidligsteTillatteAutomatiskeValutakurs)
 
-        valutakursService.oppdaterValutakurser(BehandlingId(behandling.id), automatiskGenererteValutakurser)
+        valutakursService.oppdaterValutakurser(behandling.id, automatiskGenererteValutakurser)
     }
 
     private fun finnEndringstidspunktForOppdateringAvValutakurs(
@@ -144,9 +143,9 @@ class AutomatiskOppdaterValutakursService(
     ): YearMonth {
         val endringstidspunkt = vedtaksperiodeService.finnEndringstidspunktForBehandling(behandling.id).toYearMonth()
 
-        val valutakurserDenneBehandling = valutakursService.hentValutakurser(BehandlingId(behandling.id))
+        val valutakurserDenneBehandling = valutakursService.hentValutakurser(behandling.id)
         val forrigeBehandling = behandlingHentOgPersisterService.hentForrigeBehandlingSomErVedtatt(behandling)
-        val valutakurserForrigeBehandling = forrigeBehandling?.let { valutakursService.hentValutakurser(BehandlingId(forrigeBehandling.id)) } ?: emptyList()
+        val valutakurserForrigeBehandling = forrigeBehandling?.let { valutakursService.hentValutakurser(forrigeBehandling.id) } ?: emptyList()
 
         val førsteEndringIValutakurs = finnFørsteEndringIValutakurs(valutakurserDenneBehandling, valutakurserForrigeBehandling)
 
@@ -224,14 +223,14 @@ class AutomatiskOppdaterValutakursService(
 
     @Transactional
     fun endreVurderingsstrategiForValutakurser(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         nyStrategi: VurderingsstrategiForValutakurser,
     ): VurderingsstrategiForValutakurserDB {
         if (!featureToggleService.isEnabled(FeatureToggle.TEKNISK_ENDRING)) {
             throw Feil("Relevante toggler for å overstyre vurderingsstrategi for valutakurser er ikke satt.")
         }
 
-        val vurderingsstrategiForValutakurser = vurderingsstrategiForValutakurserRepository.findByBehandlingId(behandlingId.id)
+        val vurderingsstrategiForValutakurser = vurderingsstrategiForValutakurserRepository.findByBehandlingId(behandlingId)
         if (vurderingsstrategiForValutakurser != null) {
             vurderingsstrategiForValutakurserRepository.delete(vurderingsstrategiForValutakurser)
             vurderingsstrategiForValutakurserRepository.flush()
@@ -243,7 +242,7 @@ class AutomatiskOppdaterValutakursService(
 
         return vurderingsstrategiForValutakurserRepository.save(
             VurderingsstrategiForValutakurserDB(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 vurderingsstrategiForValutakurser = nyStrategi,
             ),
         )
@@ -258,7 +257,7 @@ class AutomatiskOppdaterValutakursService(
         val senesteUpbTom = utenlandskPeriodebeløp.maxOf { upb -> upb.tom ?: inneværendeMåned }
         val senesteMånedSomKreverValutakurs = minOf(senesteUpbTom, inneværendeMåned)
 
-        val valutakurser = valutakursService.hentValutakurser(BehandlingId(behandlingId))
+        val valutakurser = valutakursService.hentValutakurser(behandlingId)
         if (valutakurser.måValutakurserOppdateresForMåned(senesteMånedSomKreverValutakurs)) {
             val behandling = behandlingHentOgPersisterService.hent(behandlingId)
             val sisteValutakursdato = valutakurser.mapNotNull { it.valutakursdato }.maxOrNull()

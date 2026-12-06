@@ -17,7 +17,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.TilkjentYtelseValideringService
 import no.nav.familie.ba.sak.kjerne.brev.domene.ManuellBrevmottaker
 import no.nav.familie.ba.sak.kjerne.brev.mottaker.BrevmottakerService
 import no.nav.familie.ba.sak.kjerne.brev.mottaker.BrevmottakerValidering
-import no.nav.familie.ba.sak.kjerne.eøs.felles.BehandlingId
 import no.nav.familie.ba.sak.kjerne.fagsak.BeslutningPåVedtakDto
 import no.nav.familie.ba.sak.kjerne.logg.LoggService
 import no.nav.familie.ba.sak.kjerne.simulering.SimuleringService
@@ -89,7 +88,7 @@ class BeslutteVedtak(
         behandling: Behandling,
         data: BeslutningPåVedtakDto,
     ): StegType {
-        validerBrevmottakere(BehandlingId(behandling.id), data.beslutning.erGodkjent())
+        validerBrevmottakere(behandling.id, data.beslutning.erGodkjent())
 
         val behandlingSkalAutomatiskBesluttes = automatiskBeslutningService.behandlingSkalAutomatiskBesluttes(behandling)
 
@@ -288,10 +287,10 @@ class BeslutteVedtak(
     }
 
     private fun validerBrevmottakere(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         totrinnskontrollErGodkjent: Boolean,
     ) {
-        val brevmottakere = brevmottakerService.hentBrevmottakere(behandlingId.id).map { ManuellBrevmottaker(it) }
+        val brevmottakere = brevmottakerService.hentBrevmottakere(behandlingId).map { ManuellBrevmottaker(it) }
         if (totrinnskontrollErGodkjent && !BrevmottakerValidering.erBrevmottakereGyldige(brevmottakere)) {
             throw FunksjonellFeil(
                 melding = "Det finnes ugyldige brevmottakere, vi kan ikke beslutte vedtaket",
