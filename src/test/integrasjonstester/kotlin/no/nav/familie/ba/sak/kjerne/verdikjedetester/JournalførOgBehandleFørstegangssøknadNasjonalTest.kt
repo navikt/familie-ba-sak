@@ -159,7 +159,7 @@ class JournalførOgBehandleFørstegangssøknadNasjonalTest(
         assertEquals(
             ordinærSatsNesteMånedTilTester().beløp,
             hentNåværendeEllerNesteMånedsUtbetaling(
-                behandling = utvidetBehandlingDtoEtterBehandlingsresultat.data!!,
+                utbetalingsperioder = familieBaSakKlient().hentUtbetalingsperioder(behandlingId = utvidetBehandlingDtoEtterBehandlingsresultat.data!!.behandlingId).data!!,
             ),
         )
 
@@ -357,7 +357,7 @@ class JournalførOgBehandleFørstegangssøknadNasjonalTest(
         assertEquals(
             ordinærSatsNesteMånedTilTester().beløp + sisteUtvidetSatsTilTester(),
             hentNåværendeEllerNesteMånedsUtbetaling(
-                behandling = utvidetBehandlingDtoEtterBehandlingsresultat.data!!,
+                utbetalingsperioder = familieBaSakKlient().hentUtbetalingsperioder(behandlingId = utvidetBehandlingDtoEtterBehandlingsresultat.data!!.behandlingId).data!!,
             ),
         )
 

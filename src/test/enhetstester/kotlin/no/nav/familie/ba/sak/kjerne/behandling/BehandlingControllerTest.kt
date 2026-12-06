@@ -3,6 +3,10 @@ package no.nav.familie.ba.sak.kjerne.behandling
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
+import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
+import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Utbetalingsperiode
+import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
+import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Vedtaksperiodetype
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import no.nav.familie.kontrakter.felles.Ressurs
 import org.assertj.core.api.Assertions.assertThat
@@ -14,6 +18,7 @@ import java.time.LocalDate
 class BehandlingControllerTest {
     private val tilgangService = mockk<TilgangService>()
     private val behandlingService = mockk<BehandlingService>()
+    private val vedtaksperiodeService = mockk<VedtaksperiodeService>()
 
     private val behandlingController =
         BehandlingController(
@@ -25,6 +30,7 @@ class BehandlingControllerTest {
             tilgangService = tilgangService,
             utvidetBehandlingService = mockk(),
             tilkjentYtelseValideringService = mockk(),
+            vedtaksperiodeService = vedtaksperiodeService,
         )
 
     private val behandlingId = 1L
@@ -61,6 +67,33 @@ class BehandlingControllerTest {
             // Assert
             assertThat(respons.body?.status).isEqualTo(Ressurs.Status.SUKSESS)
             assertThat(respons.body?.data).isNull()
+        }
+    }
+
+    @Nested
+    inner class HentUtbetalingsperioder {
+        @Test
+        fun `skal returnere utbetalingsperiodene på behandlingen`() {
+            // Arrange
+            val utbetalingsperioder =
+                listOf(
+                    Utbetalingsperiode(
+                        periodeFom = LocalDate.of(2020, 2, 1),
+                        periodeTom = LocalDate.of(2038, 1, 31),
+                        vedtaksperiodetype = Vedtaksperiodetype.UTBETALING,
+                        utbetalingsperiodeDetaljer = emptyList(),
+                        ytelseTyper = listOf(YtelseType.ORDINÆR_BARNETRYGD),
+                        antallBarn = 1,
+                        utbetaltPerMnd = 1968,
+                    ),
+                )
+            every { vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandlingId) } returns utbetalingsperioder
+
+            // Act
+            val respons = behandlingController.hentUtbetalingsperioder(behandlingId)
+
+            // Assert
+            assertThat(respons.body?.data).isEqualTo(utbetalingsperioder)
         }
     }
 }

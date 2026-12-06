@@ -8,6 +8,7 @@ import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPerio
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.ValutakursTestController
 import no.nav.familie.ba.sak.kjerne.tidslinje.util.jan
 import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Utbetalingsperiode
+import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingTestController
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
 import no.nav.familie.tidslinje.Periode
@@ -32,6 +33,9 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
 
     @Autowired
     lateinit var valutakursTestController: ValutakursTestController
+
+    @Autowired
+    lateinit var vedtaksperiodeService: VedtaksperiodeService
 
     @Test
     fun `vilkårsvurdering med EØS-perioder + kompetanser med sekundærland fører til skjemaer med valutakurser`() {
@@ -83,16 +87,11 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
                 .body
                 ?.data!!
 
-        val sumUtbetalingFørsteGang = utvidetBehandlingFørsteGang.utbetalingsperioder.sumUtbetaling()
+        val sumUtbetalingFørsteGang = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetBehandlingFørsteGang.behandlingId).sumUtbetaling()
 
         // tilkjentYtelseTestController.lagInitiellTilkjentYtelse(utvidetBehandling1.behandlingId)
-        val sumUtbetalingDelt =
-            tilkjentYtelseTestController
-                .oppdaterEndretUtebetalingAndeler(utvidetBehandlingFørsteGang.behandlingId, deltBosteRequest)
-                .body
-                ?.data!!
-                .utbetalingsperioder
-                .sumUtbetaling()
+        tilkjentYtelseTestController.oppdaterEndretUtebetalingAndeler(utvidetBehandlingFørsteGang.behandlingId, deltBosteRequest)
+        val sumUtbetalingDelt = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetBehandlingFørsteGang.behandlingId).sumUtbetaling()
 
         kompetanseTestController.endreKompetanser(utvidetBehandlingFørsteGang.behandlingId, kompetanseRequest)
         utenlandskPeriodebeløpTestController.endreUtenlandskePeriodebeløp(
@@ -106,12 +105,12 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
                 .body
                 ?.data!!
 
-        val sumUtbetalingDifferanseberegnet =
-            utvidetbehandlingDifferanseberegnet.utbetalingsperioder.sumUtbetaling()
+        val utbetalingsperioderDifferanseberegnet = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetbehandlingDifferanseberegnet.behandlingId)
+        val sumUtbetalingDifferanseberegnet = utbetalingsperioderDifferanseberegnet.sumUtbetaling()
 
         // Assert
         Assertions.assertEquals(3, utvidetbehandlingDifferanseberegnet.endretUtbetalingAndeler.size)
-        Assertions.assertEquals(10, utvidetbehandlingDifferanseberegnet.utbetalingsperioder.size)
+        Assertions.assertEquals(10, utbetalingsperioderDifferanseberegnet.size)
 
         // Arrange
         val vilkårsvurderingRequest2 =
@@ -140,12 +139,12 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
                 ).body
                 ?.data!!
 
-        val sumUtbetalingTilbakestilt =
-            utvidetBehandlingTilbakestilt.utbetalingsperioder.sumUtbetaling()
+        val utbetalingsperioderTilbakestilt = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetBehandlingTilbakestilt.behandlingId)
+        val sumUtbetalingTilbakestilt = utbetalingsperioderTilbakestilt.sumUtbetaling()
 
         // Assert
         Assertions.assertEquals(3, utvidetBehandlingTilbakestilt.endretUtbetalingAndeler.size)
-        Assertions.assertEquals(4, utvidetBehandlingTilbakestilt.utbetalingsperioder.size)
+        Assertions.assertEquals(4, utbetalingsperioderTilbakestilt.size)
 
         Assertions.assertTrue(sumUtbetalingFørsteGang > 0)
         Assertions.assertTrue(sumUtbetalingDelt < sumUtbetalingFørsteGang)

@@ -164,7 +164,7 @@ class FødselshendelseFørstegangsbehandlingTest(
         val aktivBehandling = fagsakDtoEtterBehandlingAvsluttet.getDataOrThrow().behandlinger.single()
         assertEquals(Behandlingsresultat.INNVILGET, aktivBehandling.resultat)
 
-        val utbetalingsperioder = aktivBehandling.utbetalingsperioder
+        val utbetalingsperioder = familieBaSakKlient().hentUtbetalingsperioder(behandlingId = aktivBehandling.behandlingId).data!!
         val gjeldendeUtbetalingsperiode =
             utbetalingsperioder.find {
                 it.periodeFom.toYearMonth() >= ordinærSatsNesteMånedTilTester().gyldigFom.toYearMonth() &&
@@ -233,7 +233,7 @@ class FødselshendelseFørstegangsbehandlingTest(
         val aktivBehandling = fagsakDtoEtterBehandlingAvsluttet.getDataOrThrow().behandlinger.single()
         assertEquals(Behandlingsresultat.INNVILGET, aktivBehandling.resultat)
 
-        val utbetalingsperioder = aktivBehandling.utbetalingsperioder
+        val utbetalingsperioder = familieBaSakKlient().hentUtbetalingsperioder(behandlingId = aktivBehandling.behandlingId).data!!
 
         assertThat(utbetalingsperioder).hasSize(3)
 

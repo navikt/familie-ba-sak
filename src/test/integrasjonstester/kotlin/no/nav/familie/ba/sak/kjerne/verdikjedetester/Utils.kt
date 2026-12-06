@@ -90,14 +90,13 @@ fun assertUtbetalingsperiode(
     assertEquals(utbetaltPerMnd, utbetalingsperiode.utbetaltPerMnd)
 }
 
-fun hentNåværendeEllerNesteMånedsUtbetaling(behandling: UtvidetBehandlingDto): Int {
-    val utbetalingsperioder =
-        behandling.utbetalingsperioder.sortedBy { it.periodeFom }
+fun hentNåværendeEllerNesteMånedsUtbetaling(utbetalingsperioder: List<Utbetalingsperiode>): Int {
+    val sorterteUtbetalingsperioder = utbetalingsperioder.sortedBy { it.periodeFom }
     val nåværendeUtbetalingsperiode =
-        utbetalingsperioder
+        sorterteUtbetalingsperioder
             .firstOrNull { it.periodeFom.isSameOrBefore(LocalDate.now()) && it.periodeTom.isAfter(LocalDate.now()) }
 
-    val nesteUtbetalingsperiode = utbetalingsperioder.firstOrNull { it.periodeFom.isAfter(LocalDate.now()) }
+    val nesteUtbetalingsperiode = sorterteUtbetalingsperioder.firstOrNull { it.periodeFom.isAfter(LocalDate.now()) }
 
     return nåværendeUtbetalingsperiode?.utbetaltPerMnd ?: nesteUtbetalingsperiode?.utbetaltPerMnd ?: 0
 }

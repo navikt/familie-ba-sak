@@ -469,18 +469,19 @@ class VedtaksperiodeService(
         )
     }
 
-    fun hentUtbetalingsperioder(
-        behandling: Behandling,
-    ): List<Utbetalingsperiode> {
-        val personopplysningGrunnlag = persongrunnlagService.hentAktiv(behandlingId = behandling.id)
-        return hentUtbetalingsperioder(behandling, personopplysningGrunnlag)
+    fun hentUtbetalingsperioderForBehandling(behandlingId: Long): List<Utbetalingsperiode> {
+        val behandling = behandlingHentOgPersisterService.hent(behandlingId = behandlingId)
+
+        return strengtFortroligService.anonymiserUtbetalingsperioder(
+            utbetalingsperioder = hentUtbetalingsperioder(behandling = behandling),
+            fagsak = behandling.fagsak,
+        )
     }
 
     fun hentUtbetalingsperioder(
         behandling: Behandling,
-        personopplysningGrunnlag: PersonopplysningGrunnlag?,
     ): List<Utbetalingsperiode> {
-        if (personopplysningGrunnlag == null) return emptyList()
+        val personopplysningGrunnlag = persongrunnlagService.hentAktiv(behandlingId = behandling.id) ?: return emptyList()
 
         val andelerTilkjentYtelse =
             andelerTilkjentYtelseOgEndreteUtbetalingerService

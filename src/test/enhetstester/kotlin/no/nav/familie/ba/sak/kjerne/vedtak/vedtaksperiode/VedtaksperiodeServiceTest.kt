@@ -313,16 +313,37 @@ class VedtaksperiodeServiceTest {
             assertThat(utbetalingsperioder).containsExactly(anonymisertUtbetalingsperiode)
             verify { behandlingHentOgPersisterService.hentSisteBehandlingSomErVedtatt(forrigeBehandling.fagsak.id) }
         }
-
-        private fun lagUtbetalingsperiode(utbetaltPerMnd: Int) =
-            Utbetalingsperiode(
-                periodeFom = LocalDate.now().minusYears(1),
-                periodeTom = LocalDate.now().plusYears(1),
-                vedtaksperiodetype = Vedtaksperiodetype.UTBETALING,
-                utbetalingsperiodeDetaljer = emptyList(),
-                ytelseTyper = listOf(YtelseType.ORDINÆR_BARNETRYGD),
-                antallBarn = 1,
-                utbetaltPerMnd = utbetaltPerMnd,
-            )
     }
+
+    @Nested
+    inner class HentUtbetalingsperioderForBehandling {
+        @Test
+        fun `skal returnere anonymiserte utbetalingsperioder for behandlingen`() {
+            // Arrange
+            val utbetalingsperiode = lagUtbetalingsperiode(utbetaltPerMnd = 3000)
+            val anonymisertUtbetalingsperiode = lagUtbetalingsperiode(utbetaltPerMnd = 1000)
+
+            every { vedtaksperiodeService.hentUtbetalingsperioder(behandling) } returns listOf(utbetalingsperiode)
+            every {
+                strengtFortroligService.anonymiserUtbetalingsperioder(listOf(utbetalingsperiode), behandling.fagsak)
+            } returns listOf(anonymisertUtbetalingsperiode)
+
+            // Act
+            val utbetalingsperioder = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandling.id)
+
+            // Assert
+            assertThat(utbetalingsperioder).containsExactly(anonymisertUtbetalingsperiode)
+        }
+    }
+
+    private fun lagUtbetalingsperiode(utbetaltPerMnd: Int) =
+        Utbetalingsperiode(
+            periodeFom = LocalDate.now().minusYears(1),
+            periodeTom = LocalDate.now().plusYears(1),
+            vedtaksperiodetype = Vedtaksperiodetype.UTBETALING,
+            utbetalingsperiodeDetaljer = emptyList(),
+            ytelseTyper = listOf(YtelseType.ORDINÆR_BARNETRYGD),
+            antallBarn = 1,
+            utbetaltPerMnd = utbetaltPerMnd,
+        )
 }
