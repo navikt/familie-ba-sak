@@ -169,7 +169,7 @@ class BehandlingController(
         tilgangService.validerTilgangTilBehandling(behandlingId = behandlingId, event = AuditLoggerEvent.ACCESS)
         tilgangService.verifiserHarTilgangTilHandling(
             minimumBehandlerRolle = BehandlerRolle.VEILEDER,
-            handling = "hent utbetalingsperioder",
+            handling = "hente utbetalingsperioder",
         )
 
         return ResponseEntity.ok(Ressurs.success(vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandlingId)))

@@ -6,7 +6,6 @@ import io.mockk.mockk
 import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Utbetalingsperiode
 import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
-import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Vedtaksperiodetype
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import no.nav.familie.kontrakter.felles.Ressurs
 import org.assertj.core.api.Assertions.assertThat
@@ -80,7 +79,6 @@ class BehandlingControllerTest {
                     Utbetalingsperiode(
                         periodeFom = LocalDate.of(2020, 2, 1),
                         periodeTom = LocalDate.of(2038, 1, 31),
-                        vedtaksperiodetype = Vedtaksperiodetype.UTBETALING,
                         utbetalingsperiodeDetaljer = emptyList(),
                         ytelseTyper = listOf(YtelseType.ORDINÆR_BARNETRYGD),
                         antallBarn = 1,

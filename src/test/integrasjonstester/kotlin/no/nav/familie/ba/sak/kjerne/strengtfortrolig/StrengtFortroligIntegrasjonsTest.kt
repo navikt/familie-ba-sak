@@ -139,7 +139,6 @@ class StrengtFortroligIntegrasjonsTest(
                 tom = tom,
                 behandling = behandling,
                 tilkjentYtelse = tilkjentYtelse,
-                person = barn,
                 aktør = barnAktør,
             ),
         )
