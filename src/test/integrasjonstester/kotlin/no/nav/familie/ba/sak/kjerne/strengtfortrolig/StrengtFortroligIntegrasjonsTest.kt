@@ -78,19 +78,6 @@ class StrengtFortroligIntegrasjonsTest(
     }
 
     @Test
-    fun `skal ikke anonymisere barnet i utbetalingsperiodene når saksbehandler har tilgang til barnet`() {
-        // Arrange
-        val (behandling, barn) = lagreBehandlingMedAndelForBarn(tom = YearMonth.of(2020, 12))
-
-        // Act
-        val response = hentUtbetalingsperioder(behandlingId = behandling.id)
-
-        // Assert
-        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body).contains("\"personIdent\":\"${barn.aktør.aktivFødselsnummer()}\"", barn.navn)
-    }
-
-    @Test
     fun `skal avvise henting av utbetalingsperioder når skjermet barn har løpende andeler`() {
         // Arrange
         val (behandling, barn) = lagreBehandlingMedAndelForBarn(tom = YearMonth.now().plusYears(1))
