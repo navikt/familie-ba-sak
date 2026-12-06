@@ -3,8 +3,7 @@ package no.nav.familie.ba.sak.kjerne.behandling
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
-import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
-import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Utbetalingsperiode
+import no.nav.familie.ba.sak.datagenerator.lagUtbetalingsperiode
 import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import no.nav.familie.kontrakter.felles.Ressurs
@@ -74,17 +73,7 @@ class BehandlingControllerTest {
         @Test
         fun `skal returnere utbetalingsperiodene på behandlingen`() {
             // Arrange
-            val utbetalingsperioder =
-                listOf(
-                    Utbetalingsperiode(
-                        periodeFom = LocalDate.of(2020, 2, 1),
-                        periodeTom = LocalDate.of(2038, 1, 31),
-                        utbetalingsperiodeDetaljer = emptyList(),
-                        ytelseTyper = listOf(YtelseType.ORDINÆR_BARNETRYGD),
-                        antallBarn = 1,
-                        utbetaltPerMnd = 1968,
-                    ),
-                )
+            val utbetalingsperioder = listOf(lagUtbetalingsperiode())
             every { vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandlingId) } returns utbetalingsperioder
 
             // Act

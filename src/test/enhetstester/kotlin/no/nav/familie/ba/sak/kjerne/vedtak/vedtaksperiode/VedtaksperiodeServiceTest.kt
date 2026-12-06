@@ -9,6 +9,7 @@ import no.nav.familie.ba.sak.datagenerator.lagBehandling
 import no.nav.familie.ba.sak.datagenerator.lagKompetanse
 import no.nav.familie.ba.sak.datagenerator.lagPerson
 import no.nav.familie.ba.sak.datagenerator.lagTestPersonopplysningGrunnlag
+import no.nav.familie.ba.sak.datagenerator.lagUtbetalingsperiode
 import no.nav.familie.ba.sak.datagenerator.lagVedtak
 import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.IntegrasjonKlient
 import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.KodeverkService
@@ -17,7 +18,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.tilstand.BehandlingStegTilstand
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelerTilkjentYtelseOgEndreteUtbetalingerService
-import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseRepository
 import no.nav.familie.ba.sak.kjerne.grunnlag.overgangsstønad.OvergangsstønadService
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
@@ -335,15 +335,4 @@ class VedtaksperiodeServiceTest {
             assertThat(utbetalingsperioder).containsExactly(anonymisertUtbetalingsperiode)
         }
     }
-
-    private fun lagUtbetalingsperiode(utbetaltPerMnd: Int) =
-        Utbetalingsperiode(
-            periodeFom = LocalDate.now().minusYears(1),
-            periodeTom = LocalDate.now().plusYears(1),
-            vedtaksperiodetype = Vedtaksperiodetype.UTBETALING,
-            utbetalingsperiodeDetaljer = emptyList(),
-            ytelseTyper = listOf(YtelseType.ORDINÆR_BARNETRYGD),
-            antallBarn = 1,
-            utbetaltPerMnd = utbetaltPerMnd,
-        )
 }
