@@ -5,6 +5,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import no.nav.familie.ba.sak.common.Feil
+import no.nav.familie.ba.sak.common.FunksjonellFeil
 import no.nav.familie.ba.sak.common.RolleTilgangskontrollFeil
 import no.nav.familie.ba.sak.config.AbstractSpringIntegrationTest
 import no.nav.familie.ba.sak.config.AuditLoggerEvent
@@ -48,20 +49,64 @@ internal class BrevmottakerControllerTest(
     @Nested
     inner class LeggTilBrevmottaker {
         @Test
-        fun `skal lagre brevmottakere på behandlingen`() {
+        fun `skal lagre utenlandsk bruker og fullmektig på samme behandling`() {
             // Arrange
             val aktør = aktørIdRepository.save(randomAktør())
             val fagsak = fagsakRepository.save(lagFagsakUtenId(aktør = aktør))
             val behandling = behandlingRepository.save(lagBehandlingUtenId(fagsak = fagsak))
 
             // Act
-            brevmottakerController.leggTilBrevmottaker(behandling.id, brevmottakerDto)
-            val respons = brevmottakerController.leggTilBrevmottaker(behandling.id, brevmottakerDto.copy(type = MottakerType.VERGE))
+            brevmottakerController.leggTilBrevmottaker(
+                behandling.id,
+                brevmottakerDto.copy(
+                    type = MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE,
+                    landkode = "DE",
+                    postnummer = "",
+                    poststed = "",
+                ),
+            )
+            val respons =
+                brevmottakerController.leggTilBrevmottaker(
+                    behandling.id,
+                    brevmottakerDto.copy(type = MottakerType.FULLMEKTIG),
+                )
 
             // Assert
             val brevmottakere = brevmottakerService.hentBrevmottakere(behandling.id)
-            assertThat(brevmottakere.map { it.type }).containsExactly(MottakerType.FULLMEKTIG, MottakerType.VERGE)
-            assertThat(respons.body?.data?.map { it.type }).containsExactly(MottakerType.FULLMEKTIG, MottakerType.VERGE)
+            assertThat(brevmottakere.map { it.type }).containsExactly(MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE, MottakerType.FULLMEKTIG)
+            assertThat(respons.body?.data?.map { it.type }).containsExactly(MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE, MottakerType.FULLMEKTIG)
+        }
+
+        @Test
+        fun `skal avvise mottaker med navn på 81 tegn uten å lagre mottakeren`() {
+            // Arrange
+            val aktør = aktørIdRepository.save(randomAktør())
+            val fagsak = fagsakRepository.save(lagFagsakUtenId(aktør = aktør))
+            val behandling = behandlingRepository.save(lagBehandlingUtenId(fagsak = fagsak))
+            val brevmottakerMedForLangtNavn = brevmottakerDto.copy(navn = "N".repeat(81))
+
+            // Act & Assert
+            assertThatThrownBy { brevmottakerController.leggTilBrevmottaker(behandling.id, brevmottakerMedForLangtNavn) }
+                .isInstanceOf(FunksjonellFeil::class.java)
+
+            assertThat(brevmottakerService.hentBrevmottakere(behandling.id)).isEmpty()
+        }
+
+        @Test
+        fun `skal avvise fullmektig sammen med verge og beholde første brevmottaker`() {
+            // Arrange
+            val aktør = aktørIdRepository.save(randomAktør())
+            val fagsak = fagsakRepository.save(lagFagsakUtenId(aktør = aktør))
+            val behandling = behandlingRepository.save(lagBehandlingUtenId(fagsak = fagsak))
+            brevmottakerController.leggTilBrevmottaker(behandling.id, brevmottakerDto)
+
+            // Act & Assert
+            assertThatThrownBy {
+                brevmottakerController.leggTilBrevmottaker(behandling.id, brevmottakerDto.copy(type = MottakerType.VERGE))
+            }.isInstanceOf(FunksjonellFeil::class.java)
+
+            assertThat(brevmottakerService.hentBrevmottakere(behandling.id).map { it.type })
+                .containsExactly(MottakerType.FULLMEKTIG)
         }
 
         @Test
@@ -109,7 +154,15 @@ internal class BrevmottakerControllerTest(
             val behandling = behandlingRepository.save(lagBehandlingUtenId(fagsak = fagsak))
 
             brevmottakerController.leggTilBrevmottaker(behandling.id, brevmottakerDto)
-            brevmottakerController.leggTilBrevmottaker(behandling.id, brevmottakerDto.copy(type = MottakerType.VERGE))
+            brevmottakerController.leggTilBrevmottaker(
+                behandling.id,
+                brevmottakerDto.copy(
+                    type = MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE,
+                    postnummer = "",
+                    poststed = "",
+                    landkode = "SE",
+                ),
+            )
 
             val brevmottakerSomSkalSlettes = brevmottakerService.hentBrevmottakere(behandling.id).first()
 

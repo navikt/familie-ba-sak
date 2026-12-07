@@ -41,6 +41,7 @@ class BrevmottakerOppretterTest {
                     ekstraBarnLagtTilIBrev = emptyList(),
                 )
             } just runs
+            every { brevmottakerRepository.finnBrevmottakerePåBehandling(200) } returns emptyList()
             every { loggService.opprettBrevmottakerLogg(brevmottaker, false) } just runs
             every { brevmottakerRepository.save(brevmottaker) } returns lagretBrevmottaker
 
@@ -80,6 +81,83 @@ class BrevmottakerOppretterTest {
 
             verify(exactly = 0) { loggService.opprettBrevmottakerLogg(any(), any()) }
             verify(exactly = 0) { brevmottakerRepository.save(any()) }
+        }
+
+        @Test
+        fun `skal ikke logge eller lagre brevmottaker med postnummer med mellomrom rundt`() {
+            // Arrange
+            val brevmottaker = lagBrevmottakerDb(behandlingId = 200, postnummer = " 0661 ")
+            every {
+                validerBrevmottakerService.validerAtBehandlingIkkeInneholderStrengtFortroligePersonerMedManuelleBrevmottakere(
+                    any(),
+                    any(),
+                    any(),
+                )
+            } just runs
+
+            // Act & Assert
+            assertThatThrownBy { brevmottakerOppretter.opprettBrevmottaker(brevmottaker) }
+                .isInstanceOf(FunksjonellFeil::class.java)
+
+            verify(exactly = 0) { loggService.opprettBrevmottakerLogg(any(), any()) }
+            verify(exactly = 0) { brevmottakerRepository.save(any()) }
+        }
+
+        @Test
+        fun `skal ikke logge eller lagre fullmektig når behandlingen allerede har en fullmektig`() {
+            // Arrange
+            val brevmottaker = lagBrevmottakerDb(behandlingId = 200)
+            every {
+                validerBrevmottakerService.validerAtBehandlingIkkeInneholderStrengtFortroligePersonerMedManuelleBrevmottakere(
+                    any(),
+                    any(),
+                    any(),
+                )
+            } just runs
+            every { brevmottakerRepository.finnBrevmottakerePåBehandling(200) } returns
+                listOf(lagBrevmottakerDb(behandlingId = 200, type = MottakerType.FULLMEKTIG))
+
+            // Act & Assert
+            assertThatThrownBy { brevmottakerOppretter.opprettBrevmottaker(brevmottaker) }
+                .isInstanceOf(FunksjonellFeil::class.java)
+
+            verify(exactly = 0) { loggService.opprettBrevmottakerLogg(any(), any()) }
+            verify(exactly = 0) { brevmottakerRepository.save(any()) }
+        }
+
+        @Test
+        fun `skal godta lovlig kombinasjon selv om eksisterende mottaker har ugyldige eldre felter`() {
+            // Arrange
+            val eksisterendeBrevmottaker =
+                lagBrevmottakerDb(behandlingId = 200, type = MottakerType.VERGE, navn = "")
+            val nyBrevmottaker =
+                lagBrevmottakerDb(
+                    behandlingId = 200,
+                    type = MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE,
+                    adresselinje1 = "Utenlandsk adresse",
+                    postnummer = "",
+                    poststed = "",
+                    landkode = "SE",
+                )
+            val lagretBrevmottaker = nyBrevmottaker.copy(id = 2)
+            every {
+                validerBrevmottakerService.validerAtBehandlingIkkeInneholderStrengtFortroligePersonerMedManuelleBrevmottakere(
+                    any(),
+                    any(),
+                    any(),
+                )
+            } just runs
+            every { brevmottakerRepository.finnBrevmottakerePåBehandling(200) } returns listOf(eksisterendeBrevmottaker)
+            every { loggService.opprettBrevmottakerLogg(nyBrevmottaker, false) } just runs
+            every { brevmottakerRepository.save(nyBrevmottaker) } returns lagretBrevmottaker
+
+            // Act
+            val resultat = brevmottakerOppretter.opprettBrevmottaker(nyBrevmottaker)
+
+            // Assert
+            assertThat(resultat).isSameAs(lagretBrevmottaker)
+            verify(exactly = 1) { loggService.opprettBrevmottakerLogg(nyBrevmottaker, false) }
+            verify(exactly = 1) { brevmottakerRepository.save(nyBrevmottaker) }
         }
     }
 }
