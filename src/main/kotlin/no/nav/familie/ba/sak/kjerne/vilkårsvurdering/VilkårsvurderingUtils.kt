@@ -29,6 +29,7 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_IKKE_BOR_FAST_MED_SØKER
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
 import java.time.LocalDate
 
 object VilkårsvurderingUtils {
@@ -536,15 +537,24 @@ private fun utledBegrunnelse(
     }
 
     vilkår == Vilkår.GIFT_PARTNERSKAP -> {
-        if (person.sivilstander
-                .sisteSivilstand()
-                ?.type
-                ?.somForventetHosBarn() == false
-        ) {
-            "Vilkåret er forsøkt behandlet automatisk, men barnet er registrert som gift i " +
-                "folkeregisteret. Vurder hvilke konsekvenser dette skal ha for behandlingen"
-        } else {
-            ""
+        val sisteSivilstand = person.sivilstander.sisteSivilstand()
+        when {
+            sisteSivilstand?.type?.somForventetHosBarn() == false -> {
+                val sivilstand =
+                    sisteSivilstand.type.name
+                        .lowercase()
+                        .replace("_", " ")
+                "$IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT- Barnet er registrert som $sivilstand i folkeregisteret. " +
+                    "Vurder hvilke konsekvenser dette skal ha for behandlingen."
+            }
+
+            person.sivilstander.isNotEmpty() && sisteSivilstand == null -> {
+                "$IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT- Uavklart sivilstand i folkeregisteret."
+            }
+
+            else -> {
+                ""
+            }
         }
     }
 

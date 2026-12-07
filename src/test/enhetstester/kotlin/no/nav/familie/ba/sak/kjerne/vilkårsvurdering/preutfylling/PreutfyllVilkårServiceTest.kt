@@ -10,7 +10,10 @@ import no.nav.familie.ba.sak.datagenerator.lagFagsak
 import no.nav.familie.ba.sak.datagenerator.lagPerson
 import no.nav.familie.ba.sak.datagenerator.lagSøknad
 import no.nav.familie.ba.sak.datagenerator.lagTestPersonopplysningGrunnlag
+import no.nav.familie.ba.sak.datagenerator.lagVilkårResultat
 import no.nav.familie.ba.sak.datagenerator.lagVilkårsvurdering
+import no.nav.familie.ba.sak.datagenerator.randomAktør
+import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
@@ -19,6 +22,9 @@ import no.nav.familie.ba.sak.kjerne.fagsak.FagsakType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
 import no.nav.familie.ba.sak.kjerne.søknad.SøknadService
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.PersonResultat
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class PreutfyllVilkårServiceTest {
@@ -182,5 +188,23 @@ class PreutfyllVilkårServiceTest {
         verify(exactly = 0) { preutfyllLovligOppholdService.preutfyllLovligOpphold(any(), any()) }
         verify(exactly = 0) { preutfyllBorMedSøkerService.preutfyllBorMedSøker(any(), any(), any()) }
         verify(exactly = 0) { preutfyllBosattIRiketService.preutfyllBosattIRiket(any(), any(), any()) }
+    }
+
+    @Test
+    fun `settVilkårTilIkkeVurdert skal erstatte vilkåret med et ikke vurdert vilkår med begrunnelse`() {
+        // Arrange
+        val personResultat = PersonResultat(vilkårsvurdering = lagVilkårsvurdering(), aktør = randomAktør())
+        personResultat.vilkårResultater.add(lagVilkårResultat(vilkår = Vilkår.LOVLIG_OPPHOLD))
+
+        // Act
+        personResultat.settVilkårTilIkkeVurdert(vilkårType = Vilkår.LOVLIG_OPPHOLD, årsak = "Årsak.")
+
+        // Assert
+        assertThat(personResultat.vilkårResultater).singleElement().satisfies({
+            assertThat(it.vilkårType).isEqualTo(Vilkår.LOVLIG_OPPHOLD)
+            assertThat(it.resultat).isEqualTo(Resultat.IKKE_VURDERT)
+            assertThat(it.erAutomatiskVurdert).isFalse()
+            assertThat(it.begrunnelse).isEqualTo("Ikke fylt ut automatisk\n- Årsak.")
+        })
     }
 }
