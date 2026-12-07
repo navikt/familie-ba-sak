@@ -7,6 +7,7 @@ import no.nav.familie.ba.sak.ekstern.restDomene.UtvidetBehandlingDto
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
 import no.nav.familie.ba.sak.kjerne.brev.domene.ManueltBrevRequest
+import no.nav.familie.ba.sak.kjerne.brev.mottaker.BrevmottakerRegistreringValidering
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakService
 import no.nav.familie.ba.sak.kjerne.vedtak.VedtakService
 import no.nav.familie.ba.sak.sikkerhet.SikkerhetContext
@@ -164,6 +165,8 @@ class DokumentController(
             minimumBehandlerRolle = BehandlerRolle.SAKSBEHANDLER,
             handling = "sende brev",
         )
+
+        BrevmottakerRegistreringValidering.validerFagsakMottakere(manueltBrevRequest.manuelleBrevmottakere)
 
         val fagsak = fagsakService.hentPåFagsakId(fagsakId)
         val oppdatertManueltBrevRequest = dokumentService.byggMottakerdataFraFagsak(fagsak, manueltBrevRequest)
