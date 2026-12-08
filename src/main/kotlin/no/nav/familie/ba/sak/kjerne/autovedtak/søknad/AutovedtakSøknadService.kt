@@ -91,6 +91,7 @@ class AutovedtakSøknadService(
     ): String {
         val behandlingEtterVilkårsvurdering = stegService.håndterVilkårsvurdering(behandling)
         autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandlingEtterVilkårsvurdering)
+        autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(behandlingEtterVilkårsvurdering)
 
         val behandlingEtterBehandlingsresultat = stegService.håndterBehandlingsresultat(behandlingEtterVilkårsvurdering)
         autovedtakSøknadValideringService.validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(behandlingEtterBehandlingsresultat)

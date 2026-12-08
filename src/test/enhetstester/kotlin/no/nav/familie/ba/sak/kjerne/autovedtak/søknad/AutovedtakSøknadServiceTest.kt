@@ -23,6 +23,7 @@ import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehan
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.OVERLAPP_TIDLIGERE_UTBETALING
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.SØKER_VILKÅR_BOSATT_I_RIKET
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.UTBETALING_OVER_100_PROSENT_BARN
+import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL
 import no.nav.familie.ba.sak.kjerne.behandling.HenleggBehandlingInfoDto
 import no.nav.familie.ba.sak.kjerne.behandling.HenleggÅrsak
 import no.nav.familie.ba.sak.kjerne.behandling.NyBehandling
@@ -123,6 +124,7 @@ class AutovedtakSøknadServiceTest {
             every { stegService.håndterNyBehandling(match { it.behandlingÅrsak == BehandlingÅrsak.AUTOMATISK_BEHANDLING_AV_SØKNAD }) } returns automatiskBehandling
             every { stegService.håndterFiltreringsreglerForAutomatiskeBehandlinger(any(), any()) } returns automatiskBehandling
             every { stegService.håndterVilkårsvurdering(automatiskBehandling) } returns behandlingEtterVilkårsvurdering
+            justRun { autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(any()) }
             justRun { autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(any()) }
             every { stegService.håndterBehandlingsresultat(behandlingEtterVilkårsvurdering) } returns behandling
             justRun { autovedtakSøknadValideringService.validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(any()) }
@@ -197,6 +199,7 @@ class AutovedtakSøknadServiceTest {
                 stegService.håndterFiltreringsreglerForAutomatiskeBehandlinger(automatiskBehandling, any())
                 stegService.håndterVilkårsvurdering(automatiskBehandling)
                 autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandlingEtterVilkårsvurdering)
+                autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(behandlingEtterVilkårsvurdering)
                 stegService.håndterBehandlingsresultat(behandlingEtterVilkårsvurdering)
                 autovedtakSøknadValideringService.validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(behandling)
                 autovedtakSøknadValideringService.validerAtBehandlingIkkeHarOverlappendeAndeler(behandling)
@@ -246,10 +249,42 @@ class AutovedtakSøknadServiceTest {
             assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo("Vilkårsvurderingen har vilkår som ikke er oppfylt.")
             verify(exactly = 1) { stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = "Vilkårsvurderingen har vilkår som ikke er oppfylt.")) }
             verify(exactly = 0) {
+                autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(any())
                 stegService.håndterBehandlingsresultat(any())
                 autovedtakSøknadValideringService.validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(any())
                 autovedtakSøknadValideringService.validerAtKunPersonerFremstiltKravForHarEndringIAndeler(any())
                 autovedtakSøknadValideringService.validerAtInnvilgedePerioderIkkeOverlapperMedTidligereUtbetalinger(any())
+            }
+        }
+
+        @Test
+        fun `skal henlegge og opprette manuell behandling når vilkårsvurderingen har begrunnelse for manuell kontroll`() {
+            // Arrange
+            val beskrivelse = "Det finnes vilkår som må ses nærmere på: Lovlig opphold.\nBehandling av søknad må håndteres manuelt."
+            val henleggBehandlingInfoSlot = slot<HenleggBehandlingInfoDto>()
+
+            every {
+                autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(behandlingEtterVilkårsvurdering)
+            } throws AutovedtakSøknadMåBehandlesManueltFeil(beskrivelse, VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL)
+
+            // Act
+            val resultat = autovedtakSøknadService.kjørBehandling(søknadData)
+
+            // Assert
+            assertThat(resultat).isEqualTo("Automatisk behandling av søknad er henlagt og sendt til manuell behandling: $beskrivelse")
+            verifyOrder {
+                autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandlingEtterVilkårsvurdering)
+                autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(behandlingEtterVilkårsvurdering)
+                statistikkService.lagreÅrsaker(automatiskBehandling.id, listOf(VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL))
+                stegService.håndterHenleggBehandling(automatiskBehandling, capture(henleggBehandlingInfoSlot))
+                stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = beskrivelse))
+            }
+            assertThat(henleggBehandlingInfoSlot.captured.årsak).isEqualTo(HenleggÅrsak.AUTOMATISK_HENLAGT)
+            assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo(beskrivelse)
+            verify(exactly = 0) {
+                stegService.håndterBehandlingsresultat(any())
+                autovedtakService.opprettToTrinnskontrollOgVedtaksbrevForAutomatiskBehandling(any())
+                taskService.save(any())
             }
         }
 

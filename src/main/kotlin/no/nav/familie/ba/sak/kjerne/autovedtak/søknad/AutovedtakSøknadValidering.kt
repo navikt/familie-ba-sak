@@ -11,6 +11,7 @@ import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehan
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.INGEN_UTBETALING
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.OVERLAPP_INFOTRYGD
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.OVERLAPP_TIDLIGERE_UTBETALING
+import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat.DELVIS_INNVILGET
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat.INNVILGET
@@ -52,6 +53,27 @@ object AutovedtakSøknadValidering {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
                 beskrivelse = "Vilkårsvurderingen er ikke oppfylt.\n$MÅ_HÅNDTERES_MANUELT",
                 årsaker = feiledeVilkår,
+            )
+        }
+    }
+
+    fun validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(vilkårsvurdering: Vilkårsvurdering) {
+        val vilkårMedBegrunnelseForManuellKontroll =
+            vilkårsvurdering.personResultater
+                .flatMap { it.vilkårResultater }
+                .filter { it.begrunnelseForManuellKontroll != null }
+
+        if (vilkårMedBegrunnelseForManuellKontroll.isNotEmpty()) {
+            val vilkårSomMåSesNærmerePå =
+                vilkårMedBegrunnelseForManuellKontroll
+                    .sortedBy { it.vilkårType.ordinal }
+                    .map { it.vilkårType.beskrivelse }
+                    .distinct()
+                    .joinToString(", ")
+
+            throw AutovedtakSøknadMåBehandlesManueltFeil(
+                beskrivelse = "Det finnes vilkår som må ses nærmere på: $vilkårSomMåSesNærmerePå.\n$MÅ_HÅNDTERES_MANUELT",
+                årsak = VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL,
             )
         }
     }
