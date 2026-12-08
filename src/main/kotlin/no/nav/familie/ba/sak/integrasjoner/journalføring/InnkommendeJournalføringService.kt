@@ -171,7 +171,7 @@ class InnkommendeJournalføringService(
                 .filter { !it.behandlingstype.skalBehandlesIEksternApplikasjon() }
                 .map { behandlingHentOgPersisterService.hent(it.behandlingId.toLong()) }
 
-        val erSøknad = brevkode == Søknadstype.ORDINÆR.søknadskode || brevkode == Søknadstype.UTVIDET.søknadskode
+        val erSøknad = brevkode != null && brevkode in BREVKODER_FOR_SØKNAD
 
         if (erSøknad && !request.opprettOgKnyttTilNyBehandling) {
             barnetrygdBehandlinger.forEach { tidligereBehandling ->
@@ -325,5 +325,13 @@ class InnkommendeJournalføringService(
 
     companion object {
         const val NAV_NO = "NAV_NO"
+
+        private val BREVKODER_FOR_SØKNAD =
+            setOf(
+                Søknadstype.ORDINÆR.søknadskode,
+                Søknadstype.UTVIDET.søknadskode,
+                "NAVp 33-00.07",
+                "NAVp 33-00.09",
+            )
     }
 }
