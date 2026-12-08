@@ -179,10 +179,7 @@ class PreutfyllBorMedSøkerService(
                     }
 
                     !barnDeltBostedAdresser.isNullOrEmpty() && harVærtSammeDeltbostedAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødsel(barnDeltBostedAdresser, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn) -> {
-                        OppfyltDelvilkår(
-                            begrunnelse = "- Har delt bostedsadresse hos søker.",
-                            begrunnelseForManuellKontroll = INFORMASJON_OM_DELT_BOSTED,
-                        )
+                        OppfyltDelvilkår(begrunnelse = "- Har delt bostedsadresse hos søker.")
                     }
 
                     else -> {

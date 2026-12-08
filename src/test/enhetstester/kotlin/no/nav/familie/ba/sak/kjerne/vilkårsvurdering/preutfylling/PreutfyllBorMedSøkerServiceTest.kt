@@ -569,7 +569,7 @@ class PreutfyllBorMedSøkerServiceTest {
         assertThat(borFastHosSøkerVilkår.periodeFom).isEqualTo(LocalDate.now().minusYears(2))
         assertThat(borFastHosSøkerVilkår.resultat).isEqualTo(Resultat.OPPFYLT)
         assertThat(borFastHosSøkerVilkår.begrunnelse).isEqualTo("Fylt ut automatisk fra registerdata i PDL\n- Har delt bostedsadresse hos søker.")
-        assertThat(borFastHosSøkerVilkår.begrunnelseForManuellKontroll).isEqualTo(BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_DELT_BOSTED)
+        assertThat(borFastHosSøkerVilkår.begrunnelseForManuellKontroll).isNull()
     }
 
     @Test
@@ -674,7 +674,7 @@ class PreutfyllBorMedSøkerServiceTest {
         assertThat(borFastHosSøkerVilkår.periodeFom).isEqualTo(LocalDate.now().minusYears(2))
         assertThat(borFastHosSøkerVilkår.resultat).isEqualTo(Resultat.OPPFYLT)
         assertThat(borFastHosSøkerVilkår.begrunnelse).isEqualTo("Fylt ut automatisk fra registerdata i PDL\n- Har delt bostedsadresse hos søker.")
-        assertThat(borFastHosSøkerVilkår.begrunnelseForManuellKontroll).isEqualTo(BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_DELT_BOSTED)
+        assertThat(borFastHosSøkerVilkår.begrunnelseForManuellKontroll).isNull()
     }
 
     @Test
