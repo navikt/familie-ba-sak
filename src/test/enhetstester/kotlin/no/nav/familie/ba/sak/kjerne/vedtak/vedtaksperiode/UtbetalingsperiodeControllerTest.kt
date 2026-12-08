@@ -34,7 +34,7 @@ class UtbetalingsperiodeControllerTest {
         fun `skal returnere utbetalingsperiodene på behandlingen`() {
             // Arrange
             val utbetalingsperioder = listOf(lagUtbetalingsperiode())
-            every { vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandlingId) } returns utbetalingsperioder
+            every { vedtaksperiodeService.hentAnonymiserteUtbetalingsperioder(behandlingId = behandlingId) } returns utbetalingsperioder
 
             // Act
             val respons = utbetalingsperiodeController.hentUtbetalingsperioder(behandlingId)

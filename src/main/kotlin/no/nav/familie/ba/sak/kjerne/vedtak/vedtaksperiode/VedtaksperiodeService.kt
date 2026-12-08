@@ -469,7 +469,7 @@ class VedtaksperiodeService(
         )
     }
 
-    fun hentUtbetalingsperioderForBehandling(behandlingId: Long): List<Utbetalingsperiode> {
+    fun hentAnonymiserteUtbetalingsperioder(behandlingId: Long): List<Utbetalingsperiode> {
         val behandling = behandlingHentOgPersisterService.hent(behandlingId = behandlingId)
 
         return strengtFortroligService.anonymiserUtbetalingsperioder(

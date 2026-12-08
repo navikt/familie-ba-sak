@@ -28,6 +28,6 @@ class UtbetalingsperiodeController(
             handling = "hente utbetalingsperioder",
         )
 
-        return ResponseEntity.ok(Ressurs.success(vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandlingId)))
+        return ResponseEntity.ok(Ressurs.success(vedtaksperiodeService.hentAnonymiserteUtbetalingsperioder(behandlingId = behandlingId)))
     }
 }

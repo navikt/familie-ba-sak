@@ -316,7 +316,7 @@ class VedtaksperiodeServiceTest {
     }
 
     @Nested
-    inner class HentUtbetalingsperioderForBehandling {
+    inner class HentAnonymiserteUtbetalingsperioder {
         @Test
         fun `skal returnere anonymiserte utbetalingsperioder for behandlingen`() {
             // Arrange
@@ -329,7 +329,7 @@ class VedtaksperiodeServiceTest {
             } returns listOf(anonymisertUtbetalingsperiode)
 
             // Act
-            val utbetalingsperioder = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandling.id)
+            val utbetalingsperioder = vedtaksperiodeService.hentAnonymiserteUtbetalingsperioder(behandlingId = behandling.id)
 
             // Assert
             assertThat(utbetalingsperioder).containsExactly(anonymisertUtbetalingsperiode)

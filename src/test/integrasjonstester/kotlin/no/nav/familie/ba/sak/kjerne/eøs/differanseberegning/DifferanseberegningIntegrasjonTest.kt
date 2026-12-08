@@ -87,11 +87,11 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
                 .body
                 ?.data!!
 
-        val sumUtbetalingFørsteGang = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetBehandlingFørsteGang.behandlingId).sumUtbetaling()
+        val sumUtbetalingFørsteGang = vedtaksperiodeService.hentAnonymiserteUtbetalingsperioder(utvidetBehandlingFørsteGang.behandlingId).sumUtbetaling()
 
         // tilkjentYtelseTestController.lagInitiellTilkjentYtelse(utvidetBehandling1.behandlingId)
         tilkjentYtelseTestController.oppdaterEndretUtebetalingAndeler(utvidetBehandlingFørsteGang.behandlingId, deltBosteRequest)
-        val sumUtbetalingDelt = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetBehandlingFørsteGang.behandlingId).sumUtbetaling()
+        val sumUtbetalingDelt = vedtaksperiodeService.hentAnonymiserteUtbetalingsperioder(utvidetBehandlingFørsteGang.behandlingId).sumUtbetaling()
 
         kompetanseTestController.endreKompetanser(utvidetBehandlingFørsteGang.behandlingId, kompetanseRequest)
         utenlandskPeriodebeløpTestController.endreUtenlandskePeriodebeløp(
@@ -105,7 +105,7 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
                 .body
                 ?.data!!
 
-        val utbetalingsperioderDifferanseberegnet = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetbehandlingDifferanseberegnet.behandlingId)
+        val utbetalingsperioderDifferanseberegnet = vedtaksperiodeService.hentAnonymiserteUtbetalingsperioder(utvidetbehandlingDifferanseberegnet.behandlingId)
         val sumUtbetalingDifferanseberegnet = utbetalingsperioderDifferanseberegnet.sumUtbetaling()
 
         // Assert
@@ -139,7 +139,7 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
                 ).body
                 ?.data!!
 
-        val utbetalingsperioderTilbakestilt = vedtaksperiodeService.hentUtbetalingsperioderForBehandling(utvidetBehandlingTilbakestilt.behandlingId)
+        val utbetalingsperioderTilbakestilt = vedtaksperiodeService.hentAnonymiserteUtbetalingsperioder(utvidetBehandlingTilbakestilt.behandlingId)
         val sumUtbetalingTilbakestilt = utbetalingsperioderTilbakestilt.sumUtbetaling()
 
         // Assert
