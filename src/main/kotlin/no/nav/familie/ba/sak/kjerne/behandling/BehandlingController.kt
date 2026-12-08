@@ -16,8 +16,6 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
 import no.nav.familie.ba.sak.kjerne.behandling.domene.NyEksternBehandlingRelasjon
 import no.nav.familie.ba.sak.kjerne.beregning.TilkjentYtelseValideringService
 import no.nav.familie.ba.sak.kjerne.steg.StegService
-import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Utbetalingsperiode
-import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import no.nav.familie.ba.sak.task.BehandleFødselshendelseTask
 import no.nav.familie.ba.sak.task.dto.BehandleFødselshendelseTaskDTO
@@ -46,7 +44,6 @@ class BehandlingController(
     private val tilgangService: TilgangService,
     private val utvidetBehandlingService: UtvidetBehandlingService,
     private val tilkjentYtelseValideringService: TilkjentYtelseValideringService,
-    private val vedtaksperiodeService: VedtaksperiodeService,
 ) {
     @GetMapping(path = ["fagsak/{fagsakId}"])
     fun hentBehandlinger(
@@ -160,19 +157,6 @@ class BehandlingController(
         )
 
         return ResponseEntity.ok(Ressurs.success(behandlingService.hentMigreringsdatoIBehandling(behandlingId = behandlingId)))
-    }
-
-    @GetMapping(path = ["/{behandlingId}/utbetalingsperioder"])
-    fun hentUtbetalingsperioder(
-        @PathVariable behandlingId: Long,
-    ): ResponseEntity<Ressurs<List<Utbetalingsperiode>>> {
-        tilgangService.validerTilgangTilBehandling(behandlingId = behandlingId, event = AuditLoggerEvent.ACCESS)
-        tilgangService.verifiserHarTilgangTilHandling(
-            minimumBehandlerRolle = BehandlerRolle.VEILEDER,
-            handling = "hente utbetalingsperioder",
-        )
-
-        return ResponseEntity.ok(Ressurs.success(vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandlingId)))
     }
 }
 

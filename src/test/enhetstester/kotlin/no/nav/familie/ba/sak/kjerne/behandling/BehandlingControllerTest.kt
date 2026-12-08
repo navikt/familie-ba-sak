@@ -3,8 +3,6 @@ package no.nav.familie.ba.sak.kjerne.behandling
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
-import no.nav.familie.ba.sak.datagenerator.lagUtbetalingsperiode
-import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ba.sak.sikkerhet.TilgangService
 import no.nav.familie.kontrakter.felles.Ressurs
 import org.assertj.core.api.Assertions.assertThat
@@ -16,7 +14,6 @@ import java.time.LocalDate
 class BehandlingControllerTest {
     private val tilgangService = mockk<TilgangService>()
     private val behandlingService = mockk<BehandlingService>()
-    private val vedtaksperiodeService = mockk<VedtaksperiodeService>()
 
     private val behandlingController =
         BehandlingController(
@@ -28,7 +25,6 @@ class BehandlingControllerTest {
             tilgangService = tilgangService,
             utvidetBehandlingService = mockk(),
             tilkjentYtelseValideringService = mockk(),
-            vedtaksperiodeService = vedtaksperiodeService,
         )
 
     private val behandlingId = 1L
@@ -65,22 +61,6 @@ class BehandlingControllerTest {
             // Assert
             assertThat(respons.body?.status).isEqualTo(Ressurs.Status.SUKSESS)
             assertThat(respons.body?.data).isNull()
-        }
-    }
-
-    @Nested
-    inner class HentUtbetalingsperioder {
-        @Test
-        fun `skal returnere utbetalingsperiodene på behandlingen`() {
-            // Arrange
-            val utbetalingsperioder = listOf(lagUtbetalingsperiode())
-            every { vedtaksperiodeService.hentUtbetalingsperioderForBehandling(behandlingId = behandlingId) } returns utbetalingsperioder
-
-            // Act
-            val respons = behandlingController.hentUtbetalingsperioder(behandlingId)
-
-            // Assert
-            assertThat(respons.body?.data).isEqualTo(utbetalingsperioder)
         }
     }
 }
