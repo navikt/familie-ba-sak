@@ -84,8 +84,9 @@ private fun VedtaksperiodeMedBegrunnelser.byggBrevPeriode(
             .finnBarnMedUtbetaling()
             .ifEmpty {
                 val erRettPåUtvidetIPeriode = begrunnelseGrunnlagPerPerson.erRettPåUtvidetIPeriode()
+                val haddeRettPåUtvidetIForrigePeriode = begrunnelseGrunnlagPerPerson.finnUtvidetAndelerIForrigePeriode().isNotEmpty()
                 when {
-                    erRettPåUtvidetIPeriode -> begrunnelseGrunnlagPerPerson.finnBarnMedAlleredeUtbetaltEllerDeltBostedIngenUtbetaling()
+                    erRettPåUtvidetIPeriode || haddeRettPåUtvidetIForrigePeriode -> begrunnelseGrunnlagPerPerson.finnBarnMedAlleredeUtbetaltEllerDeltBostedIngenUtbetaling()
                     else -> emptySet()
                 }
             }
