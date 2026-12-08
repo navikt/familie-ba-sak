@@ -34,6 +34,12 @@ class AutovedtakSøknadValideringService(
         )
     }
 
+    fun validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(behandling: Behandling) {
+        AutovedtakSøknadValidering.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(
+            vilkårsvurdering = vilkårsvurderingService.hentAktivForBehandlingThrows(behandling.id),
+        )
+    }
+
     fun validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(behandling: Behandling) {
         AutovedtakSøknadValidering.validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(
             behandlingsresultat = behandling.resultat,

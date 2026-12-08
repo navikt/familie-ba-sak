@@ -27,6 +27,8 @@ import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
 import no.nav.familie.ba.sak.kjerne.grunnlag.søknad.SøknadGrunnlagService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingService
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår
 import no.nav.familie.kontrakter.ba.infotrygd.InfotrygdSøkResponse
 import no.nav.familie.kontrakter.felles.simulering.PosteringType
 import org.assertj.core.api.Assertions.assertThat
@@ -251,6 +253,52 @@ class AutovedtakSøknadValideringServiceTest {
 
             // Act & Assert
             assertThrows<AutovedtakMåBehandlesManueltFeil> { autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandling) }
+        }
+    }
+
+    @Nested
+    inner class ValiderAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll {
+        @Test
+        fun `skal ikke kaste feil når ingen vilkår har begrunnelse for manuell kontroll`() {
+            // Arrange
+            every { vilkårsvurderingService.hentAktivForBehandlingThrows(behandling.id) } returns lagVilkårsvurdering(behandling = behandling)
+
+            // Act & Assert
+            assertDoesNotThrow { autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(behandling) }
+        }
+
+        @Test
+        fun `skal kaste feil med vilkårstype i beskrivelsen når et vilkår har begrunnelse for manuell kontroll`() {
+            // Arrange
+            every { vilkårsvurderingService.hentAktivForBehandlingThrows(behandling.id) } returns
+                lagVilkårsvurdering(
+                    behandling = behandling,
+                    lagPersonResultater = {
+                        setOf(
+                            lagPersonResultat(
+                                vilkårsvurdering = it,
+                                aktør = barnFremstiltKravFor,
+                                lagVilkårResultater = { personResultat ->
+                                    setOf(
+                                        lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.LOVLIG_OPPHOLD)
+                                            .copy(begrunnelseForManuellKontroll = BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_ARBEIDSFORHOLD),
+                                    )
+                                },
+                            ),
+                        )
+                    },
+                )
+
+            // Act
+            val feil =
+                assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
+                    autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(behandling)
+                }
+
+            // Assert
+            assertThat(feil.message).isEqualTo("Det finnes vilkår som må ses nærmere på: ${Vilkår.LOVLIG_OPPHOLD.beskrivelse}.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.årsaker).containsExactly(AutovedtakSøknadMåBehandlesManueltÅrsak.VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL)
+            verify(exactly = 1) { vilkårsvurderingService.hentAktivForBehandlingThrows(behandling.id) }
         }
     }
 
