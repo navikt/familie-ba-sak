@@ -16581,9 +16581,9 @@
   {
     "_createdAt": "2021-10-25T06:33:38Z",
     "_id": "e75aa16e-e5e3-4ac8-a566-5c3f80aacaad",
-    "_rev": "UhBmwd6E4TMdvn0JYlMVg6",
+    "_rev": "iwxD8bK3Hy0VSc82UPKNBP",
     "_type": "begrunnelse",
-    "_updatedAt": "2023-10-30T09:37:08Z",
+    "_updatedAt": "2026-12-08T12:14:35Z",
     "apiNavn": "innvilgetBorAleneMedBarn",
     "begrunnelseTypeForPerson": "INNVILGET",
     "bokmaal": [
@@ -16693,6 +16693,7 @@
     ],
     "periodeResultatForPerson": "INNVILGET_ELLER_ØKNING",
     "regelverk": "FELLES",
+    "stotterFritekst": true,
     "valgbarhet": "STANDARD",
     "vilkaar": [
       "UTVIDET_BARNETRYGD"
@@ -19669,9 +19670,15 @@
   {
     "_createdAt": "2021-10-25T06:55:43Z",
     "_id": "c471dade-3a29-49fb-9861-a00c4062a8c2",
-    "_rev": "UhBmwd6E4TMdvn0JYlMVg6",
+    "_rev": "R8evzyvIK1Vb8Ue4GSxgXU",
+    "_system": {
+      "base": {
+        "id": "c471dade-3a29-49fb-9861-a00c4062a8c2",
+        "rev": "iwxD8bK3Hy0VSc82UPDJ43"
+      }
+    },
     "_type": "begrunnelse",
-    "_updatedAt": "2023-10-30T09:37:08Z",
+    "_updatedAt": "2026-12-08T12:13:18Z",
     "apiNavn": "innvilgetFaktiskSeparasjon",
     "begrunnelseTypeForPerson": "INNVILGET",
     "behandlingstema": "NASJONAL",
