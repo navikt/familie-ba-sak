@@ -13,6 +13,7 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.UTVIDET_BAR
 class AutovedtakSøknadMåBehandlesManueltFeil(
     beskrivelse: String,
     val årsaker: List<AutovedtakSøknadMåBehandlesManueltÅrsak>,
+    val oppgavebeskrivelse: String = beskrivelse,
 ) : AutovedtakMåBehandlesManueltFeil(beskrivelse) {
     constructor(
         beskrivelse: String,

@@ -49,18 +49,18 @@ class AutovedtakSøknadService(
         return try {
             vedtaAutomatisk(behandling = automatiskBehandling, behandlingsdata = behandlingsdata)
         } catch (feil: AutovedtakMåBehandlesManueltFeil) {
-            val årsaker = (feil as? AutovedtakSøknadMåBehandlesManueltFeil)?.årsaker
-            if (årsaker.isNullOrEmpty()) {
+            val feil = feil as? AutovedtakSøknadMåBehandlesManueltFeil
+            if (feil == null || feil.årsaker.isEmpty()) {
                 throw Feil("Manglende eller tom liste med statistikkårsaker for automatisk behandling av søknad")
             }
 
-            autovedtakSøknadStatistikkService.lagreÅrsaker(automatiskBehandling.id, årsaker)
+            autovedtakSøknadStatistikkService.lagreÅrsaker(automatiskBehandling.id, feil.årsaker)
             // Kaster ikke videre fordi henleggelsen må committes sammen med resten av transaksjonen.
             henleggBehandlingOgOpprettManuellBehandling(
                 automatiskBehandling = automatiskBehandling,
                 behandlingsdata = behandlingsdata,
                 begrunnelse = feil.beskrivelse,
-                begrunnelseIOppgave = feil.beskrivelse,
+                begrunnelseIOppgave = feil.oppgavebeskrivelse,
             )
         }
     }

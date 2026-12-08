@@ -1,6 +1,7 @@
 package no.nav.familie.ba.sak.kjerne.autovedtak.søknad
 
 import no.nav.familie.ba.sak.common.Feil
+import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.SØKER_VILKÅR_BOSATT_I_RIKET
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
@@ -11,6 +12,20 @@ import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
 
 class AutovedtakSøknadMåBehandlesManueltÅrsakTest {
+    @Test
+    fun `skal bruke kort beskrivelse som oppgavebeskrivelse når den ikke er angitt`() {
+        // Arrange
+        val beskrivelse = "Vilkårsvurderingen er ikke oppfylt."
+
+        // Act
+        val feil = AutovedtakSøknadMåBehandlesManueltFeil(beskrivelse = beskrivelse, årsak = SØKER_VILKÅR_BOSATT_I_RIKET)
+
+        // Assert
+        assertThat(feil.oppgavebeskrivelse).isEqualTo(beskrivelse)
+        assertThat(feil.message).isEqualTo(beskrivelse)
+        assertThat(feil.toString()).isEqualTo("${feil.javaClass.name}: $beskrivelse")
+    }
+
     @Nested
     inner class FraVilkårForSøker {
         @ParameterizedTest

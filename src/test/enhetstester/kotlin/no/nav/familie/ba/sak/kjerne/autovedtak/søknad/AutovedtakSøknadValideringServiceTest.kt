@@ -12,6 +12,7 @@ import no.nav.familie.ba.sak.datagenerator.lagFagsak
 import no.nav.familie.ba.sak.datagenerator.lagInfotrygdstønad
 import no.nav.familie.ba.sak.datagenerator.lagPerson
 import no.nav.familie.ba.sak.datagenerator.lagPersonResultat
+import no.nav.familie.ba.sak.datagenerator.lagPersonopplysningGrunnlag
 import no.nav.familie.ba.sak.datagenerator.lagVilkårResultat
 import no.nav.familie.ba.sak.datagenerator.lagVilkårsvurdering
 import no.nav.familie.ba.sak.datagenerator.lagØkonomiSimuleringMottaker
@@ -25,6 +26,7 @@ import no.nav.familie.ba.sak.kjerne.beregning.BeregningService
 import no.nav.familie.ba.sak.kjerne.beregning.TilkjentYtelseValideringService
 import no.nav.familie.ba.sak.kjerne.beregning.domene.YtelseType
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
+import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
 import no.nav.familie.ba.sak.kjerne.grunnlag.søknad.SøknadGrunnlagService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
@@ -39,6 +41,7 @@ import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import java.time.LocalDate
 import java.time.YearMonth
 
 class AutovedtakSøknadValideringServiceTest {
@@ -46,6 +49,7 @@ class AutovedtakSøknadValideringServiceTest {
     private val beregningService = mockk<BeregningService>()
     private val søknadGrunnlagService = mockk<SøknadGrunnlagService>()
     private val behandlingHentOgPersisterService = mockk<BehandlingHentOgPersisterService>()
+    private val persongrunnlagService = mockk<PersongrunnlagService>()
     private val infotrygdService = mockk<InfotrygdService>()
     private val tilkjentYtelseValideringService = mockk<TilkjentYtelseValideringService>()
 
@@ -55,6 +59,7 @@ class AutovedtakSøknadValideringServiceTest {
             beregningService = beregningService,
             søknadGrunnlagService = søknadGrunnlagService,
             behandlingHentOgPersisterService = behandlingHentOgPersisterService,
+            persongrunnlagService = persongrunnlagService,
             infotrygdService = infotrygdService,
             tilkjentYtelseValideringService = tilkjentYtelseValideringService,
         )
@@ -223,6 +228,22 @@ class AutovedtakSøknadValideringServiceTest {
 
     @Nested
     inner class ValiderAtVilkårsvurderingErOppfylt {
+        @BeforeEach
+        fun førHverTest() {
+            every { persongrunnlagService.hentAktivThrows(behandling.id) } returns
+                lagPersonopplysningGrunnlag(behandlingId = behandling.id) { grunnlag ->
+                    setOf(
+                        lagPerson(
+                            type = PersonType.BARN,
+                            aktør = barnFremstiltKravFor,
+                            fødselsdato = LocalDate.of(2020, 1, 1),
+                            personopplysningGrunnlag = grunnlag,
+                            harFalskIdentitet = false,
+                        ),
+                    )
+                }
+        }
+
         @Test
         fun `skal ikke kaste feil når vilkårsvurderingen er oppfylt`() {
             // Arrange
@@ -253,6 +274,47 @@ class AutovedtakSøknadValideringServiceTest {
 
             // Act & Assert
             assertThrows<AutovedtakMåBehandlesManueltFeil> { autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandling) }
+        }
+
+        @Test
+        fun `skal bruke barnets fødselsdato fra aktivt grunnlag i oppgavebeskrivelsen når bor med søker ikke er oppfylt`() {
+            // Arrange
+            every { vilkårsvurderingService.hentAktivForBehandlingThrows(behandling.id) } returns
+                lagVilkårsvurdering(
+                    behandling = behandling,
+                    lagPersonResultater = {
+                        setOf(
+                            lagPersonResultat(
+                                vilkårsvurdering = it,
+                                aktør = barnFremstiltKravFor,
+                                lagVilkårResultater = { personResultat ->
+                                    setOf(
+                                        lagVilkårResultat(
+                                            personResultat = personResultat,
+                                            vilkårType = Vilkår.UNDER_18_ÅR,
+                                            resultat = Resultat.OPPFYLT,
+                                        ),
+                                        lagVilkårResultat(
+                                            personResultat = personResultat,
+                                            vilkårType = Vilkår.BOR_MED_SØKER,
+                                            resultat = Resultat.IKKE_OPPFYLT,
+                                        ),
+                                    )
+                                },
+                            ),
+                        )
+                    },
+                )
+
+            // Act
+            val feil =
+                assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
+                    autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandling)
+                }
+
+            // Assert
+            assertThat(feil.message).isEqualTo("Vilkårsvurderingen er ikke oppfylt.")
+            assertThat(feil.oppgavebeskrivelse).contains("barn født 01.01.20")
         }
     }
 

@@ -11,6 +11,7 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
 import no.nav.familie.ba.sak.kjerne.beregning.BeregningService
 import no.nav.familie.ba.sak.kjerne.beregning.TilkjentYtelseValideringService
 import no.nav.familie.ba.sak.kjerne.beregning.tilPeriode
+import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagService
 import no.nav.familie.ba.sak.kjerne.grunnlag.søknad.SøknadGrunnlagService
 import no.nav.familie.ba.sak.kjerne.simulering.domene.ØkonomiSimuleringMottaker
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingService
@@ -25,12 +26,15 @@ class AutovedtakSøknadValideringService(
     private val beregningService: BeregningService,
     private val søknadGrunnlagService: SøknadGrunnlagService,
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
+    private val persongrunnlagService: PersongrunnlagService,
     private val infotrygdService: InfotrygdService,
     private val tilkjentYtelseValideringService: TilkjentYtelseValideringService,
 ) {
     fun validerAtVilkårsvurderingErOppfylt(behandling: Behandling) {
+        val fødselsdatoer = persongrunnlagService.hentAktivThrows(behandling.id).barna.associate { it.aktør to it.fødselsdato }
         AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(
             vilkårsvurdering = vilkårsvurderingService.hentAktivForBehandlingThrows(behandling.id),
+            fødselsdatoer = fødselsdatoer,
         )
     }
 
