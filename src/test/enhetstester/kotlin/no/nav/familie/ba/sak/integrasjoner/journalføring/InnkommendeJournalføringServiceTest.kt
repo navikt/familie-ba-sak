@@ -21,6 +21,7 @@ import no.nav.familie.ba.sak.integrasjoner.journalføring.domene.Journalførings
 import no.nav.familie.ba.sak.integrasjoner.journalføring.domene.OppdaterJournalpostRequest
 import no.nav.familie.ba.sak.integrasjoner.journalføring.domene.OppdaterJournalpostResponse
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
+import no.nav.familie.ba.sak.kjerne.behandling.Søknadsinfo
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingSøknadsinfoService
 import no.nav.familie.ba.sak.kjerne.fagsak.Fagsak
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakService
@@ -378,7 +379,9 @@ class InnkommendeJournalføringServiceTest {
             innkommendeJournalføringService.journalfør(request, journalpostId, "4820", "1")
 
             // Assert
-            verify(exactly = 1) { mockedBehandlingSøknadsinfoService.lagreSøknadsinfo(any(), any(), behandling) }
+            val søknadsinfo = slot<Søknadsinfo>()
+            verify(exactly = 1) { mockedBehandlingSøknadsinfoService.lagreSøknadsinfo(any(), capture(søknadsinfo), behandling) }
+            assertThat(søknadsinfo.captured.brevkode).isEqualTo(brevkode)
         }
     }
 }
