@@ -99,7 +99,7 @@ class AutovedtakSøknadValideringTest {
                             setOf(
                                 lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.UNDER_18_ÅR, resultat = Resultat.OPPFYLT),
                                 lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOR_MED_SØKER, resultat = Resultat.IKKE_OPPFYLT),
-                                lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOR_MED_SØKER, resultat = Resultat.IKKE_OPPFYLT, periodeFom = java.time.LocalDate.of(2025, 1, 1)),
+                                lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOR_MED_SØKER, resultat = Resultat.IKKE_OPPFYLT, periodeFom = LocalDate.of(2025, 1, 1)),
                                 lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.LOVLIG_OPPHOLD, resultat = Resultat.IKKE_OPPFYLT),
                                 lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOSATT_I_RIKET, resultat = Resultat.OPPFYLT),
                             )
@@ -183,7 +183,7 @@ class AutovedtakSøknadValideringTest {
                                             )
                                         val resultater =
                                             if (aktør == barnFremstiltKravFor) {
-                                                setOf(feiletVilkår, feiletVilkår.copy(periodeFom = java.time.LocalDate.of(2025, 1, 1)))
+                                                setOf(feiletVilkår, feiletVilkår.copy(periodeFom = LocalDate.of(2025, 1, 1)))
                                             } else {
                                                 setOf(feiletVilkår)
                                             }

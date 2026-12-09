@@ -262,7 +262,7 @@ class PreutfyllBorMedSøkerService(
         førsteNorskeAdresseFomForBarn: LocalDate?,
     ): Boolean =
         barnAdresser.any {
-            `harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden`(it, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn)
+            harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden(it, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn)
         }
 
     private fun barnUnder3MndOgBoddSidenFødsel(
