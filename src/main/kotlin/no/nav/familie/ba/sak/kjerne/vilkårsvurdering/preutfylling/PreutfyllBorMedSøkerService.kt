@@ -173,7 +173,7 @@ class PreutfyllBorMedSøkerService(
         return bostedsadresserSøkerTidslinje
             .kombinerMed(bostedsadresserBarnTidslinje, deltBostedsadresserBarnTidslinjer) { søkerAdresse, barnBostedAdresse, barnDeltBostedAdresser ->
                 when {
-                    barnBostedAdresse != null && `harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden`(barnBostedAdresse, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn) -> {
+                    barnBostedAdresse != null && harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden(barnBostedAdresse, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn) -> {
                         OppfyltDelvilkår(begrunnelse = "- Har samme bostedsadresse som søker.")
                     }
 
