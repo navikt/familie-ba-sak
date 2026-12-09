@@ -67,9 +67,10 @@ object AutovedtakSøknadValidering {
                 beskrivelse = "Vilkårsvurderingen er ikke oppfylt.",
                 oppgavebeskrivelse =
                     buildString {
-                        append("Vilkårsvurderingen er ikke oppfylt.\n$MÅ_HÅNDTERES_MANUELT")
-                        fødselsdatoerForBarnMedFeiletBorMedSøkerVilkår?.let { append("\n- Du må vurdere om barn født $it bor fast hos søker.") }
-                    },
+                        appendLine("Vilkårsvurderingen er ikke oppfylt.")
+                        appendLine(MÅ_HÅNDTERES_MANUELT)
+                        fødselsdatoerForBarnMedFeiletBorMedSøkerVilkår?.let { appendLine("- Du må vurdere om barn født $it bor fast hos søker.") }
+                    }.trim(),
                 årsaker = årsaker,
             )
         }
