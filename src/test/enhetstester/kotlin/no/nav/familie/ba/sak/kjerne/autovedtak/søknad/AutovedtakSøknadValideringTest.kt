@@ -85,8 +85,7 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo("Vilkårsvurderingen er ikke oppfylt.")
-            assertThat(feil.oppgavebeskrivelse)
-                .isEqualTo("Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.oppgavebeskrivelse).isEqualTo("Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.")
             assertThat(feil.årsaker).containsExactly(SØKER_VILKÅR_BOSATT_I_RIKET)
         }
 
@@ -239,7 +238,7 @@ class AutovedtakSøknadValideringTest {
         @Test
         fun `skal gi generell feil når fødselsdato mangler for barn med feilet bor vilkår`() {
             // Arrange
-            val vilkårsvurdering = lagVilkårsvurderingMedFeiletBor(listOf(barnFremstiltKravFor))
+            val vilkårsvurdering = lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(listOf(barnFremstiltKravFor))
 
             // Act & Assert
             val feil = assertThrows<Feil> { AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, emptyMap()) }
@@ -251,8 +250,8 @@ class AutovedtakSøknadValideringTest {
         @CsvSource(
             delimiter = '|',
             value = [
-                "1|01.01.24",
-                "2|01.01.24 og 01.01.25",
+                "1|01.01.26",
+                "2|01.01.24 og 01.01.26",
                 "3|01.01.24, 01.01.25 og 01.01.26",
             ],
         )
@@ -261,15 +260,19 @@ class AutovedtakSøknadValideringTest {
             forventedeDatoer: String,
         ) {
             // Arrange
-            val datoer = listOf(LocalDate.of(2024, 1, 1), LocalDate.of(2025, 1, 1), LocalDate.of(2026, 1, 1)).take(antallBarn)
-            val aktører = datoer.map { lagPerson(type = PersonType.BARN).aktør }
-            val vilkårsvurdering = lagVilkårsvurderingMedFeiletBor(aktører.asReversed())
-            val fødselsdatoer = aktører.zip(datoer).asReversed().toMap()
+            val fødselsdatoer =
+                listOf(
+                    LocalDate.of(2026, 1, 1),
+                    LocalDate.of(2024, 1, 1),
+                    LocalDate.of(2025, 1, 1),
+                ).take(antallBarn)
+            val fødselsdatoerPerAktør = fødselsdatoer.associateBy { lagPerson(type = PersonType.BARN).aktør }
+            val vilkårsvurdering = lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(fødselsdatoerPerAktør.keys)
 
             // Act
             val feil =
                 assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
-                    AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, fødselsdatoer)
+                    AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, fødselsdatoerPerAktør)
                 }
 
             // Assert
@@ -283,7 +286,7 @@ class AutovedtakSøknadValideringTest {
             // Arrange
             val dato = LocalDate.of(2024, 1, 1)
             val aktører = listOf(lagPerson(type = PersonType.BARN).aktør, lagPerson(type = PersonType.BARN).aktør)
-            val vilkårsvurdering = lagVilkårsvurderingMedFeiletBor(aktører)
+            val vilkårsvurdering = lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(aktører)
 
             // Act
             val feil =
@@ -296,25 +299,25 @@ class AutovedtakSøknadValideringTest {
         }
 
         @Test
-        fun `skal bare ta med barn der vilkåret om å bo med søker feiler`() {
+        fun `skal bare ta med barn der bor med søker-vilkåret ikke er oppfylt`() {
             // Arrange
-            val barnMedFeiletBor = lagPerson(type = PersonType.BARN).aktør
-            val barnMedOppfyltBor = lagPerson(type = PersonType.BARN).aktør
-            val barnUtenBorVilkår = lagPerson(type = PersonType.BARN).aktør
+            val barnMedIkkeOppfyltBorMedSøkerVilkår = lagPerson(type = PersonType.BARN).aktør
+            val barnMedOppfyltBorMedSøkerVilkår = lagPerson(type = PersonType.BARN).aktør
+            val barnUtenBorMedSøkerVilkår = lagPerson(type = PersonType.BARN).aktør
             val vilkårsvurdering =
                 lagVilkårsvurdering(behandling = behandling, lagPersonResultater = { vurdering ->
-                    listOf(barnMedFeiletBor, barnMedOppfyltBor, barnUtenBorVilkår)
+                    listOf(barnMedIkkeOppfyltBorMedSøkerVilkår, barnMedOppfyltBorMedSøkerVilkår, barnUtenBorMedSøkerVilkår)
                         .map { aktør ->
                             lagPersonResultat(vilkårsvurdering = vurdering, aktør = aktør, lagVilkårResultater = { personResultat ->
                                 when (aktør) {
-                                    barnMedFeiletBor -> {
+                                    barnMedIkkeOppfyltBorMedSøkerVilkår -> {
                                         setOf(
                                             lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.UNDER_18_ÅR, resultat = Resultat.OPPFYLT),
                                             lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOR_MED_SØKER, resultat = Resultat.IKKE_OPPFYLT),
                                         )
                                     }
 
-                                    barnMedOppfyltBor -> {
+                                    barnMedOppfyltBorMedSøkerVilkår -> {
                                         setOf(
                                             lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.UNDER_18_ÅR, resultat = Resultat.OPPFYLT),
                                             lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOR_MED_SØKER, resultat = Resultat.OPPFYLT),
@@ -334,9 +337,9 @@ class AutovedtakSøknadValideringTest {
                 })
             val fødselsdatoer =
                 mapOf(
-                    barnMedFeiletBor to LocalDate.of(2024, 1, 1),
-                    barnMedOppfyltBor to LocalDate.of(2025, 1, 1),
-                    barnUtenBorVilkår to LocalDate.of(2026, 1, 1),
+                    barnMedIkkeOppfyltBorMedSøkerVilkår to LocalDate.of(2024, 1, 1),
+                    barnMedOppfyltBorMedSøkerVilkår to LocalDate.of(2025, 1, 1),
+                    barnUtenBorMedSøkerVilkår to LocalDate.of(2026, 1, 1),
                 )
 
             // Act
@@ -346,10 +349,10 @@ class AutovedtakSøknadValideringTest {
                 }
 
             // Assert
-            assertThat(feil.oppgavebeskrivelse).endsWith("\n- Du må vurdere om barn født 01.01.24 bor fast hos søker.")
+            assertThat(feil.oppgavebeskrivelse).endsWith("- Du må vurdere om barn født 01.01.24 bor fast hos søker.")
         }
 
-        private fun lagVilkårsvurderingMedFeiletBor(aktører: List<Aktør>) =
+        private fun lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(aktører: Collection<Aktør>) =
             lagVilkårsvurdering(
                 behandling = behandling,
                 lagPersonResultater = { vurdering ->
