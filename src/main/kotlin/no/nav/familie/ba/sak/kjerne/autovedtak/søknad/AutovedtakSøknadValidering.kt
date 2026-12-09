@@ -1,8 +1,11 @@
 package no.nav.familie.ba.sak.kjerne.autovedtak.søknad
 
+import no.nav.familie.ba.sak.common.Feil
+import no.nav.familie.ba.sak.common.Utils.slåSammen
 import no.nav.familie.ba.sak.common.førsteDagIInneværendeMåned
 import no.nav.familie.ba.sak.common.secureLogger
 import no.nav.familie.ba.sak.common.sisteDagIInneværendeMåned
+import no.nav.familie.ba.sak.common.tilKortString
 import no.nav.familie.ba.sak.integrasjoner.infotrygd.opphørtFomSomYearMonth
 import no.nav.familie.ba.sak.integrasjoner.infotrygd.virkningFomSomYearMonth
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.BEHANDLINGSRESULTAT_IKKE_INNVILGET
@@ -20,6 +23,10 @@ import no.nav.familie.ba.sak.kjerne.beregning.domene.tilTidslinjerPerAktørOgTyp
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.ba.sak.kjerne.simulering.domene.ØkonomiSimuleringMottaker
 import no.nav.familie.ba.sak.kjerne.simulering.vedtakSimuleringMottakereTilSimuleringDto
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.PersonResultat
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.BOR_MED_SØKER
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
 import no.nav.familie.kontrakter.ba.infotrygd.Stønad
 import no.nav.familie.tidslinje.Periode
@@ -29,30 +36,42 @@ import no.nav.familie.tidslinje.utvidelser.kombiner
 import no.nav.familie.tidslinje.utvidelser.outerJoin
 import no.nav.familie.tidslinje.utvidelser.tilPerioder
 import java.math.BigDecimal
+import java.time.LocalDate
 
 object AutovedtakSøknadValidering {
     private const val MÅ_HÅNDTERES_MANUELT = "Behandling av søknad må håndteres manuelt."
 
-    fun validerAtVilkårsvurderingErOppfylt(vilkårsvurdering: Vilkårsvurdering) {
+    fun validerAtVilkårsvurderingErOppfylt(
+        vilkårsvurdering: Vilkårsvurdering,
+        fødselsdatoer: Map<Aktør, LocalDate>,
+    ) {
         val feiledeVilkår =
             vilkårsvurdering.personResultater
                 .flatMap { personResultat ->
                     personResultat.vilkårResultater
                         .filterNot { it.erOppfylt() }
-                        .map { it.vilkårType }
-                        .distinct()
-                        .map { vilkår ->
-                            AutovedtakSøknadMåBehandlesManueltÅrsak.fraVilkår(
-                                vilkår = vilkår,
-                                erSøker = personResultat.erSøkersResultater(),
-                            )
-                        }
+                        .distinctBy { it.vilkårType }
+                        .map { personResultat to it }
                 }
 
         if (feiledeVilkår.isNotEmpty()) {
+            val årsaker =
+                feiledeVilkår.map { (personResultat, vilkårResultat) ->
+                    AutovedtakSøknadMåBehandlesManueltÅrsak.fraVilkår(
+                        vilkår = vilkårResultat.vilkårType,
+                        erSøker = personResultat.erSøkersResultater(),
+                    )
+                }
+            val fødselsdatoerForBarnMedFeiletBorMedSøkerVilkår = fødselsdatoerForBarnMedFeiletVilkår(feiledeVilkår, fødselsdatoer, BOR_MED_SØKER)
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Vilkårsvurderingen er ikke oppfylt.\n$MÅ_HÅNDTERES_MANUELT",
-                årsaker = feiledeVilkår,
+                beskrivelse = "Vilkårsvurderingen er ikke oppfylt.",
+                oppgavebeskrivelse =
+                    buildString {
+                        appendLine("Vilkårsvurderingen er ikke oppfylt.")
+                        appendLine(MÅ_HÅNDTERES_MANUELT)
+                        fødselsdatoerForBarnMedFeiletBorMedSøkerVilkår?.let { appendLine("- Du må vurdere om barn født $it bor fast hos søker.") }
+                    }.trim(),
+                årsaker = årsaker,
             )
         }
     }
@@ -77,6 +96,21 @@ object AutovedtakSøknadValidering {
             )
         }
     }
+
+    private fun fødselsdatoerForBarnMedFeiletVilkår(
+        feiledeVilkår: List<Pair<PersonResultat, VilkårResultat>>,
+        fødselsdatoer: Map<Aktør, LocalDate>,
+        vilkår: Vilkår,
+    ): String? =
+        feiledeVilkår
+            .filter { (_, vilkårResultat) -> vilkårResultat.vilkårType == vilkår }
+            .map { (personResultat, _) -> personResultat.aktør }
+            .distinct()
+            .ifEmpty { return null }
+            .map { aktør -> fødselsdatoer[aktør] ?: throw Feil("Fant ikke fødselsdato for barn for vilkår $vilkår.") }
+            .sorted()
+            .map { it.tilKortString() }
+            .slåSammen()
 
     fun validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(behandlingsresultat: Behandlingsresultat) {
         val gyldigeBehandlingsresultater = setOf(INNVILGET, DELVIS_INNVILGET)

@@ -14,6 +14,7 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
+import no.nav.familie.ba.sak.kjerne.logg.LoggType
 import no.nav.familie.ba.sak.kjerne.verdikjedetester.scenario.ScenarioDto
 import no.nav.familie.ba.sak.kjerne.verdikjedetester.scenario.ScenarioPersonDto
 import no.nav.familie.ba.sak.kjerne.verdikjedetester.scenario.stubScenario
@@ -91,7 +92,8 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
     @Test
     fun `skal sende søknaden til manuell behandling når søker har svart nei på at barnet bor fast med søker`() {
         // Arrange
-        val nyBehandling = opprettFagsakMedSøknad(søknadInneholderVedlegg = false, borFastMedSøker = false)
+        val barnFødselsdato = LocalDate.of(2025, 6, 12)
+        val nyBehandling = opprettFagsakMedSøknad(søknadInneholderVedlegg = false, borFastMedSøker = false, barnFødselsdato = barnFødselsdato)
 
         // Act
         val behandlinger = behandleAutomatiskSøknad(nyBehandling)
@@ -99,16 +101,26 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
         // Assert
         val automatiskBehandling = behandlinger.single { it.skalBehandlesAutomatisk }
         assertThat(automatiskBehandling.resultat).isEqualTo(Behandlingsresultat.HENLAGT_AUTOMATISK_SØKNAD)
-        assertThat(
+        val årsaker =
             automatiskBehandlingAvSøknadStatistikkRepository
                 .findAll()
                 .filter { it.behandlingId == automatiskBehandling.id }
-                .map { it.årsakTilManuellBehandling },
-        ).containsExactly("BARN_VILKÅR_BOR_MED_SØKER")
+                .map { it.årsakTilManuellBehandling }
+        assertThat(årsaker).containsExactly("BARN_VILKÅR_BOR_MED_SØKER")
+        assertThat(årsaker.joinToString()).doesNotContain("12.06.25")
 
         val behandleSakOppgave = hentBehandleSakOppgaver(behandlinger).single()
         assertThat(behandleSakOppgave.behandlingId).isEqualTo(behandlinger.single { !it.skalBehandlesAutomatisk }.id)
-        assertThat(behandleSakOppgave.beskrivelse).isEqualTo("Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.")
+        assertThat(behandleSakOppgave.beskrivelse).isEqualTo(
+            "Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.\n- Du må vurdere om barn født 12.06.25 bor fast hos søker.",
+        )
+
+        val henleggelseslogg =
+            familieBaSakKlient()
+                .hentBehandlingslogg(automatiskBehandling.id)
+                .data!!
+                .single { it.type == LoggType.HENLEGG_BEHANDLING }
+        assertThat(henleggelseslogg.tekst).isEqualTo("Behandlingen er automatisk henlagt: Vilkårsvurderingen er ikke oppfylt.")
     }
 
     @Test
@@ -162,6 +174,7 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
         borFastMedSøker: Boolean = true,
         søkerHarOppholdtSegSammenhengendeINorgeSiste12Mnd: Boolean = true,
         barnHarOppholdtSegUtenforNorgeSiste12Mnd: Boolean = false,
+        barnFødselsdato: LocalDate = LocalDate.now().minusMonths(6),
     ): NyBehandling {
         val scenario =
             ScenarioDto(
@@ -169,7 +182,7 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
                 barna =
                     listOf(
                         ScenarioPersonDto(
-                            fødselsdato = LocalDate.now().minusMonths(6).toString(),
+                            fødselsdato = barnFødselsdato.toString(),
                             fornavn = "Barn",
                             etternavn = "Barnesen",
                         ),

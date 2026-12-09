@@ -15,7 +15,6 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.PersonResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.BOR_MED_SØKER
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_DELT_BOSTED
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_IKKE_BOR_FAST_MED_SØKER
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLLING_FEILET_ÅRSAK
@@ -174,15 +173,12 @@ class PreutfyllBorMedSøkerService(
         return bostedsadresserSøkerTidslinje
             .kombinerMed(bostedsadresserBarnTidslinje, deltBostedsadresserBarnTidslinjer) { søkerAdresse, barnBostedAdresse, barnDeltBostedAdresser ->
                 when {
-                    barnBostedAdresse != null && `harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden`(barnBostedAdresse, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn) -> {
+                    barnBostedAdresse != null && harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden(barnBostedAdresse, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn) -> {
                         OppfyltDelvilkår(begrunnelse = "- Har samme bostedsadresse som søker.")
                     }
 
                     !barnDeltBostedAdresser.isNullOrEmpty() && harVærtSammeDeltbostedAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødsel(barnDeltBostedAdresser, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn) -> {
-                        OppfyltDelvilkår(
-                            begrunnelse = "- Har delt bostedsadresse hos søker.",
-                            begrunnelseForManuellKontroll = INFORMASJON_OM_DELT_BOSTED,
-                        )
+                        OppfyltDelvilkår(begrunnelse = "- Har delt bostedsadresse hos søker.")
                     }
 
                     else -> {
@@ -266,7 +262,7 @@ class PreutfyllBorMedSøkerService(
         førsteNorskeAdresseFomForBarn: LocalDate?,
     ): Boolean =
         barnAdresser.any {
-            `harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden`(it, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn)
+            harVærtSammeAdresseMinst3MndEllerBarnUnder3MndOgBoddSidenFødselEllerBarnFlyttetTilNorgeForUnder3MndSiden(it, søkerAdresse, barnFødselsdato, førsteNorskeAdresseFomForBarn)
         }
 
     private fun barnUnder3MndOgBoddSidenFødsel(

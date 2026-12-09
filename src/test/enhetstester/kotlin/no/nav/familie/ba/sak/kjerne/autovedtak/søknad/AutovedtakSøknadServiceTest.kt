@@ -237,17 +237,24 @@ class AutovedtakSøknadServiceTest {
         fun `skal henlegge og opprette manuell behandling uten å kjøre behandlingsresultatsteget når vilkårsvurderingen ikke er oppfylt`() {
             // Arrange
             val henleggBehandlingInfoSlot = slot<HenleggBehandlingInfoDto>()
+            val kortBeskrivelse = "Vilkårsvurderingen er ikke oppfylt."
+            val oppgavebeskrivelse = "Vilkårsvurderingen er ikke oppfylt for barn født 01.01.2020."
             every { autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandlingEtterVilkårsvurdering) } throws
-                AutovedtakSøknadMåBehandlesManueltFeil("Vilkårsvurderingen har vilkår som ikke er oppfylt.", SØKER_VILKÅR_BOSATT_I_RIKET)
+                AutovedtakSøknadMåBehandlesManueltFeil(
+                    beskrivelse = kortBeskrivelse,
+                    årsaker = listOf(SØKER_VILKÅR_BOSATT_I_RIKET),
+                    oppgavebeskrivelse = oppgavebeskrivelse,
+                )
 
             // Act
-            autovedtakSøknadService.kjørBehandling(søknadData)
+            val resultat = autovedtakSøknadService.kjørBehandling(søknadData)
 
             // Assert
             verify(exactly = 1) { stegService.håndterHenleggBehandling(automatiskBehandling, capture(henleggBehandlingInfoSlot)) }
             assertThat(henleggBehandlingInfoSlot.captured.årsak).isEqualTo(HenleggÅrsak.AUTOMATISK_HENLAGT)
-            assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo("Vilkårsvurderingen har vilkår som ikke er oppfylt.")
-            verify(exactly = 1) { stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = "Vilkårsvurderingen har vilkår som ikke er oppfylt.")) }
+            assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo(kortBeskrivelse)
+            assertThat(resultat).isEqualTo("Automatisk behandling av søknad er henlagt og sendt til manuell behandling: $kortBeskrivelse")
+            verify(exactly = 1) { stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = oppgavebeskrivelse)) }
             verify(exactly = 0) {
                 autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(any())
                 stegService.håndterBehandlingsresultat(any())
