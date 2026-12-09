@@ -382,8 +382,11 @@ fun ISanityBegrunnelse.hentBarnasFødselsdatoerForBegrunnelse(
             .finnBarnMedUtbetaling()
             .ifEmpty {
                 val erRettPåUtvidetIPeriode = begrunnelsesGrunnlagPerPerson.erRettPåUtvidetIPeriode()
+                val erReduksjonFraUtvidet =
+                    this.periodeResultat == SanityPeriodeResultat.REDUKSJON &&
+                        begrunnelsesGrunnlagPerPerson.finnUtvidetAndelerIForrigePeriode().isNotEmpty()
                 when {
-                    erRettPåUtvidetIPeriode -> begrunnelsesGrunnlagPerPerson.finnBarnMedAlleredeUtbetaltEllerDeltBostedIngenUtbetaling()
+                    erRettPåUtvidetIPeriode || erReduksjonFraUtvidet -> begrunnelsesGrunnlagPerPerson.finnBarnMedAlleredeUtbetaltEllerDeltBostedIngenUtbetaling()
                     else -> emptySet()
                 }
             }
