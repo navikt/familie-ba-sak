@@ -32,7 +32,6 @@ data class UtvidetBehandlingDto(
     val personResultater: List<PersonResultatDto>,
     val utbetalingsperioder: List<Utbetalingsperiode>,
     val personerMedAndelerTilkjentYtelse: List<PersonMedAndelerDto>,
-    val endretUtbetalingAndeler: List<EndretUtbetalingAndelDto>,
     val kompetanser: List<KompetanseDto>,
     val aktivSettPåVent: SettPåVentDto?,
     val valutakurser: List<ValutakursDto>,

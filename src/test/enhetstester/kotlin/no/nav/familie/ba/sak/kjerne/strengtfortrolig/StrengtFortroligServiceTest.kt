@@ -16,7 +16,6 @@ import no.nav.familie.ba.sak.datagenerator.randomAktør
 import no.nav.familie.ba.sak.ekstern.restDomene.ArbeidsfordelingPåBehandlingDto
 import no.nav.familie.ba.sak.ekstern.restDomene.BarnMedOpplysninger
 import no.nav.familie.ba.sak.ekstern.restDomene.BehandlingUnderkategoriDTO
-import no.nav.familie.ba.sak.ekstern.restDomene.EndretUtbetalingAndelDto
 import no.nav.familie.ba.sak.ekstern.restDomene.KompetanseDto
 import no.nav.familie.ba.sak.ekstern.restDomene.PersonDto
 import no.nav.familie.ba.sak.ekstern.restDomene.PersonMedAndelerDto
@@ -137,10 +136,6 @@ class StrengtFortroligServiceTest {
                         listOf(
                             PersonMedAndelerDto(personIdent = barnIdent, beløp = 1000, stønadFom = YearMonth.of(2023, 1), stønadTom = YearMonth.of(2024, 12), ytelsePerioder = emptyList()),
                         ),
-                    endretUtbetalingAndeler =
-                        listOf(
-                            EndretUtbetalingAndelDto(id = 1, personIdenter = listOf(barnIdent), prosent = null, fom = null, tom = null, årsak = null, avtaletidspunktDeltBosted = null, søknadstidspunkt = null, begrunnelse = null, erTilknyttetAndeler = null),
-                        ),
                     kompetanser =
                         listOf(
                             KompetanseDto(id = 1, fom = null, tom = null, barnIdenter = listOf(barnIdent)),
@@ -169,8 +164,6 @@ class StrengtFortroligServiceTest {
 
             assertThat(resultat.personerMedAndelerTilkjentYtelse.first().personIdent).isEqualTo("$SKJERMET_BARN 1")
             assertThat(resultat.personerMedAndelerTilkjentYtelse.first().skjermesForBruker).isTrue()
-            assertThat(resultat.endretUtbetalingAndeler.first().personIdenter).containsExactly("$SKJERMET_BARN 1")
-            assertThat(resultat.endretUtbetalingAndeler.first().inneholderBarnSomSkalSkjermes).isTrue()
             assertThat(resultat.kompetanser.first().barnIdenter).containsExactly("$SKJERMET_BARN 1")
             assertThat(resultat.kompetanser.first().inneholderBarnSomSkalSkjermes).isTrue()
 
@@ -650,7 +643,6 @@ class StrengtFortroligServiceTest {
     private fun lagMinimalUtvidetBehandlingDto(
         personer: List<PersonDto> = emptyList(),
         personerMedAndelerTilkjentYtelse: List<PersonMedAndelerDto> = emptyList(),
-        endretUtbetalingAndeler: List<EndretUtbetalingAndelDto> = emptyList(),
         kompetanser: List<KompetanseDto> = emptyList(),
         søknadsgrunnlag: SøknadDTO? = null,
     ) = UtvidetBehandlingDto(
@@ -673,7 +665,6 @@ class StrengtFortroligServiceTest {
         personResultater = emptyList(),
         utbetalingsperioder = emptyList(),
         personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
-        endretUtbetalingAndeler = endretUtbetalingAndeler,
         kompetanser = kompetanser,
         aktivSettPåVent = null,
         valutakurser = emptyList(),

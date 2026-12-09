@@ -79,13 +79,6 @@ class StrengtFortroligService(
                         personMedAndeler.copy(personIdent = it, skjermesForBruker = true)
                     } ?: personMedAndeler
                 },
-            endretUtbetalingAndeler =
-                utvidetBehandlingDto.endretUtbetalingAndeler.map { endretAndel ->
-                    endretAndel.copy(
-                        personIdenter = endretAndel.personIdenter?.map { it.anonymiserHvisSkjermet(anonymiserteNavnForIdent) ?: it },
-                        inneholderBarnSomSkalSkjermes = endretAndel.personIdenter?.any { it in barnMedStrengtFortroligKodeSomSkalAnonymiseres } == true,
-                    )
-                },
             kompetanser =
                 utvidetBehandlingDto.kompetanser.map { kompetanse ->
                     kompetanse.copy(

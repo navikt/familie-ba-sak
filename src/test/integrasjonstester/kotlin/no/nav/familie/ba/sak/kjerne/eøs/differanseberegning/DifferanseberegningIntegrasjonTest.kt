@@ -3,6 +3,7 @@ package no.nav.familie.ba.sak.kjerne.eøs.differanseberegning
 import no.nav.familie.ba.sak.common.førsteDagIInneværendeMåned
 import no.nav.familie.ba.sak.common.sisteDagIMåned
 import no.nav.familie.ba.sak.config.AbstractSpringIntegrationTest
+import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelerTilkjentYtelseOgEndreteUtbetalingerService
 import no.nav.familie.ba.sak.kjerne.eøs.kompetanse.KompetanseTestController
 import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpTestController
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.ValutakursTestController
@@ -32,6 +33,9 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
 
     @Autowired
     lateinit var valutakursTestController: ValutakursTestController
+
+    @Autowired
+    lateinit var andelerTilkjentYtelseOgEndreteUtbetalingerService: AndelerTilkjentYtelseOgEndreteUtbetalingerService
 
     @Test
     fun `vilkårsvurdering med EØS-perioder + kompetanser med sekundærland fører til skjemaer med valutakurser`() {
@@ -110,7 +114,7 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
             utvidetbehandlingDifferanseberegnet.utbetalingsperioder.sumUtbetaling()
 
         // Assert
-        Assertions.assertEquals(3, utvidetbehandlingDifferanseberegnet.endretUtbetalingAndeler.size)
+        Assertions.assertEquals(3, andelerTilkjentYtelseOgEndreteUtbetalingerService.finnEndreteUtbetalingerMedAndelerTilkjentYtelse(utvidetbehandlingDifferanseberegnet.behandlingId).size)
         Assertions.assertEquals(10, utvidetbehandlingDifferanseberegnet.utbetalingsperioder.size)
 
         // Arrange
@@ -144,7 +148,7 @@ class DifferanseberegningIntegrasjonTest : AbstractSpringIntegrationTest() {
             utvidetBehandlingTilbakestilt.utbetalingsperioder.sumUtbetaling()
 
         // Assert
-        Assertions.assertEquals(3, utvidetBehandlingTilbakestilt.endretUtbetalingAndeler.size)
+        Assertions.assertEquals(3, andelerTilkjentYtelseOgEndreteUtbetalingerService.finnEndreteUtbetalingerMedAndelerTilkjentYtelse(utvidetBehandlingTilbakestilt.behandlingId).size)
         Assertions.assertEquals(4, utvidetBehandlingTilbakestilt.utbetalingsperioder.size)
 
         Assertions.assertTrue(sumUtbetalingFørsteGang > 0)
