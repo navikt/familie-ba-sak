@@ -7,6 +7,7 @@ import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
 import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
 import no.nav.familie.ba.sak.datagenerator.lagAndelTilkjentYtelse
 import no.nav.familie.ba.sak.datagenerator.lagBehandling
+import no.nav.familie.ba.sak.datagenerator.lagEndretUtbetalingAndelDto
 import no.nav.familie.ba.sak.datagenerator.lagFagsak
 import no.nav.familie.ba.sak.datagenerator.lagPersonTilgangAvvistGrunnetSkjerming
 import no.nav.familie.ba.sak.datagenerator.lagPersonTilgangAvvistGrunnetStrengtFortrolig
@@ -543,6 +544,46 @@ class StrengtFortroligServiceTest {
 
             // Assert
             assertThat(resultat).isEqualTo(utbetalingsperioder)
+        }
+    }
+
+    @Nested
+    inner class AnonymiserEndretUtbetalingAndelerTest {
+        @Test
+        fun `skal anonymisere og flagge skjermet barn i endrede utbetalingsandeler`() {
+            // Arrange
+            mockSaksbehandlerHarTilgangTilSøkerMenIkkeBarn()
+            mockBarnUtenLøpendeAndeler()
+
+            val endretUtbetalingAndelForBarn = lagEndretUtbetalingAndelDto(id = 1, personIdenter = listOf(barnAktør.aktivFødselsnummer()))
+            val endretUtbetalingAndelForSøker = lagEndretUtbetalingAndelDto(id = 2, personIdenter = listOf(søkerAktør.aktivFødselsnummer()))
+
+            // Act
+            val resultat =
+                strengtFortroligService.anonymiserEndretUtbetalingAndeler(
+                    endretUtbetalingAndeler = listOf(endretUtbetalingAndelForBarn, endretUtbetalingAndelForSøker),
+                    fagsak = fagsak,
+                )
+
+            // Assert
+            val anonymisertEndretUtbetalingAndel = resultat.first()
+            assertThat(anonymisertEndretUtbetalingAndel.personIdenter).containsExactly("$SKJERMET_BARN 1")
+            assertThat(anonymisertEndretUtbetalingAndel.inneholderBarnSomSkalSkjermes).isTrue()
+            assertThat(resultat.last()).isEqualTo(endretUtbetalingAndelForSøker)
+        }
+
+        @Test
+        fun `skal returnere endrede utbetalingsandeler uendret når saksbehandler har tilgang til alle personer`() {
+            // Arrange
+            mockSaksbehandlerHarTilgangTilAllePersoner()
+
+            val endretUtbetalingAndeler = listOf(lagEndretUtbetalingAndelDto(id = 1, personIdenter = listOf(barnAktør.aktivFødselsnummer())))
+
+            // Act
+            val resultat = strengtFortroligService.anonymiserEndretUtbetalingAndeler(endretUtbetalingAndeler, fagsak)
+
+            // Assert
+            assertThat(resultat).isEqualTo(endretUtbetalingAndeler)
         }
     }
 
