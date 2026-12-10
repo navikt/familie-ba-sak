@@ -1,7 +1,6 @@
 package no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling
 
 import no.nav.familie.ba.sak.common.secureLogger
-import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
 import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.vilkårsvurdering.utfall.VilkårIkkeOppfyltÅrsak
@@ -20,10 +19,7 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.PersonResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.BOSATT_I_RIKET
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_FRA_SØKNAD
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_OPPHOLDSTILLATELSE
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLLING_FEILET_ÅRSAK
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.UKRAINSK_STATSBORGERSKAP_ÅRSAK
@@ -34,9 +30,8 @@ import no.nav.familie.tidslinje.Tidslinje
 import no.nav.familie.tidslinje.omfatter
 import no.nav.familie.tidslinje.tilTidslinje
 import no.nav.familie.tidslinje.utvidelser.beskjærFraOgMed
-import no.nav.familie.tidslinje.utvidelser.erMinst12Måneder
-import no.nav.familie.tidslinje.utvidelser.filtrer
 import no.nav.familie.tidslinje.utvidelser.kombinerMed
+import no.nav.familie.tidslinje.utvidelser.slåSammenLikePerioder
 import no.nav.familie.tidslinje.utvidelser.tilPerioder
 import no.nav.familie.tidslinje.utvidelser.tilPerioderIkkeNull
 import org.springframework.stereotype.Service
@@ -61,15 +56,15 @@ class PreutfyllBosattIRiketService(
             .forEach { personResultat ->
                 try {
                     val person = personResultat.aktør.tilPerson(personopplysningGrunnlag)
-                    val ikkeVurdertBosattIRiketPgaOppholdUtenforNorge = lagIkkeVurdertBosattIRiketHvisOppgittOppholdUtenforNorge(personResultat, person, digitalSøknad)
-                    if (ikkeVurdertBosattIRiketPgaOppholdUtenforNorge != null) {
-                        personResultat.vilkårResultater.removeIf { it.vilkårType == BOSATT_I_RIKET }
-                        personResultat.vilkårResultater.add(ikkeVurdertBosattIRiketPgaOppholdUtenforNorge)
+                    if (person.statsborgerskap.iUkraina()) {
+                        personResultat.settVilkårTilIkkeVurdert(vilkårType = BOSATT_I_RIKET, årsak = UKRAINSK_STATSBORGERSKAP_ÅRSAK)
                         return@forEach
                     }
 
-                    if (person.statsborgerskap.iUkraina()) {
-                        personResultat.settVilkårTilIkkeVurdert(vilkårType = BOSATT_I_RIKET, årsak = UKRAINSK_STATSBORGERSKAP_ÅRSAK)
+                    val erBosattINorgeEllerPåSvalbardTidslinje = Adresser.opprettFra(person).lagErBosattINorgeEllerSvalbardTidslinje().slåSammenLikePerioder()
+                    if (harMotstridendeOpplysninger(person, erBosattINorgeEllerPåSvalbardTidslinje, digitalSøknad)) {
+                        personResultat.vilkårResultater.removeIf { it.vilkårType == BOSATT_I_RIKET }
+                        personResultat.vilkårResultater.add(lagMotstridendeOpplysningerVilkårResultat(personResultat))
                         return@forEach
                     }
 
@@ -85,6 +80,7 @@ class PreutfyllBosattIRiketService(
                             personResultat = personResultat,
                             datoForBeskjæringAvFom = datoForBeskjæringAvFom,
                             person = person,
+                            erBosattINorgeEllerPåSvalbardTidslinje = erBosattINorgeEllerPåSvalbardTidslinje,
                             digitalSøknad = digitalSøknad,
                         )
 
@@ -99,60 +95,100 @@ class PreutfyllBosattIRiketService(
             }
     }
 
-    private fun lagIkkeVurdertBosattIRiketHvisOppgittOppholdUtenforNorge(
-        personResultat: PersonResultat,
+    private fun harMotstridendeOpplysninger(
         person: Person,
+        erBosattINorgeEllerPåSvalbardTidslinje: Tidslinje<Boolean>,
         digitalSøknad: Søknad?,
-    ): VilkårResultat? =
-        when {
-            person.type == PersonType.SØKER && digitalSøknad?.søker?.harOppholdtSegSammenhengendeINorgeSiste12Mnd == false -> {
-                lagIkkeVurdertBosattIRiketVilkårResultat(
-                    personResultat = personResultat,
-                    begrunnelseForManuellKontroll = SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE,
-                    svarISøknaden = "Søker har oppgitt i søknaden at søker ikke har oppholdt seg sammenhengende i Norge de siste 12 månedene.",
-                )
+    ): Boolean {
+        if (digitalSøknad == null) return false
+
+        val svarOmSammenhengendeOpphold =
+            when (person.type) {
+                PersonType.SØKER -> {
+                    digitalSøknad.søker.harOppholdtSegSammenhengendeINorgeSiste12Mnd
+                }
+
+                PersonType.BARN -> {
+                    digitalSøknad.barn
+                        .find { person.aktør.harIdent(it.fnr) }
+                        ?.harOppholdtSegUtenforNorgeSiste12Mnd
+                        ?.not()
+                }
+
+                else -> {
+                    null
+                }
+            } ?: return false
+
+        val bosattPeriodeNå = finnSammenhengendeBosattPeriodeNå(erBosattINorgeEllerPåSvalbardTidslinje)
+        val registerViserSammenhengendeOpphold =
+            when {
+                person.type == PersonType.BARN &&
+                    bosattPeriodeNå?.fom?.let { it <= person.fødselsdato } == true &&
+                    person.fødselsdato.isAfter(LocalDate.now().minusMonths(12)) -> true
+
+                else -> bosattPeriodeNå?.fom?.let { harMerEnn12Måneder(it, LocalDate.now()) } ?: false
             }
 
-            person.type == PersonType.BARN && digitalSøknad?.barn?.find { person.aktør.harIdent(it.fnr) }?.harOppholdtSegUtenforNorgeSiste12Mnd == true -> {
-                lagIkkeVurdertBosattIRiketVilkårResultat(
-                    personResultat = personResultat,
-                    begrunnelseForManuellKontroll = SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE,
-                    svarISøknaden = "Søker har oppgitt i søknaden at barnet har oppholdt seg utenfor Norge i løpet av de siste 12 månedene.",
-                )
-            }
+        return svarOmSammenhengendeOpphold != registerViserSammenhengendeOpphold
+    }
 
-            else -> {
-                null
-            }
-        }
+    private fun finnSammenhengendeBosattPeriodeNå(erBosattINorgeEllerPåSvalbardTidslinje: Tidslinje<Boolean>): Periode<Boolean?>? {
+        val iDag = LocalDate.now()
+        return erBosattINorgeEllerPåSvalbardTidslinje
+            .slåSammenLikePerioder()
+            .tilPerioder()
+            .firstOrNull { it.verdi == true && it.omfatter(iDag) }
+    }
 
-    private fun lagIkkeVurdertBosattIRiketVilkårResultat(
+    private fun lagMotstridendeOpplysningerVilkårResultat(personResultat: PersonResultat): VilkårResultat =
+        VilkårResultat(
+            personResultat = personResultat,
+            erAutomatiskVurdert = false,
+            resultat = Resultat.IKKE_VURDERT,
+            vilkårType = BOSATT_I_RIKET,
+            begrunnelse = "Opplysninger i søknad og registeropplysninger er motstridende",
+            sistEndretIBehandlingId = personResultat.vilkårsvurdering.behandling.id,
+            erOpprinneligPreutfyltIBehandling = personResultat.vilkårsvurdering.behandling.id,
+        )
+
+    private fun lagJaPlanleggerUtenBostedsperiodeVilkårResultat(
         personResultat: PersonResultat,
-        begrunnelseForManuellKontroll: BegrunnelseForManuellKontrollAvVilkår,
-        svarISøknaden: String,
+        periodeFom: LocalDate? = null,
+        periodeTom: LocalDate? = null,
     ): VilkårResultat =
         VilkårResultat(
             personResultat = personResultat,
             erAutomatiskVurdert = false,
             resultat = Resultat.IKKE_VURDERT,
             vilkårType = BOSATT_I_RIKET,
-            begrunnelse = "$IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT- $svarISøknaden",
+            periodeFom = periodeFom,
+            periodeTom = periodeTom,
+            begrunnelse = "$IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT- Personen har oppgitt at hen planlegger å bo i Norge i minst 12 måneder, men registeropplysningene viser ingen gjeldende bostedsperiode i Norge.",
             sistEndretIBehandlingId = personResultat.vilkårsvurdering.behandling.id,
             erOpprinneligPreutfyltIBehandling = personResultat.vilkårsvurdering.behandling.id,
-            begrunnelseForManuellKontroll = begrunnelseForManuellKontroll,
         )
 
     private fun genererBosattIRiketVilkårResultat(
         personResultat: PersonResultat,
         datoForBeskjæringAvFom: LocalDate,
         person: Person,
+        erBosattINorgeEllerPåSvalbardTidslinje: Tidslinje<Boolean>,
         digitalSøknad: Søknad?,
     ): Set<VilkårResultat> {
+        val planleggerÅBoINorge = digitalSøknad?.let { erOppgittAtPlanleggerÅBoINorge12Måneder(it, personResultat) }
+        val iDag = LocalDate.now()
+        val harHistoriskEllerGjeldendeBosattPeriode =
+            erBosattINorgeEllerPåSvalbardTidslinje
+                .tilPerioder()
+                .any { periode -> periode.verdi == true && periode.fom?.let { !it.isAfter(iDag) } == true }
+        if (planleggerÅBoINorge == true && !harHistoriskEllerGjeldendeBosattPeriode) {
+            return setOf(lagJaPlanleggerUtenBostedsperiodeVilkårResultat(personResultat))
+        }
+
         val adresserForPerson = Adresser.opprettFra(person)
 
         val statsborgerskapTidslinje = lagNordiskEllerEØSStatsborgerskapTidslinje(person.statsborgerskap)
-
-        val erBosattINorgeEllerPåSvalbardTidslinje = adresserForPerson.lagErBosattINorgeEllerSvalbardTidslinje()
 
         val erNordiskEllerEØSStatsborgerOgBosattINorgeTidslinje =
             statsborgerskapTidslinje.kombinerMed(erBosattINorgeEllerPåSvalbardTidslinje) { medlemskap, erBosattINorge ->
@@ -166,31 +202,68 @@ class PreutfyllBosattIRiketService(
         val erØvrigeKravForBosattIRiketOppfyltTidslinje =
             lagErØvrigeKravForBosattIRiketOppfyltTidslinje(
                 erBosattINorgeEllerPåSvalbardTidslinje = erBosattINorgeEllerPåSvalbardTidslinje,
-                personResultat = personResultat,
                 person = person,
                 digitalSøknad = digitalSøknad,
+                planleggerÅBoINorge = planleggerÅBoINorge,
             )
 
-        val førsteBosattINorgeDato = erBosattINorgeEllerPåSvalbardTidslinje.filtrer { it == true }.startsTidspunkt
+        val førsteBosattINorgeDato =
+            erBosattINorgeEllerPåSvalbardTidslinje
+                .tilPerioder()
+                .filter { it.verdi == true }
+                .minOfOrNull { it.fom ?: LocalDate.MIN }
+                ?: datoForBeskjæringAvFom
 
         return erNordiskEllerEØSStatsborgerOgBosattINorgeTidslinje
             .kombinerMed(erØvrigeKravForBosattIRiketOppfyltTidslinje) { erNordiskEllerEØSOgBosatt, erØvrigeKravOppfylt ->
                 when {
-                    erNordiskEllerEØSOgBosatt is OppfyltDelvilkår -> erNordiskEllerEØSOgBosatt
-                    erØvrigeKravOppfylt is OppfyltDelvilkår || erØvrigeKravOppfylt is IkkeVurdertVilkår -> erØvrigeKravOppfylt
-                    else -> IkkeOppfyltDelvilkår(evalueringÅrsaker = (erNordiskEllerEØSOgBosatt?.evalueringÅrsaker.orEmpty() + erØvrigeKravOppfylt?.evalueringÅrsaker.orEmpty()))
+                    planleggerÅBoINorge == false -> {
+                        IkkeOppfyltDelvilkår(
+                            begrunnelse = "- Personen har oppgitt i søknaden at hen ikke planlegger å bo i Norge i minst 12 måneder.",
+                        )
+                    }
+
+                    erNordiskEllerEØSOgBosatt is OppfyltDelvilkår -> {
+                        erNordiskEllerEØSOgBosatt
+                    }
+
+                    erØvrigeKravOppfylt is OppfyltDelvilkår || erØvrigeKravOppfylt is IkkeVurdertVilkår -> {
+                        erØvrigeKravOppfylt
+                    }
+
+                    else -> {
+                        IkkeOppfyltDelvilkår(evalueringÅrsaker = (erNordiskEllerEØSOgBosatt?.evalueringÅrsaker.orEmpty() + erØvrigeKravOppfylt?.evalueringÅrsaker.orEmpty()))
+                    }
                 }
             }.vurderFinnmarkOgSvalbardtillegg(adresserForPerson)
             .beskjærFraOgMed(maxOf(datoForBeskjæringAvFom, førsteBosattINorgeDato))
             .tilPerioderIkkeNull()
             .tilBosattIRiketVilkårResultater(personResultat)
+            .let { resultater ->
+                val harPeriodeSomOmfatterIDag =
+                    resultater.any {
+                        (it.periodeFom?.isAfter(iDag) != true) && (it.periodeTom?.isBefore(iDag) != true)
+                    }
+                if (planleggerÅBoINorge == true && !harPeriodeSomOmfatterIDag) {
+                    val forrigeTom = resultater.mapNotNull { it.periodeTom }.filter { it.isBefore(iDag) }.maxOrNull()
+                    val nesteFom = resultater.mapNotNull { it.periodeFom }.filter { it.isAfter(iDag) }.minOrNull()
+                    resultater +
+                        lagJaPlanleggerUtenBostedsperiodeVilkårResultat(
+                            personResultat = personResultat,
+                            periodeFom = maxOf(datoForBeskjæringAvFom, forrigeTom?.plusDays(1) ?: iDag),
+                            periodeTom = nesteFom?.minusDays(1),
+                        )
+                } else {
+                    resultater
+                }
+            }
     }
 
     private fun lagErØvrigeKravForBosattIRiketOppfyltTidslinje(
         erBosattINorgeEllerPåSvalbardTidslinje: Tidslinje<Boolean>,
-        personResultat: PersonResultat,
         person: Person,
         digitalSøknad: Søknad?,
+        planleggerÅBoINorge: Boolean?,
     ): Tidslinje<Delvilkår> =
         erBosattINorgeEllerPåSvalbardTidslinje
             .tilPerioder()
@@ -198,8 +271,20 @@ class PreutfyllBosattIRiketService(
                 Periode(
                     verdi =
                         when (erBosattINorgePeriode.verdi) {
-                            true -> sjekkØvrigeKravForPeriode(erBosattINorgePeriode, personResultat, person, digitalSøknad)
-                            else -> IkkeOppfyltDelvilkår(evalueringÅrsaker = setOf(VilkårIkkeOppfyltÅrsak.BOR_IKKE_I_RIKET))
+                            true -> {
+                                sjekkØvrigeKravForPeriode(erBosattINorgePeriode, person, digitalSøknad, planleggerÅBoINorge)
+                            }
+
+                            else -> {
+                                if (erBosattINorgePeriode.omfatter(LocalDate.now()) && planleggerÅBoINorge == true) {
+                                    IkkeVurdertVilkår(
+                                        begrunnelse = "- Personen har oppgitt at hen planlegger å bo i Norge i minst 12 måneder, men registeropplysningene viser ingen gjeldende bostedsperiode i Norge.",
+                                        evalueringÅrsaker = setOf(VilkårKanskjeOppfyltÅrsak.BOSATT_I_RIKET_IKKE_MULIG_Å_FASTSETTE_SKAL_BO_LENGRE_ENN_12_MND),
+                                    )
+                                } else {
+                                    IkkeOppfyltDelvilkår(evalueringÅrsaker = setOf(VilkårIkkeOppfyltÅrsak.BOR_IKKE_I_RIKET))
+                                }
+                            }
                         },
                     fom = erBosattINorgePeriode.fom,
                     tom = erBosattINorgePeriode.tom,
@@ -208,69 +293,96 @@ class PreutfyllBosattIRiketService(
 
     private fun sjekkØvrigeKravForPeriode(
         erBosattINorgePeriode: Periode<Boolean?>,
-        personResultat: PersonResultat,
         person: Person,
         digitalSøknad: Søknad?,
-    ): Delvilkår =
-        when {
-            erBosattINorgePeriode.erMinst12Måneder() -> {
-                OppfyltDelvilkår("- Norsk bostedsadresse i minst 12 måneder.")
+        planleggerÅBoINorge: Boolean?,
+    ): Delvilkår {
+        val erBosattNå = erBosattINorgePeriode.omfatter(LocalDate.now())
+        return when {
+            erAdressePeriodeMerEnn12Måneder(erBosattINorgePeriode) -> {
+                OppfyltDelvilkår("- Norsk bostedsadresse i mer enn 12 måneder.")
             }
 
             erBosattINorgePeriode.omfatter(person.fødselsdato) -> {
                 OppfyltDelvilkår("- Bosatt i Norge siden fødsel.")
             }
 
-            featureToggleService.isEnabled(FeatureToggle.OPPFYLL_BOSATT_I_RIKET_BASERT_PÅ_OPPHOLDSTILLATELSE) &&
-                erBosattINorgeNåOgHarOppholdstillatelseIMerEnn12Måneder(erBosattINorgePeriode, person) -> {
+            erBosattNå && planleggerÅBoINorge == true && erBosattINorgeNåOgHarOppholdstillatelseIMerEnn12Måneder(erBosattINorgePeriode, person) -> {
                 OppfyltDelvilkår("- Norsk bostedsadresse og gyldig oppholdstillatelse i mer enn 12 måneder.", INFORMASJON_OM_OPPHOLDSTILLATELSE)
             }
 
-            digitalSøknad == null -> {
+            erBosattNå && planleggerÅBoINorge == true -> {
                 IkkeVurdertVilkår(
-                    begrunnelse = "- Personen har hatt norsk bostedsadresse i under 12 måneder, og det finnes ingen digital søknad som viser om personen planlegger å bo i Norge i minst 12 måneder.",
+                    begrunnelse = "- Personen har oppgitt at hen planlegger å bo i Norge i minst 12 måneder, men registeropplysningene gir ikke grunnlag for å oppfylle vilkåret.",
                     evalueringÅrsaker = setOf(VilkårKanskjeOppfyltÅrsak.BOSATT_I_RIKET_IKKE_MULIG_Å_FASTSETTE_SKAL_BO_LENGRE_ENN_12_MND),
                 )
             }
 
-            erBosattINorgePeriode.omfatter(LocalDate.now()) && erOppgittAtPlanleggerÅBoINorge12Måneder(digitalSøknad, personResultat) -> {
-                OppfyltDelvilkår("- Oppgitt i søknad at planlegger å bo i Norge i minst 12 måneder.", INFORMASJON_FRA_SØKNAD)
+            digitalSøknad == null -> {
+                IkkeVurdertVilkår(
+                    begrunnelse = "- Personen har hatt norsk bostedsadresse i 12 måneder eller mindre. Det finnes ingen digital søknad som viser om personen planlegger å bo i Norge i minst 12 måneder.",
+                    evalueringÅrsaker = setOf(VilkårKanskjeOppfyltÅrsak.BOSATT_I_RIKET_IKKE_MULIG_Å_FASTSETTE_SKAL_BO_LENGRE_ENN_12_MND),
+                )
+            }
+
+            erBosattNå && planleggerÅBoINorge == null -> {
+                IkkeVurdertVilkår(
+                    begrunnelse = "- Søknaden mangler svar på om personen planlegger å bo i Norge i minst 12 måneder.",
+                    evalueringÅrsaker = setOf(VilkårKanskjeOppfyltÅrsak.BOSATT_I_RIKET_IKKE_MULIG_Å_FASTSETTE_SKAL_BO_LENGRE_ENN_12_MND),
+                )
             }
 
             else -> {
                 IkkeOppfyltDelvilkår(evalueringÅrsaker = setOf(VilkårIkkeOppfyltÅrsak.HAR_IKKE_BODD_I_RIKET_12_MND))
             }
         }
+    }
+
+    private fun erAdressePeriodeMerEnn12Måneder(periode: Periode<Boolean?>): Boolean {
+        val fom = periode.fom ?: return false
+        val iDag = LocalDate.now()
+        if (fom.isAfter(iDag)) return false
+        val effektivTom = minOf(periode.tom ?: iDag, iDag)
+        return harMerEnn12Måneder(fom, effektivTom)
+    }
+
+    private fun harMerEnn12Måneder(
+        fom: LocalDate,
+        tom: LocalDate,
+    ): Boolean = tom.isAfter(fom.plusMonths(12))
 
     private fun erBosattINorgeNåOgHarOppholdstillatelseIMerEnn12Måneder(
         erBosattINorgePeriode: Periode<Boolean?>,
         person: Person,
     ): Boolean =
-        erBosattINorgePeriode.omfatter(LocalDate.now()) &&
-            erBosattINorgePeriode.tom == null &&
-            person.opphold
-                .filter { it.type in setOf(PERMANENT, MIDLERTIDIG) && it.gyldigPeriode?.fom != null }
-                .map {
-                    Periode(
-                        verdi = true,
-                        fom = it.gyldigPeriode?.fom,
-                        tom = it.gyldigPeriode?.tom,
-                    )
-                }.slåSammenPerioderInnenforSammeMåned()
-                .filter { it.omfatter(LocalDate.now()) }
-                .any { oppholdstillatelse ->
-                    val fom = oppholdstillatelse.fom
-                    val tom = oppholdstillatelse.tom
-                    fom != null && (tom == null || tom.isAfter(fom.plusMonths(12)))
-                }
+        person.opphold
+            .filter { it.type in setOf(PERMANENT, MIDLERTIDIG) && it.gyldigPeriode?.fom != null }
+            .map {
+                Periode(
+                    verdi = true,
+                    fom = it.gyldigPeriode?.fom,
+                    tom = it.gyldigPeriode?.tom,
+                )
+            }.slåSammenPerioderInnenforSammeMåned()
+            .filter { periode ->
+                periode.omfatter(LocalDate.now()) && periode.fom?.let { fom -> !fom.isAfter(LocalDate.now()) } == true
+            }.any { oppholdstillatelse ->
+                val fom = oppholdstillatelse.fom
+                val tom = oppholdstillatelse.tom
+                val bostedsperiodeFom = erBosattINorgePeriode.fom
+                fom != null &&
+                    bostedsperiodeFom != null &&
+                    (tom == null || harMerEnn12Måneder(fom, tom)) &&
+                    (tom == null || harMerEnn12Måneder(bostedsperiodeFom, tom))
+            }
 
     private fun erOppgittAtPlanleggerÅBoINorge12Måneder(
         digitalSøknad: Søknad,
         personResultat: PersonResultat,
-    ): Boolean =
+    ): Boolean? =
         if (personResultat.erSøkersResultater()) {
             digitalSøknad.søker.planleggerÅBoINorge12Mnd
         } else {
-            digitalSøknad.barn.find { it.fnr == personResultat.aktør.aktivFødselsnummer() }?.planleggerÅBoINorge12Mnd ?: false
+            digitalSøknad.barn.find { personResultat.aktør.harIdent(it.fnr) }?.planleggerÅBoINorge12Mnd
         }
 }
