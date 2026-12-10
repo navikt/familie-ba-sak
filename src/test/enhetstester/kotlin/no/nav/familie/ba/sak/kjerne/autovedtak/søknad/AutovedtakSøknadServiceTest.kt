@@ -237,13 +237,11 @@ class AutovedtakSøknadServiceTest {
         fun `skal henlegge og opprette manuell behandling uten å kjøre behandlingsresultatsteget når vilkårsvurderingen ikke er oppfylt`() {
             // Arrange
             val henleggBehandlingInfoSlot = slot<HenleggBehandlingInfoDto>()
-            val kortBeskrivelse = "Vilkårsvurderingen er ikke oppfylt."
-            val oppgavebeskrivelse = "Vilkårsvurderingen er ikke oppfylt for barn født 01.01.2020."
+            val beskrivelse = "Vilkår «Bosatt i riket» for søker er ikke oppfylt.\nSøknaden må behandles manuelt."
             every { autovedtakSøknadValideringService.validerAtVilkårsvurderingErOppfylt(behandlingEtterVilkårsvurdering) } throws
                 AutovedtakSøknadMåBehandlesManueltFeil(
-                    beskrivelse = kortBeskrivelse,
+                    beskrivelse = beskrivelse,
                     årsaker = listOf(SØKER_VILKÅR_BOSATT_I_RIKET),
-                    oppgavebeskrivelse = oppgavebeskrivelse,
                 )
 
             // Act
@@ -252,9 +250,9 @@ class AutovedtakSøknadServiceTest {
             // Assert
             verify(exactly = 1) { stegService.håndterHenleggBehandling(automatiskBehandling, capture(henleggBehandlingInfoSlot)) }
             assertThat(henleggBehandlingInfoSlot.captured.årsak).isEqualTo(HenleggÅrsak.AUTOMATISK_HENLAGT)
-            assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo(kortBeskrivelse)
-            assertThat(resultat).isEqualTo("Automatisk behandling av søknad er henlagt og sendt til manuell behandling: $kortBeskrivelse")
-            verify(exactly = 1) { stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = oppgavebeskrivelse)) }
+            assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo(beskrivelse)
+            assertThat(resultat).isEqualTo("Automatisk behandling av søknad er henlagt og sendt til manuell behandling: $beskrivelse")
+            verify(exactly = 1) { stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = beskrivelse)) }
             verify(exactly = 0) {
                 autovedtakSøknadValideringService.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(any())
                 stegService.håndterBehandlingsresultat(any())
@@ -267,7 +265,7 @@ class AutovedtakSøknadServiceTest {
         @Test
         fun `skal henlegge og opprette manuell behandling når vilkårsvurderingen har begrunnelse for manuell kontroll`() {
             // Arrange
-            val beskrivelse = "Det finnes vilkår som må ses nærmere på: Lovlig opphold.\nBehandling av søknad må håndteres manuelt."
+            val beskrivelse = "Vilkår «Lovlig opphold» må kontrolleres.\nSøknaden må behandles manuelt."
             val henleggBehandlingInfoSlot = slot<HenleggBehandlingInfoDto>()
 
             every {
@@ -368,7 +366,7 @@ class AutovedtakSøknadServiceTest {
         fun `skal avbryte før henleggelse når manuell behandling mangler statistikkårsak`() {
             // Arrange
             every { autovedtakSøknadValideringService.validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(behandling) } throws
-                AutovedtakMåBehandlesManueltFeil("Behandling av søknad må håndteres manuelt.")
+                AutovedtakMåBehandlesManueltFeil("Søknaden må behandles manuelt.")
 
             // Act & Assert
             assertThrows<Feil> { autovedtakSøknadService.kjørBehandling(søknadData) }
@@ -420,15 +418,15 @@ class AutovedtakSøknadServiceTest {
             // Arrange
             val henleggBehandlingInfoSlot = slot<HenleggBehandlingInfoDto>()
             every { autovedtakSøknadValideringService.validerAtSimuleringGirUtbetalingUtenFeilutbetaling(simulering) } throws
-                AutovedtakSøknadMåBehandlesManueltFeil("Behandling av søknad må håndteres manuelt.", INGEN_UTBETALING)
+                AutovedtakSøknadMåBehandlesManueltFeil("Søknaden må behandles manuelt.", INGEN_UTBETALING)
 
             // Act
             autovedtakSøknadService.kjørBehandling(søknadData)
 
             // Assert
             verify(exactly = 1) { stegService.håndterHenleggBehandling(automatiskBehandling, capture(henleggBehandlingInfoSlot)) }
-            assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo("Behandling av søknad må håndteres manuelt.")
-            verify(exactly = 1) { stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = "Behandling av søknad må håndteres manuelt.")) }
+            assertThat(henleggBehandlingInfoSlot.captured.begrunnelse).isEqualTo("Søknaden må behandles manuelt.")
+            verify(exactly = 1) { stegService.håndterNyBehandling(nyBehandling.copy(oppgavebeskrivelse = "Søknaden må behandles manuelt.")) }
             verify(exactly = 0) {
                 autovedtakService.opprettToTrinnskontrollOgVedtaksbrevForAutomatiskBehandling(any())
                 taskService.save(any())

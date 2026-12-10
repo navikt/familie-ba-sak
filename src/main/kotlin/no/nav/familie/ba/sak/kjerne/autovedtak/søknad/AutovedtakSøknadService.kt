@@ -60,7 +60,7 @@ class AutovedtakSøknadService(
                 automatiskBehandling = automatiskBehandling,
                 behandlingsdata = behandlingsdata,
                 begrunnelse = feil.beskrivelse,
-                begrunnelseIOppgave = feil.oppgavebeskrivelse,
+                begrunnelseIOppgave = feil.beskrivelse,
             )
         }
     }

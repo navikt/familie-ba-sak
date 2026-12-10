@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.EnumSource
 
 class AutovedtakSøknadMåBehandlesManueltÅrsakTest {
     @Test
-    fun `skal bruke kort beskrivelse som oppgavebeskrivelse når den ikke er angitt`() {
+    fun `skal bruke beskrivelse som melding`() {
         // Arrange
         val beskrivelse = "Vilkårsvurderingen er ikke oppfylt."
 
@@ -21,7 +21,6 @@ class AutovedtakSøknadMåBehandlesManueltÅrsakTest {
         val feil = AutovedtakSøknadMåBehandlesManueltFeil(beskrivelse = beskrivelse, årsak = SØKER_VILKÅR_BOSATT_I_RIKET)
 
         // Assert
-        assertThat(feil.oppgavebeskrivelse).isEqualTo(beskrivelse)
         assertThat(feil.message).isEqualTo(beskrivelse)
         assertThat(feil.toString()).isEqualTo("${feil.javaClass.name}: $beskrivelse")
     }

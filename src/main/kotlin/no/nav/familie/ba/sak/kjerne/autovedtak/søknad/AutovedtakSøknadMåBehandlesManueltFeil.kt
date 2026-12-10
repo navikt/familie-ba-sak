@@ -10,10 +10,12 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.LOVLIG_OPPH
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.UNDER_18_ÅR
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.UTVIDET_BARNETRYGD
 
+const val SØKNADEN_MÅ_BEHANDLES_MANUELT = "Søknaden må behandles manuelt."
+const val SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK = "Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\n$SØKNADEN_MÅ_BEHANDLES_MANUELT"
+
 class AutovedtakSøknadMåBehandlesManueltFeil(
     beskrivelse: String,
     val årsaker: List<AutovedtakSøknadMåBehandlesManueltÅrsak>,
-    val oppgavebeskrivelse: String = beskrivelse,
 ) : AutovedtakMåBehandlesManueltFeil(beskrivelse) {
     constructor(
         beskrivelse: String,

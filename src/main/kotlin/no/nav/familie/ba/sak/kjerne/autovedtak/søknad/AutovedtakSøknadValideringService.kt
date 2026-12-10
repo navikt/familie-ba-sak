@@ -78,7 +78,7 @@ class AutovedtakSøknadValideringService(
         } catch (feil: UtbetalingsikkerhetFeil) {
             secureLogger.info("Automatisk behandling av søknad i behandling ${behandling.id} gir mer enn 100% utbetaling for barn: ${feil.message}")
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad gir utbetaling som overstiger 100% for ett eller flere barn.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = "Automatisk behandling av søknad gir utbetaling som overstiger 100% for ett eller flere barn.\n$SØKNADEN_MÅ_BEHANDLES_MANUELT",
                 årsak = UTBETALING_OVER_100_PROSENT_BARN,
             )
         }
@@ -88,7 +88,7 @@ class AutovedtakSøknadValideringService(
         } catch (feil: UtbetalingsikkerhetFeil) {
             secureLogger.info("Automatisk behandling av søknad i behandling ${behandling.id} gir mer enn 100% utvidet barnetrygd for søker: ${feil.message}")
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad gir utbetaling av utvidet barnetrygd som overstiger 100% for søker.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = "Automatisk behandling av søknad gir utbetaling av utvidet barnetrygd som overstiger 100% for søker.\n$SØKNADEN_MÅ_BEHANDLES_MANUELT",
                 årsak = UTBETALING_OVER_100_PROSENT_SØKER,
             )
         }
@@ -126,13 +126,9 @@ class AutovedtakSøknadValideringService(
 
         if (harOverlapp) {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad gir andeler som overlapper med andeler i en tidligere iverksatt behandling for samme barn.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = "Automatisk behandling av søknad gir andeler som overlapper med andeler i en tidligere iverksatt behandling for samme barn.\n$SØKNADEN_MÅ_BEHANDLES_MANUELT",
                 årsak = OVERLAPP_ANDELER_FOR_BARN,
             )
         }
-    }
-
-    companion object {
-        private const val MÅ_HÅNDTERES_MANUELT = "Behandling av søknad må håndteres manuelt."
     }
 }
