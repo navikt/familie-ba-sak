@@ -7,6 +7,7 @@ import io.mockk.runs
 import io.mockk.slot
 import io.mockk.verify
 import io.mockk.verifyOrder
+import no.nav.familie.ba.sak.datagenerator.lagBehandling
 import no.nav.familie.ba.sak.datagenerator.lagFagsak
 import no.nav.familie.ba.sak.datagenerator.lagMockJournalføringDto
 import no.nav.familie.ba.sak.datagenerator.lagTestJournalpost
@@ -14,11 +15,13 @@ import no.nav.familie.ba.sak.datagenerator.lagTilgangsstyrtJournalpost
 import no.nav.familie.ba.sak.datagenerator.randomFnr
 import no.nav.familie.ba.sak.ekstern.restDomene.JournalføringDto
 import no.nav.familie.ba.sak.ekstern.restDomene.NavnOgIdent
+import no.nav.familie.ba.sak.ekstern.restDomene.TilknyttetBehandling
 import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.IntegrasjonKlient
 import no.nav.familie.ba.sak.integrasjoner.journalføring.domene.Journalføringsbehandlingstype
 import no.nav.familie.ba.sak.integrasjoner.journalføring.domene.OppdaterJournalpostRequest
 import no.nav.familie.ba.sak.integrasjoner.journalføring.domene.OppdaterJournalpostResponse
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
+import no.nav.familie.ba.sak.kjerne.behandling.Søknadsinfo
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingSøknadsinfoService
 import no.nav.familie.ba.sak.kjerne.fagsak.Fagsak
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakService
@@ -37,6 +40,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.LocalDate
 import java.util.UUID
 
@@ -329,6 +334,54 @@ class InnkommendeJournalføringServiceTest {
                         journalføringDto.dokumenter[1].copy(logiskeVedlegg = logiskeVedleggDokument2),
                     ),
             )
+        }
+    }
+
+    @Nested
+    inner class JournalførSøknadPåEksisterendeBehandling {
+        private val journalpostId = "123"
+        private val behandling = lagBehandling()
+
+        @BeforeEach
+        fun setUp() {
+            every { mockedFagsakService.hentEllerOpprettFagsak(any(), any(), any(), any(), any()) } returns lagFagsak()
+            every { mockedBehandlingHentOgPersisterService.hent(behandling.id) } returns behandling
+            every { mockedBehandlingSøknadsinfoService.lagreSøknadsinfo(any(), any(), any()) } just runs
+            every { mockedLoggService.opprettMottattDokument(any(), any(), any()) } just runs
+            every { mockedIntegrasjonKlient.oppdaterJournalpost(any(), any()) } returns OppdaterJournalpostResponse(journalpostId)
+            every { mockedIntegrasjonKlient.ferdigstillJournalpost(any(), any()) } just runs
+            every { mockedIntegrasjonKlient.ferdigstillOppgave(any()) } just runs
+            every { mockedJournalføringMetrikk.tellManuellJournalføringsmetrikker(any(), any()) } just runs
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = ["NAV 33-00.07", "NAV 33-00.09", "NAVp 33-00.07", "NAVp 33-00.09"])
+        fun `skal lagre søknadsinfo på behandlingen når søknaden har brevkode for søknad om barnetrygd`(brevkode: String) {
+            // Arrange
+            val journalpost =
+                lagTestJournalpost(
+                    personIdent = randomFnr(),
+                    journalpostId = journalpostId,
+                    avsenderMottakerIdType = AvsenderMottakerIdType.FNR,
+                    kanal = "SKAN_IM",
+                )
+            every { mockedIntegrasjonKlient.hentJournalpost(journalpostId) } returns
+                journalpost.copy(dokumenter = journalpost.dokumenter!!.map { if (it.brevkode != null) it.copy(brevkode = brevkode) else it })
+
+            val request =
+                lagMockJournalføringDto(bruker = NavnOgIdent("Mock", randomFnr())).copy(
+                    opprettOgKnyttTilNyBehandling = false,
+                    tilknyttedeBehandlinger =
+                        listOf(TilknyttetBehandling(Journalføringsbehandlingstype.FØRSTEGANGSBEHANDLING, behandling.id.toString())),
+                )
+
+            // Act
+            innkommendeJournalføringService.journalfør(request, journalpostId, "4820", "1")
+
+            // Assert
+            val søknadsinfo = slot<Søknadsinfo>()
+            verify(exactly = 1) { mockedBehandlingSøknadsinfoService.lagreSøknadsinfo(any(), capture(søknadsinfo), behandling) }
+            assertThat(søknadsinfo.captured.brevkode).isEqualTo(brevkode)
         }
     }
 }
