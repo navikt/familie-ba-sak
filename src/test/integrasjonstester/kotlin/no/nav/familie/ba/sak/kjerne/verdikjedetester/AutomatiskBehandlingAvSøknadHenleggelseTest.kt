@@ -86,7 +86,7 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
         assertThat(behandleSakOppgaver).hasSize(1)
         val behandleSakOppgave = behandleSakOppgaver.single()
         assertThat(behandleSakOppgave.behandlingId).isEqualTo(manuellBehandling.id)
-        assertThat(behandleSakOppgave.beskrivelse).isEqualTo("Automatisk behandling av søknad fører til feilutbetaling.\nBehandling av søknad må håndteres manuelt.")
+        assertThat(behandleSakOppgave.beskrivelse).isEqualTo("Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.")
     }
 
     @Test
@@ -112,7 +112,7 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
         val behandleSakOppgave = hentBehandleSakOppgaver(behandlinger).single()
         assertThat(behandleSakOppgave.behandlingId).isEqualTo(behandlinger.single { !it.skalBehandlesAutomatisk }.id)
         assertThat(behandleSakOppgave.beskrivelse).isEqualTo(
-            "Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.\n- Du må vurdere om barn født 12.06.25 bor fast hos søker.",
+            "Vilkår «Bor med søker» for barnet født 12.06.2025 kunne ikke vurderes automatisk og er ikke preutfylt.\nSøknaden må behandles manuelt.",
         )
 
         val henleggelseslogg =
@@ -120,7 +120,9 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
                 .hentBehandlingslogg(automatiskBehandling.id)
                 .data!!
                 .single { it.type == LoggType.HENLEGG_BEHANDLING }
-        assertThat(henleggelseslogg.tekst).isEqualTo("Behandlingen er automatisk henlagt: Vilkårsvurderingen er ikke oppfylt.")
+        assertThat(henleggelseslogg.tekst).isEqualTo(
+            "Behandlingen er automatisk henlagt: Vilkår «Bor med søker» for barnet født 12.06.2025 kunne ikke vurderes automatisk og er ikke preutfylt.\nSøknaden må behandles manuelt.",
+        )
     }
 
     @Test
@@ -143,13 +145,13 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
 
         val behandleSakOppgave = hentBehandleSakOppgaver(behandlinger).single()
         assertThat(behandleSakOppgave.behandlingId).isEqualTo(behandlinger.single { !it.skalBehandlesAutomatisk }.id)
-        assertThat(behandleSakOppgave.beskrivelse).isEqualTo("Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.")
+        assertThat(behandleSakOppgave.beskrivelse).isEqualTo("Vilkår «Bosatt i riket» for søker kunne ikke vurderes automatisk og er ikke preutfylt.\nSøknaden må behandles manuelt.")
     }
 
     @Test
     fun `skal sende søknaden til manuell behandling når søker har svart at barnet har oppholdt seg utenfor Norge de siste 12 månedene`() {
         // Arrange
-        val nyBehandling = opprettFagsakMedSøknad(søknadInneholderVedlegg = false, barnHarOppholdtSegUtenforNorgeSiste12Mnd = true)
+        val nyBehandling = opprettFagsakMedSøknad(søknadInneholderVedlegg = false, barnHarOppholdtSegUtenforNorgeSiste12Mnd = true, barnFødselsdato = LocalDate.of(2025, 6, 12))
 
         // Act
         val behandlinger = behandleAutomatiskSøknad(nyBehandling)
@@ -166,7 +168,7 @@ class AutomatiskBehandlingAvSøknadHenleggelseTest(
 
         val behandleSakOppgave = hentBehandleSakOppgaver(behandlinger).single()
         assertThat(behandleSakOppgave.behandlingId).isEqualTo(behandlinger.single { !it.skalBehandlesAutomatisk }.id)
-        assertThat(behandleSakOppgave.beskrivelse).isEqualTo("Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.")
+        assertThat(behandleSakOppgave.beskrivelse).isEqualTo("Vilkår «Bosatt i riket» for barnet født 12.06.2025 kunne ikke vurderes automatisk og er ikke preutfylt.\nSøknaden må behandles manuelt.")
     }
 
     private fun opprettFagsakMedSøknad(

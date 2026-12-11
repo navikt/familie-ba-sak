@@ -31,7 +31,7 @@ class AutovedtakSøknadBegrunnelseService(
 
         if (månederMedNyInnvilgelse.isEmpty()) {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Det er forsøkt å begrunne autovedtak søknad men det ble ikke funnet noen perioder med ny innvilgelse.\nSøknaden må behandles manuelt.",
+                beskrivelse = SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK,
                 årsak = MANGLER_PERIODE_MED_NY_INNVILGELSE,
             )
         }

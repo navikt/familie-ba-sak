@@ -112,7 +112,7 @@ class AutovedtakSøknadBegrunnelseServiceTest {
             assertThrows<AutovedtakMåBehandlesManueltFeil> {
                 autovedtakSøknadBegrunnelseService.begrunnAutovedtakForSøknad(behandling)
             }
-        assertThat(feil.message).isEqualTo("Det er forsøkt å begrunne autovedtak søknad men det ble ikke funnet noen perioder med ny innvilgelse.\nSøknaden må behandles manuelt.")
+        assertThat(feil.message).isEqualTo("Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.")
         verify(exactly = 0) { vedtaksperiodeHentOgPersisterService.lagre(any<List<VedtaksperiodeMedBegrunnelser>>()) }
     }
 

@@ -1,11 +1,9 @@
 package no.nav.familie.ba.sak.kjerne.autovedtak.søknad
 
-import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.common.Utils.slåSammen
 import no.nav.familie.ba.sak.common.førsteDagIInneværendeMåned
 import no.nav.familie.ba.sak.common.secureLogger
 import no.nav.familie.ba.sak.common.sisteDagIInneværendeMåned
-import no.nav.familie.ba.sak.common.tilKortString
 import no.nav.familie.ba.sak.integrasjoner.infotrygd.opphørtFomSomYearMonth
 import no.nav.familie.ba.sak.integrasjoner.infotrygd.virkningFomSomYearMonth
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.BEHANDLINGSRESULTAT_IKKE_INNVILGET
@@ -15,6 +13,7 @@ import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehan
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.OVERLAPP_INFOTRYGD
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.OVERLAPP_TIDLIGERE_UTBETALING
 import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.AutovedtakSøknadMåBehandlesManueltÅrsak.VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL
+import no.nav.familie.ba.sak.kjerne.autovedtak.søknad.beskrivelse.Vilkårbeskriver
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat.DELVIS_INNVILGET
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat.INNVILGET
@@ -23,10 +22,6 @@ import no.nav.familie.ba.sak.kjerne.beregning.domene.tilTidslinjerPerAktørOgTyp
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.ba.sak.kjerne.simulering.domene.ØkonomiSimuleringMottaker
 import no.nav.familie.ba.sak.kjerne.simulering.vedtakSimuleringMottakereTilSimuleringDto
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.PersonResultat
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.BOR_MED_SØKER
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
 import no.nav.familie.kontrakter.ba.infotrygd.Stønad
 import no.nav.familie.tidslinje.Periode
@@ -39,8 +34,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 object AutovedtakSøknadValidering {
-    private const val MÅ_HÅNDTERES_MANUELT = "Behandling av søknad må håndteres manuelt."
-
     fun validerAtVilkårsvurderingErOppfylt(
         vilkårsvurdering: Vilkårsvurdering,
         fødselsdatoer: Map<Aktør, LocalDate>,
@@ -62,15 +55,8 @@ object AutovedtakSøknadValidering {
                         erSøker = personResultat.erSøkersResultater(),
                     )
                 }
-            val fødselsdatoerForBarnMedFeiletBorMedSøkerVilkår = fødselsdatoerForBarnMedFeiletVilkår(feiledeVilkår, fødselsdatoer, BOR_MED_SØKER)
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Vilkårsvurderingen er ikke oppfylt.",
-                oppgavebeskrivelse =
-                    buildString {
-                        appendLine("Vilkårsvurderingen er ikke oppfylt.")
-                        appendLine(MÅ_HÅNDTERES_MANUELT)
-                        fødselsdatoerForBarnMedFeiletBorMedSøkerVilkår?.let { appendLine("- Du må vurdere om barn født $it bor fast hos søker.") }
-                    }.trim(),
+                beskrivelse = Vilkårbeskriver.lagBeskrivelseForVilkårSomKreverManuellKontroll(feiledeVilkår, fødselsdatoer),
                 årsaker = årsaker,
             )
         }
@@ -83,40 +69,25 @@ object AutovedtakSøknadValidering {
                 .filter { it.begrunnelseForManuellKontroll != null }
 
         if (vilkårMedBegrunnelseForManuellKontroll.isNotEmpty()) {
-            val vilkårSomMåSesNærmerePå =
+            val vilkårSomMåKontrolleres =
                 vilkårMedBegrunnelseForManuellKontroll
                     .sortedBy { it.vilkårType.ordinal }
-                    .map { it.vilkårType.beskrivelse }
+                    .map { "«${it.vilkårType.beskrivelse}»" }
                     .distinct()
-                    .joinToString(", ")
+                    .slåSammen()
 
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Det finnes vilkår som må ses nærmere på: $vilkårSomMåSesNærmerePå.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = "Vilkår $vilkårSomMåKontrolleres må kontrolleres.\n$SØKNADEN_MÅ_BEHANDLES_MANUELT",
                 årsak = VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL,
             )
         }
     }
 
-    private fun fødselsdatoerForBarnMedFeiletVilkår(
-        feiledeVilkår: List<Pair<PersonResultat, VilkårResultat>>,
-        fødselsdatoer: Map<Aktør, LocalDate>,
-        vilkår: Vilkår,
-    ): String? =
-        feiledeVilkår
-            .filter { (_, vilkårResultat) -> vilkårResultat.vilkårType == vilkår }
-            .map { (personResultat, _) -> personResultat.aktør }
-            .distinct()
-            .ifEmpty { return null }
-            .map { aktør -> fødselsdatoer[aktør] ?: throw Feil("Fant ikke fødselsdato for barn for vilkår $vilkår.") }
-            .sorted()
-            .map { it.tilKortString() }
-            .slåSammen()
-
     fun validerAtBehandlingsresultatErInnvilgetEllerDelvisInnvilget(behandlingsresultat: Behandlingsresultat) {
         val gyldigeBehandlingsresultater = setOf(INNVILGET, DELVIS_INNVILGET)
         if (behandlingsresultat !in gyldigeBehandlingsresultater) {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad gir behandlingsresultatet '${behandlingsresultat.displayName}'.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK,
                 årsak = BEHANDLINGSRESULTAT_IKKE_INNVILGET,
             )
         }
@@ -150,7 +121,7 @@ object AutovedtakSøknadValidering {
                     "AktørIder: ${personerMedEndringIAndelerUtenKrav.map { it.aktørId }}",
             )
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad gir endring i andeler for ${personerMedEndringIAndelerUtenKrav.size} person(er) det ikke er fremstilt krav for.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK,
                 årsak = ENDREDE_ANDELER_FOR_BARN_UTEN_FREMSTILT_KRAV,
             )
         }
@@ -177,7 +148,7 @@ object AutovedtakSøknadValidering {
 
         if (innvilgetTidslinje.harOverlappMed(tidligereAndelerTidslinje)) {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad innvilger for periode(r) som overlapper med tidligere utbetaling til søker.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK,
                 årsak = OVERLAPP_TIDLIGERE_UTBETALING,
             )
         }
@@ -190,7 +161,7 @@ object AutovedtakSøknadValidering {
 
         if (innvilgetTidslinje.harOverlappMed(infotrygdstønaderTidslinje)) {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad innvilger for periode(r) som overlapper med tidligere utbetaling til søker i Infotrygd.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK,
                 årsak = OVERLAPP_INFOTRYGD,
             )
         }
@@ -213,7 +184,7 @@ object AutovedtakSøknadValidering {
 
         if (harIngenUtbetaling) {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad fører til ingen utbetaling.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK,
                 årsak = INGEN_UTBETALING,
             )
         }
@@ -223,7 +194,7 @@ object AutovedtakSøknadValidering {
         val feilutbetaling = vedtakSimuleringMottakereTilSimuleringDto(simulering).feilutbetaling
         if (feilutbetaling > BigDecimal.ZERO) {
             throw AutovedtakSøknadMåBehandlesManueltFeil(
-                beskrivelse = "Automatisk behandling av søknad fører til feilutbetaling.\n$MÅ_HÅNDTERES_MANUELT",
+                beskrivelse = SYSTEMET_KLARTE_IKKE_Å_BEHANDLE_SØKNADEN_AUTOMATISK,
                 årsak = FEILUTBETALING,
             )
         }

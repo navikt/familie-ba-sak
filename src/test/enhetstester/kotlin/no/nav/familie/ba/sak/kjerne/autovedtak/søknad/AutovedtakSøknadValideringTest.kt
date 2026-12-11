@@ -84,8 +84,7 @@ class AutovedtakSøknadValideringTest {
                 }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Vilkårsvurderingen er ikke oppfylt.")
-            assertThat(feil.oppgavebeskrivelse).isEqualTo("Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.message).isEqualTo("Vilkår «Bosatt i riket» for søker er ikke oppfylt.\nSøknaden må behandles manuelt.")
             assertThat(feil.årsaker).containsExactly(SØKER_VILKÅR_BOSATT_I_RIKET)
         }
 
@@ -115,12 +114,12 @@ class AutovedtakSøknadValideringTest {
                 }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Vilkårsvurderingen er ikke oppfylt.")
-            assertThat(feil.oppgavebeskrivelse).isEqualTo(
-                "Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.\n- Du må vurdere om barn født 01.01.24 bor fast hos søker.",
-            )
+            val forventetBeskrivelse =
+                "Vilkår «Bor med søker» for barnet født 01.01.2024 er ikke oppfylt.\n" +
+                    "Vilkår «Lovlig opphold» for barnet født 01.01.2024 er ikke oppfylt.\n" +
+                    "Søknaden må behandles manuelt."
+            assertThat(feil.message).isEqualTo(forventetBeskrivelse)
             assertThat(feil.årsaker).containsExactlyInAnyOrder(BARN_VILKÅR_BOR_MED_SØKER, BARN_VILKÅR_LOVLIG_OPPHOLD)
-            assertThat(feil.toString()).doesNotContain("01.01.24")
         }
 
         @Test
@@ -154,11 +153,8 @@ class AutovedtakSøknadValideringTest {
                 }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Vilkårsvurderingen er ikke oppfylt.")
-            assertThat(feil.oppgavebeskrivelse).isEqualTo(
-                "Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt." +
-                    "\n- Du må vurdere om barn født 01.01.24 og 01.01.25 bor fast hos søker.",
-            )
+            val forventetBeskrivelse = "Vilkår «Bor med søker» for barna født 01.01.2024 og 01.01.2025 er ikke oppfylt.\nSøknaden må behandles manuelt."
+            assertThat(feil.message).isEqualTo(forventetBeskrivelse)
             assertThat(feil.årsaker).containsExactly(BARN_VILKÅR_BOR_MED_SØKER, BARN_VILKÅR_BOR_MED_SØKER)
         }
 
@@ -246,111 +242,137 @@ class AutovedtakSøknadValideringTest {
             assertThat(feil.toString()).doesNotContain(barnFremstiltKravFor.aktørId)
         }
 
-        @ParameterizedTest
-        @CsvSource(
-            delimiter = '|',
-            value = [
-                "1|01.01.26",
-                "2|01.01.24 og 01.01.26",
-                "3|01.01.24, 01.01.25 og 01.01.26",
-            ],
-        )
-        fun `skal formatere fødselsdatoer kronologisk uavhengig av rekkefølge i map`(
-            antallBarn: Int,
-            forventedeDatoer: String,
-        ) {
+        @Test
+        fun `skal skrive at vilkåret ikke kunne vurderes når det ikke er vurdert`() {
             // Arrange
-            val fødselsdatoer =
-                listOf(
-                    LocalDate.of(2026, 1, 1),
-                    LocalDate.of(2024, 1, 1),
-                    LocalDate.of(2025, 1, 1),
-                ).take(antallBarn)
-            val fødselsdatoerPerAktør = fødselsdatoer.associateBy { lagPerson(type = PersonType.BARN).aktør }
-            val vilkårsvurdering = lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(fødselsdatoerPerAktør.keys)
+            val vilkårsvurdering = lagVilkårsvurderingMedFeiledeVilkår(Triple(søker, Vilkår.LOVLIG_OPPHOLD, Resultat.IKKE_VURDERT))
 
             // Act
-            val feil =
-                assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
-                    AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, fødselsdatoerPerAktør)
-                }
+            val feil = assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> { AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, emptyMap()) }
 
             // Assert
-            assertThat(feil.oppgavebeskrivelse).isEqualTo(
-                "Vilkårsvurderingen er ikke oppfylt.\nBehandling av søknad må håndteres manuelt.\n- Du må vurdere om barn født $forventedeDatoer bor fast hos søker.",
-            )
+            assertThat(feil.message).isEqualTo("Vilkår «Lovlig opphold» for søker kunne ikke vurderes automatisk og er ikke preutfylt.\nSøknaden må behandles manuelt.")
         }
 
         @Test
-        fun `skal beholde tvillinger som separate fødselsdatooppføringer`() {
+        fun `skal samle søker og barn sortert etter fødselsdato i samme setning`() {
             // Arrange
-            val dato = LocalDate.of(2024, 1, 1)
-            val aktører = listOf(lagPerson(type = PersonType.BARN).aktør, lagPerson(type = PersonType.BARN).aktør)
-            val vilkårsvurdering = lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(aktører)
-
-            // Act
-            val feil =
-                assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
-                    AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, aktører.associateWith { dato })
-                }
-
-            // Assert
-            assertThat(feil.oppgavebeskrivelse).endsWith("\n- Du må vurdere om barn født 01.01.24 og 01.01.24 bor fast hos søker.")
-        }
-
-        @Test
-        fun `skal bare ta med barn der bor med søker-vilkåret ikke er oppfylt`() {
-            // Arrange
-            val barnMedIkkeOppfyltBorMedSøkerVilkår = lagPerson(type = PersonType.BARN).aktør
-            val barnMedOppfyltBorMedSøkerVilkår = lagPerson(type = PersonType.BARN).aktør
-            val barnUtenBorMedSøkerVilkår = lagPerson(type = PersonType.BARN).aktør
             val vilkårsvurdering =
-                lagVilkårsvurdering(behandling = behandling, lagPersonResultater = { vurdering ->
-                    listOf(barnMedIkkeOppfyltBorMedSøkerVilkår, barnMedOppfyltBorMedSøkerVilkår, barnUtenBorMedSøkerVilkår)
-                        .map { aktør ->
-                            lagPersonResultat(vilkårsvurdering = vurdering, aktør = aktør, lagVilkårResultater = { personResultat ->
-                                when (aktør) {
-                                    barnMedIkkeOppfyltBorMedSøkerVilkår -> {
-                                        setOf(
-                                            lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.UNDER_18_ÅR, resultat = Resultat.OPPFYLT),
-                                            lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOR_MED_SØKER, resultat = Resultat.IKKE_OPPFYLT),
-                                        )
-                                    }
+                lagVilkårsvurderingMedFeiledeVilkår(
+                    Triple(barnUtenKrav, Vilkår.BOSATT_I_RIKET, Resultat.IKKE_OPPFYLT),
+                    Triple(søker, Vilkår.BOSATT_I_RIKET, Resultat.IKKE_OPPFYLT),
+                    Triple(barnFremstiltKravFor, Vilkår.BOSATT_I_RIKET, Resultat.IKKE_OPPFYLT),
+                )
+            val fødselsdatoer = mapOf(barnUtenKrav to LocalDate.of(2026, 2, 2), barnFremstiltKravFor to LocalDate.of(2024, 1, 1))
 
-                                    barnMedOppfyltBorMedSøkerVilkår -> {
-                                        setOf(
-                                            lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.UNDER_18_ÅR, resultat = Resultat.OPPFYLT),
-                                            lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOR_MED_SØKER, resultat = Resultat.OPPFYLT),
-                                            lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOSATT_I_RIKET, resultat = Resultat.IKKE_OPPFYLT),
-                                        )
-                                    }
+            // Act
+            val feil = assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> { AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, fødselsdatoer) }
 
-                                    else -> {
-                                        setOf(
-                                            lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.UNDER_18_ÅR, resultat = Resultat.OPPFYLT),
-                                            lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.BOSATT_I_RIKET, resultat = Resultat.IKKE_OPPFYLT),
-                                        )
-                                    }
-                                }
-                            })
-                        }.toSet()
-                })
-            val fødselsdatoer =
-                mapOf(
-                    barnMedIkkeOppfyltBorMedSøkerVilkår to LocalDate.of(2024, 1, 1),
-                    barnMedOppfyltBorMedSøkerVilkår to LocalDate.of(2025, 1, 1),
-                    barnUtenBorMedSøkerVilkår to LocalDate.of(2026, 1, 1),
+            // Assert
+            assertThat(feil.message).isEqualTo("Vilkår «Bosatt i riket» for søker og for barna født 01.01.2024 og 02.02.2026 er ikke oppfylt.\nSøknaden må behandles manuelt.")
+        }
+
+        @Test
+        fun `skal skrive én setning per vilkår med søker først`() {
+            // Arrange
+            val vilkårsvurdering =
+                lagVilkårsvurderingMedFeiledeVilkår(
+                    Triple(barnFremstiltKravFor, Vilkår.BOR_MED_SØKER, Resultat.IKKE_OPPFYLT),
+                    Triple(søker, Vilkår.LOVLIG_OPPHOLD, Resultat.IKKE_OPPFYLT),
                 )
 
             // Act
             val feil =
                 assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
-                    AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, fødselsdatoer)
+                    AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, mapOf(barnFremstiltKravFor to LocalDate.of(2026, 2, 2)))
                 }
 
             // Assert
-            assertThat(feil.oppgavebeskrivelse).endsWith("- Du må vurdere om barn født 01.01.24 bor fast hos søker.")
+            assertThat(feil.message).isEqualTo(
+                "Vilkår «Lovlig opphold» for søker er ikke oppfylt.\n" +
+                    "Vilkår «Bor med søker» for barnet født 02.02.2026 er ikke oppfylt.\n" +
+                    "Søknaden må behandles manuelt.",
+            )
         }
+
+        @Test
+        fun `skal skrive ikke oppfylt før kunne ikke vurderes`() {
+            // Arrange
+            val vilkårsvurdering =
+                lagVilkårsvurderingMedFeiledeVilkår(
+                    Triple(søker, Vilkår.LOVLIG_OPPHOLD, Resultat.IKKE_VURDERT),
+                    Triple(barnFremstiltKravFor, Vilkår.BOR_MED_SØKER, Resultat.IKKE_OPPFYLT),
+                )
+
+            // Act
+            val feil =
+                assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
+                    AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, mapOf(barnFremstiltKravFor to LocalDate.of(2026, 2, 2)))
+                }
+
+            // Assert
+            val forventetBeskrivelse =
+                "Vilkår «Bor med søker» for barnet født 02.02.2026 er ikke oppfylt.\n" +
+                    "Vilkår «Lovlig opphold» for søker kunne ikke vurderes automatisk og er ikke preutfylt.\n" +
+                    "Søknaden må behandles manuelt."
+            assertThat(feil.message).isEqualTo(forventetBeskrivelse)
+        }
+
+        @ParameterizedTest
+        @CsvSource(
+            delimiter = '|',
+            value = [
+                "2024-01-01|barnet født 01.01.2024",
+                "2024-01-01,2024-01-01|begge barna født 01.01.2024",
+                "2024-01-01,2024-01-01,2024-01-01|de tre barna født 01.01.2024",
+                "2026-02-02,2019-05-10|barna født 10.05.2019 og 02.02.2026",
+                "2026-02-02,2019-05-10,2022-06-15|barna født 10.05.2019, 15.06.2022 og 02.02.2026",
+            ],
+        )
+        fun `skal beskrive barna med fødselsdato`(
+            datoer: String,
+            forventetHvem: String,
+        ) {
+            // Arrange
+            val fødselsdatoerPerAktør = datoer.split(",").associate { lagPerson(type = PersonType.BARN).aktør to LocalDate.parse(it) }
+            val vilkårsvurdering = lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(fødselsdatoerPerAktør.keys)
+
+            // Act
+            val feil = assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> { AutovedtakSøknadValidering.validerAtVilkårsvurderingErOppfylt(vilkårsvurdering, fødselsdatoerPerAktør) }
+
+            // Assert
+            assertThat(feil.message).isEqualTo("Vilkår «Bor med søker» for $forventetHvem er ikke oppfylt.\nSøknaden må behandles manuelt.")
+        }
+
+        private fun lagVilkårsvurderingMedFeiledeVilkår(vararg feiledeVilkår: Triple<Aktør, Vilkår, Resultat>) =
+            lagVilkårsvurdering(
+                behandling = behandling,
+                lagPersonResultater = { vurdering ->
+                    feiledeVilkår
+                        .groupBy({ it.first }, { it.second to it.third })
+                        .map { (aktør, vilkårOgResultater) ->
+                            lagPersonResultat(
+                                vilkårsvurdering = vurdering,
+                                aktør = aktør,
+                                lagVilkårResultater = { personResultat ->
+                                    val feiledeVilkårResultater =
+                                        vilkårOgResultater.map { (vilkår, resultat) ->
+                                            lagVilkårResultat(
+                                                personResultat = personResultat,
+                                                vilkårType = vilkår,
+                                                resultat = resultat,
+                                            )
+                                        }
+                                    if (aktør == søker) {
+                                        feiledeVilkårResultater.toSet()
+                                    } else {
+                                        (feiledeVilkårResultater + lagVilkårResultat(personResultat = personResultat, vilkårType = Vilkår.UNDER_18_ÅR, resultat = Resultat.OPPFYLT)).toSet()
+                                    }
+                                },
+                            )
+                        }.toSet()
+                },
+            )
 
         private fun lagVilkårsvurderingMedIkkeOppfyltBorMedSøkerVilkår(aktører: Collection<Aktør>) =
             lagVilkårsvurdering(
@@ -426,7 +448,7 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Det finnes vilkår som må ses nærmere på: ${Vilkår.LOVLIG_OPPHOLD.beskrivelse}.\nBehandling av søknad må håndteres manuelt.",
+                "Vilkår «Lovlig opphold» må kontrolleres.\nSøknaden må behandles manuelt.",
             )
             assertThat(feil.årsaker).containsExactly(AutovedtakSøknadMåBehandlesManueltÅrsak.VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL)
         }
@@ -490,9 +512,35 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Det finnes vilkår som må ses nærmere på: ${Vilkår.BOSATT_I_RIKET.beskrivelse}, ${Vilkår.LOVLIG_OPPHOLD.beskrivelse}.\nBehandling av søknad må håndteres manuelt.",
+                "Vilkår «Bosatt i riket» og «Lovlig opphold» må kontrolleres.\nSøknaden må behandles manuelt.",
             )
             assertThat(feil.årsaker).containsExactly(AutovedtakSøknadMåBehandlesManueltÅrsak.VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL)
+        }
+
+        @Test
+        fun `skal skille vilkårene med komma og og når mer enn to vilkår må kontrolleres`() {
+            // Arrange
+            val vilkårsvurdering =
+                lagVilkårsvurderingMedVilkår(
+                    aktør = søker,
+                    vilkårMedBegrunnelse =
+                        mapOf(
+                            Vilkår.UTVIDET_BARNETRYGD to BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_FRA_SØKNAD,
+                            Vilkår.LOVLIG_OPPHOLD to BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_ARBEIDSFORHOLD,
+                            Vilkår.BOSATT_I_RIKET to BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_FRA_SØKNAD,
+                        ),
+                )
+
+            // Act
+            val feil =
+                assertThrows<AutovedtakSøknadMåBehandlesManueltFeil> {
+                    AutovedtakSøknadValidering.validerAtVilkårsvurderingenIkkeHarBegrunnelseForManuellKontroll(vilkårsvurdering)
+                }
+
+            // Assert
+            assertThat(feil.message).isEqualTo(
+                "Vilkår «Bosatt i riket», «Lovlig opphold» og «Utvidet barnetrygd» må kontrolleres.\nSøknaden må behandles manuelt.",
+            )
         }
     }
 
@@ -577,7 +625,7 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Automatisk behandling av søknad innvilger for periode(r) som overlapper med tidligere utbetaling til søker.\nBehandling av søknad må håndteres manuelt.",
+                "Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.",
             )
         }
 
@@ -643,7 +691,7 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Automatisk behandling av søknad innvilger for periode(r) som overlapper med tidligere utbetaling til søker i Infotrygd.\nBehandling av søknad må håndteres manuelt.",
+                "Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.",
             )
         }
 
@@ -677,7 +725,7 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Automatisk behandling av søknad gir behandlingsresultatet '${behandlingsresultat.displayName}'.\nBehandling av søknad må håndteres manuelt.",
+                "Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.",
             )
         }
     }
@@ -732,7 +780,7 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Automatisk behandling av søknad gir endring i andeler for 1 person(er) det ikke er fremstilt krav for.\nBehandling av søknad må håndteres manuelt.",
+                "Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.",
             )
         }
 
@@ -747,7 +795,7 @@ class AutovedtakSøknadValideringTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Automatisk behandling av søknad gir endring i andeler for 2 person(er) det ikke er fremstilt krav for.\nBehandling av søknad må håndteres manuelt.",
+                "Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.",
             )
         }
 
@@ -901,7 +949,7 @@ class AutovedtakSøknadValideringTest {
             val feil = assertThrows<AutovedtakMåBehandlesManueltFeil> { AutovedtakSøknadValidering.validerAtSimuleringGirUtbetaling(simulering) }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Automatisk behandling av søknad fører til ingen utbetaling.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.message).isEqualTo("Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.")
         }
 
         @Test
@@ -910,7 +958,7 @@ class AutovedtakSøknadValideringTest {
             val feil = assertThrows<AutovedtakMåBehandlesManueltFeil> { AutovedtakSøknadValidering.validerAtSimuleringGirUtbetaling(emptyList()) }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Automatisk behandling av søknad fører til ingen utbetaling.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.message).isEqualTo("Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.")
         }
 
         @Test
@@ -923,7 +971,7 @@ class AutovedtakSøknadValideringTest {
             val feil = assertThrows<AutovedtakMåBehandlesManueltFeil> { AutovedtakSøknadValidering.validerAtSimuleringGirUtbetaling(simulering) }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Automatisk behandling av søknad fører til ingen utbetaling.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.message).isEqualTo("Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.")
         }
     }
 
@@ -948,7 +996,7 @@ class AutovedtakSøknadValideringTest {
             val feil = assertThrows<AutovedtakMåBehandlesManueltFeil> { AutovedtakSøknadValidering.validerAtDetIkkeErFeilutbetaling(simulering) }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Automatisk behandling av søknad fører til feilutbetaling.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.message).isEqualTo("Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.")
         }
     }
 

@@ -313,8 +313,9 @@ class AutovedtakSøknadValideringServiceTest {
                 }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Vilkårsvurderingen er ikke oppfylt.")
-            assertThat(feil.oppgavebeskrivelse).contains("barn født 01.01.20")
+            assertThat(feil.message).isEqualTo(
+                "Vilkår «Bor med søker» for barnet født 01.01.2020 er ikke oppfylt.\nSøknaden må behandles manuelt.",
+            )
         }
     }
 
@@ -358,7 +359,7 @@ class AutovedtakSøknadValideringServiceTest {
                 }
 
             // Assert
-            assertThat(feil.message).isEqualTo("Det finnes vilkår som må ses nærmere på: ${Vilkår.LOVLIG_OPPHOLD.beskrivelse}.\nBehandling av søknad må håndteres manuelt.")
+            assertThat(feil.message).isEqualTo("Vilkår «Lovlig opphold» må kontrolleres.\nSøknaden må behandles manuelt.")
             assertThat(feil.årsaker).containsExactly(AutovedtakSøknadMåBehandlesManueltÅrsak.VILKÅRSVURDERING_INNEHOLDER_BEGRUNNELSE_FOR_MANUELL_KONTROLL)
             verify(exactly = 1) { vilkårsvurderingService.hentAktivForBehandlingThrows(behandling.id) }
         }
@@ -407,7 +408,7 @@ class AutovedtakSøknadValideringServiceTest {
 
             // Assert
             assertThat(feil.message).isEqualTo(
-                "Automatisk behandling av søknad innvilger for periode(r) som overlapper med tidligere utbetaling til søker i Infotrygd.\nBehandling av søknad må håndteres manuelt.",
+                "Systemet klarte ikke å gjennomføre automatisk behandling av søknaden.\nSøknaden må behandles manuelt.",
             )
         }
     }
