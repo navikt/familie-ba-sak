@@ -270,7 +270,6 @@ class FakeIntegrasjonKlient :
 
     override fun hentSaksbehandler(id: String): Saksbehandler =
         Saksbehandler(
-            azureId = UUID.randomUUID(),
             navIdent = id,
             fornavn = "System",
             etternavn = "",
