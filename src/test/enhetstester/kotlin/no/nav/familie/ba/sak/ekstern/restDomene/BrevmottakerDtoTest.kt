@@ -1,9 +1,11 @@
 package no.nav.familie.ba.sak.ekstern.restDomene
 
+import no.nav.familie.ba.sak.common.FunksjonellFeil
 import no.nav.familie.ba.sak.datagenerator.lagBrevmottakerDb
 import no.nav.familie.ba.sak.datagenerator.lagBrevmottakerDto
 import no.nav.familie.ba.sak.kjerne.brev.mottaker.MottakerType
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
@@ -41,9 +43,9 @@ class BrevmottakerDtoTest {
         }
 
         @Test
-        fun `skal fjerne mellomrom rundt postnummer og poststed`() {
+        fun `skal trimme poststed med mellomrom rundt etter validering av rå felt`() {
             // Arrange
-            val brevmottakerDto = lagBrevmottakerDto(postnummer = " 0661 ", poststed = " Oslo ")
+            val brevmottakerDto = lagBrevmottakerDto(poststed = " Oslo ")
 
             // Act
             val brevmottaker = brevmottakerDto.tilDomene(behandlingId = 1)
@@ -51,6 +53,26 @@ class BrevmottakerDtoTest {
             // Assert
             assertThat(brevmottaker.postnummer).isEqualTo("0661")
             assertThat(brevmottaker.poststed).isEqualTo("Oslo")
+        }
+
+        @Test
+        fun `skal avvise postnummer med mellomrom rundt`() {
+            // Arrange
+            val brevmottakerDto = lagBrevmottakerDto(postnummer = " 1234 ")
+
+            // Act & Assert
+            assertThatThrownBy { brevmottakerDto.tilDomene(behandlingId = 1) }
+                .isInstanceOf(FunksjonellFeil::class.java)
+        }
+
+        @Test
+        fun `skal avvise poststed på 51 tegn før trimming`() {
+            // Arrange
+            val brevmottakerDto = lagBrevmottakerDto(poststed = " ${"a".repeat(49)} ")
+
+            // Act & Assert
+            assertThatThrownBy { brevmottakerDto.tilDomene(behandlingId = 1) }
+                .isInstanceOf(FunksjonellFeil::class.java)
         }
     }
 

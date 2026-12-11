@@ -27,15 +27,15 @@ data class BrevmottakerDb(
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
     var type: MottakerType,
-    @Column(name = "navn", nullable = false, length = 70)
+    @Column(name = "navn", nullable = false, length = 80)
     var navn: String,
-    @Column(name = "adresselinje_1", nullable = false, length = 40)
+    @Column(name = "adresselinje_1", nullable = false, length = 80)
     var adresselinje1: String,
-    @Column(name = "adresselinje_2", length = 40)
+    @Column(name = "adresselinje_2", length = 80)
     var adresselinje2: String? = null,
     @Column(name = "postnummer", nullable = false, length = 10)
     var postnummer: String,
-    @Column(name = "poststed", nullable = false, length = 30)
+    @Column(name = "poststed", nullable = false, length = 50)
     var poststed: String,
     @Column(name = "landkode", nullable = false, length = 2)
     var landkode: String,
