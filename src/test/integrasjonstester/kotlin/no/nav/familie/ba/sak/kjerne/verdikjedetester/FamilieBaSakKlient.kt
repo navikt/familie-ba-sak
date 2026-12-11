@@ -226,16 +226,22 @@ class FamilieBaSakKlient(
         return postForEntity(uri, "", headers)
     }
 
+    fun hentEndretUtbetalingAndeler(behandlingId: Long): Ressurs<List<EndretUtbetalingAndelDto>> {
+        val uri = URI.create("$baSakUrl/api/endretutbetalingandel/behandling/$behandlingId")
+
+        return getForEntity(uri, headers)
+    }
+
     fun leggTilEndretUtbetalingAndel(
         behandlingId: Long,
         endretUtbetalingAndelDto: EndretUtbetalingAndelDto,
     ): Ressurs<UtvidetBehandlingDto> {
         val uriPost = URI.create("$baSakUrl/api/endretutbetalingandel/$behandlingId")
-        val utvidetBehandlingDto = postForEntity<Ressurs<UtvidetBehandlingDto>>(uriPost, "", headers)
+        postForEntity<Ressurs<UtvidetBehandlingDto>>(uriPost, "", headers)
 
         val endretUtbetalingAndelId =
-            utvidetBehandlingDto.data!!
-                .endretUtbetalingAndeler
+            hentEndretUtbetalingAndeler(behandlingId)
+                .data!!
                 .first { it.tom == null && it.fom == null }
                 .id
         val uriPut = URI.create("$baSakUrl/api/endretutbetalingandel/$behandlingId/$endretUtbetalingAndelId")

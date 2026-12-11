@@ -106,15 +106,15 @@ class EndretUtbetalingAndelTest(
                 erTilknyttetAndeler = true,
             )
 
-        val utvidetBehandlingDtoEtterEndretPeriode =
-            familieBaSakKlient().leggTilEndretUtbetalingAndel(
-                utvidetBehandlingDto.data!!.behandlingId,
-                endretUtbetalingAndelDto,
-            )
+        familieBaSakKlient().leggTilEndretUtbetalingAndel(
+            utvidetBehandlingDto.data!!.behandlingId,
+            endretUtbetalingAndelDto,
+        )
 
         val endretUtbetalingAndelId =
-            utvidetBehandlingDtoEtterEndretPeriode.data!!
-                .endretUtbetalingAndeler
+            familieBaSakKlient()
+                .hentEndretUtbetalingAndeler(utvidetBehandlingDto.data!!.behandlingId)
+                .data!!
                 .first()
                 .id
 

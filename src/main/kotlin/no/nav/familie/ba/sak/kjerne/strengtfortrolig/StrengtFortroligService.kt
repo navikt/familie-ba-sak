@@ -3,6 +3,7 @@ package no.nav.familie.ba.sak.kjerne.strengtfortrolig
 import no.nav.familie.ba.sak.common.secureLogger
 import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
 import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
+import no.nav.familie.ba.sak.ekstern.restDomene.EndretUtbetalingAndelDto
 import no.nav.familie.ba.sak.ekstern.restDomene.PersonDto
 import no.nav.familie.ba.sak.ekstern.restDomene.UtvidetBehandlingDto
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
@@ -77,13 +78,6 @@ class StrengtFortroligService(
                     personMedAndeler.personIdent?.anonymiserHvisSkjermet(anonymiserteNavnForIdent)?.let {
                         personMedAndeler.copy(personIdent = it, skjermesForBruker = true)
                     } ?: personMedAndeler
-                },
-            endretUtbetalingAndeler =
-                utvidetBehandlingDto.endretUtbetalingAndeler.map { endretAndel ->
-                    endretAndel.copy(
-                        personIdenter = endretAndel.personIdenter?.map { it.anonymiserHvisSkjermet(anonymiserteNavnForIdent) ?: it },
-                        inneholderBarnSomSkalSkjermes = endretAndel.personIdenter?.any { it in barnMedStrengtFortroligKodeSomSkalAnonymiseres } == true,
-                    )
                 },
             kompetanser =
                 utvidetBehandlingDto.kompetanser.map { kompetanse ->
@@ -175,6 +169,23 @@ class StrengtFortroligService(
             hentSkjermedeBarnUtenLøpendeAndelerSaksbehandlerIkkeHarTilgangTil(fagsak).takeIf { it.isNotEmpty() } ?: return utbetalingsperioder
 
         return utbetalingsperioder.anonymiser(byggAnonymiserteNavn(skjermedeIdenter))
+    }
+
+    fun anonymiserEndretUtbetalingAndeler(
+        endretUtbetalingAndeler: List<EndretUtbetalingAndelDto>,
+        fagsak: Fagsak,
+    ): List<EndretUtbetalingAndelDto> {
+        val skjermedeIdenter =
+            hentSkjermedeBarnUtenLøpendeAndelerSaksbehandlerIkkeHarTilgangTil(fagsak).takeIf { it.isNotEmpty() } ?: return endretUtbetalingAndeler
+
+        val anonymiserteNavnForIdent = byggAnonymiserteNavn(skjermedeIdenter)
+
+        return endretUtbetalingAndeler.map { endretAndel ->
+            endretAndel.copy(
+                personIdenter = endretAndel.personIdenter?.map { it.anonymiserHvisSkjermet(anonymiserteNavnForIdent) ?: it },
+                inneholderBarnSomSkalSkjermes = endretAndel.personIdenter?.any { it in skjermedeIdenter } == true,
+            )
+        }
     }
 
     /**
