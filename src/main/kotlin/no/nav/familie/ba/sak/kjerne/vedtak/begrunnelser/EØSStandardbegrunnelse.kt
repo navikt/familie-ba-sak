@@ -414,6 +414,15 @@ enum class EØSStandardbegrunnelse : IVedtakBegrunnelse {
         override val vedtakBegrunnelseType = VedtakBegrunnelseType.EØS_INNVILGET
         override val sanityApiNavn = "innvilgetNasjonalRettPrimarlandsbarnSokerArbeiderIAnnetLand"
     },
+    INNVILGET_PRIMÆRLAND_ANDRE_OMSORGSPERSONER {
+        override val vedtakBegrunnelseType = VedtakBegrunnelseType.EØS_INNVILGET
+        override val sanityApiNavn = "innvilgetPrimarlandAndreOmsorgspersoner"
+    },
+    INNVILGET_SEKUNDÆRLAND_ANDRE_OMSORGSPERSONER {
+        override val vedtakBegrunnelseType = VedtakBegrunnelseType.EØS_INNVILGET
+        override val sanityApiNavn = "innvilgetSekundarAndreOmsorgspersoner"
+    },
+
     OPPHØR_EØS_STANDARD {
         override val vedtakBegrunnelseType = VedtakBegrunnelseType.EØS_OPPHØR
         override val sanityApiNavn = "opphorEosStandard"
