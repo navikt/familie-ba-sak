@@ -1,9 +1,9 @@
 package no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling
 
+import no.nav.familie.ba.sak.common.Feil
 import no.nav.familie.ba.sak.common.secureLogger
-import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
-import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
+import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat.IKKE_VURDERT
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.vilkårsvurdering.utfall.VilkårIkkeOppfyltÅrsak
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.vilkårsvurdering.utfall.VilkårKanskjeOppfyltÅrsak
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Medlemskap
@@ -20,11 +20,8 @@ import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.PersonResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår.BOSATT_I_RIKET
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_FRA_SØKNAD
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_OPPHOLDSTILLATELSE
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLLING_FEILET_ÅRSAK
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.UKRAINSK_STATSBORGERSKAP_ÅRSAK
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE.MIDLERTIDIG
@@ -37,15 +34,16 @@ import no.nav.familie.tidslinje.utvidelser.beskjærFraOgMed
 import no.nav.familie.tidslinje.utvidelser.erMinst12Måneder
 import no.nav.familie.tidslinje.utvidelser.filtrer
 import no.nav.familie.tidslinje.utvidelser.kombinerMed
+import no.nav.familie.tidslinje.utvidelser.slåSammenLikePerioder
 import no.nav.familie.tidslinje.utvidelser.tilPerioder
 import no.nav.familie.tidslinje.utvidelser.tilPerioderIkkeNull
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit.MONTHS
 
 @Service
 class PreutfyllBosattIRiketService(
     private val persongrunnlagService: PersongrunnlagService,
-    private val featureToggleService: FeatureToggleService,
 ) {
     fun preutfyllBosattIRiket(
         vilkårsvurdering: Vilkårsvurdering,
@@ -61,10 +59,12 @@ class PreutfyllBosattIRiketService(
             .forEach { personResultat ->
                 try {
                     val person = personResultat.aktør.tilPerson(personopplysningGrunnlag)
-                    val ikkeVurdertBosattIRiketPgaOppholdUtenforNorge = lagIkkeVurdertBosattIRiketHvisOppgittOppholdUtenforNorge(personResultat, person, digitalSøknad)
-                    if (ikkeVurdertBosattIRiketPgaOppholdUtenforNorge != null) {
+                    val ikkeVurdertVilkårPgaMotstridendeDataISøknadOgRegisteropplysninger =
+                        lagIkkeVurdertVilkårVedMotstridendeDataISøknadOgRegisteropplysninger(personResultat, person, digitalSøknad)
+
+                    if (ikkeVurdertVilkårPgaMotstridendeDataISøknadOgRegisteropplysninger != null) {
                         personResultat.vilkårResultater.removeIf { it.vilkårType == BOSATT_I_RIKET }
-                        personResultat.vilkårResultater.add(ikkeVurdertBosattIRiketPgaOppholdUtenforNorge)
+                        personResultat.vilkårResultater.add(ikkeVurdertVilkårPgaMotstridendeDataISøknadOgRegisteropplysninger)
                         return@forEach
                     }
 
@@ -79,7 +79,6 @@ class PreutfyllBosattIRiketService(
                         } else {
                             person.fødselsdato
                         }
-
                     val nyeBosattIRiketVilkårResultater =
                         genererBosattIRiketVilkårResultat(
                             personResultat = personResultat,
@@ -99,48 +98,64 @@ class PreutfyllBosattIRiketService(
             }
     }
 
-    private fun lagIkkeVurdertBosattIRiketHvisOppgittOppholdUtenforNorge(
+    private fun lagIkkeVurdertVilkårVedMotstridendeDataISøknadOgRegisteropplysninger(
         personResultat: PersonResultat,
         person: Person,
         digitalSøknad: Søknad?,
-    ): VilkårResultat? =
-        when {
-            person.type == PersonType.SØKER && digitalSøknad?.søker?.harOppholdtSegSammenhengendeINorgeSiste12Mnd == false -> {
-                lagIkkeVurdertBosattIRiketVilkårResultat(
-                    personResultat = personResultat,
-                    begrunnelseForManuellKontroll = SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE,
-                    svarISøknaden = "Søker har oppgitt i søknaden at søker ikke har oppholdt seg sammenhengende i Norge de siste 12 månedene.",
-                )
+    ): VilkårResultat? {
+        if (digitalSøknad == null) return null
+
+        val personHarOppgittMerEnn12MndOppholdINorgeISøknad =
+            when (person.type) {
+                PersonType.SØKER -> {
+                    digitalSøknad.søker.harOppholdtSegSammenhengendeINorgeSiste12Mnd
+                }
+
+                PersonType.BARN -> {
+                    digitalSøknad.barn
+                        .find { person.aktør.harIdent(it.fnr) }
+                        ?.harOppholdtSegUtenforNorgeSiste12Mnd
+                        ?.not()
+                        ?: throw Feil("Fant ikke forventet svar i søknaden")
+                }
+
+                PersonType.ANNENPART -> {
+                    return null
+                }
             }
 
-            person.type == PersonType.BARN && digitalSøknad?.barn?.find { person.aktør.harIdent(it.fnr) }?.harOppholdtSegUtenforNorgeSiste12Mnd == true -> {
-                lagIkkeVurdertBosattIRiketVilkårResultat(
-                    personResultat = personResultat,
-                    begrunnelseForManuellKontroll = SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE,
-                    svarISøknaden = "Søker har oppgitt i søknaden at barnet har oppholdt seg utenfor Norge i løpet av de siste 12 månedene.",
-                )
-            }
+        val nå = LocalDate.now()
+        val nåværendeBosattPeriode =
+            Adresser
+                .opprettFra(person)
+                .lagErBosattINorgeEllerSvalbardTidslinje()
+                .slåSammenLikePerioder()
+                .tilPerioder()
+                .firstOrNull { it.verdi == true && it.omfatter(nå) }
 
-            else -> {
-                null
-            }
-        }
+        val harVærtBosattSammenhengendeMerEnn12Måneder =
+            nåværendeBosattPeriode?.fom?.let { nå.isAfter(it.plusMonths(12)) } == true
 
-    private fun lagIkkeVurdertBosattIRiketVilkårResultat(
-        personResultat: PersonResultat,
-        begrunnelseForManuellKontroll: BegrunnelseForManuellKontrollAvVilkår,
-        svarISøknaden: String,
-    ): VilkårResultat =
-        VilkårResultat(
+        val barnUnder12MånederHarVærtBosattSidenFødsel =
+            person.type == PersonType.BARN &&
+                person.fødselsdato.until(nå, MONTHS) <= 12 &&
+                nåværendeBosattPeriode?.omfatter(person.fødselsdato) == true
+
+        val bosattIMerEnn12MånederEllerSidenFødsel = harVærtBosattSammenhengendeMerEnn12Måneder || barnUnder12MånederHarVærtBosattSidenFødsel
+
+        if (personHarOppgittMerEnn12MndOppholdINorgeISøknad == bosattIMerEnn12MånederEllerSidenFødsel) return null
+
+        return VilkårResultat(
             personResultat = personResultat,
             erAutomatiskVurdert = false,
-            resultat = Resultat.IKKE_VURDERT,
+            resultat = IKKE_VURDERT,
             vilkårType = BOSATT_I_RIKET,
-            begrunnelse = "$IKKE_PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT- $svarISøknaden",
+            begrunnelse = "Opplysninger i søknad og registeropplysninger er motstridende",
             sistEndretIBehandlingId = personResultat.vilkårsvurdering.behandling.id,
             erOpprinneligPreutfyltIBehandling = personResultat.vilkårsvurdering.behandling.id,
-            begrunnelseForManuellKontroll = begrunnelseForManuellKontroll,
+            begrunnelseForManuellKontroll = MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER,
         )
+    }
 
     private fun genererBosattIRiketVilkårResultat(
         personResultat: PersonResultat,
@@ -221,11 +236,6 @@ class PreutfyllBosattIRiketService(
                 OppfyltDelvilkår("- Bosatt i Norge siden fødsel.")
             }
 
-            featureToggleService.isEnabled(FeatureToggle.OPPFYLL_BOSATT_I_RIKET_BASERT_PÅ_OPPHOLDSTILLATELSE) &&
-                erBosattINorgeNåOgHarOppholdstillatelseIMerEnn12Måneder(erBosattINorgePeriode, person) -> {
-                OppfyltDelvilkår("- Norsk bostedsadresse og gyldig oppholdstillatelse i mer enn 12 måneder.", INFORMASJON_OM_OPPHOLDSTILLATELSE)
-            }
-
             digitalSøknad == null -> {
                 IkkeVurdertVilkår(
                     begrunnelse = "- Personen har hatt norsk bostedsadresse i under 12 måneder, og det finnes ingen digital søknad som viser om personen planlegger å bo i Norge i minst 12 måneder.",
@@ -233,8 +243,15 @@ class PreutfyllBosattIRiketService(
                 )
             }
 
-            erBosattINorgePeriode.omfatter(LocalDate.now()) && erOppgittAtPlanleggerÅBoINorge12Måneder(digitalSøknad, personResultat) -> {
-                OppfyltDelvilkår("- Oppgitt i søknad at planlegger å bo i Norge i minst 12 måneder.", INFORMASJON_FRA_SØKNAD)
+            erOppgittAtPlanleggerÅBoINorge12Måneder(digitalSøknad, personResultat) -> {
+                if (erBosattINorgeNåOgHarOppholdstillatelseIMerEnn12Måneder(erBosattINorgePeriode, person)) {
+                    OppfyltDelvilkår("- Norsk bostedsadresse og gyldig oppholdstillatelse i mer enn 12 måneder.", INFORMASJON_OM_OPPHOLDSTILLATELSE)
+                } else {
+                    IkkeVurdertVilkår(
+                        begrunnelse = "- Personen planlegger å bo i Norge i minst 12 måneder, men bosted og oppholdstillatelse gir ikke grunnlag for å oppfylle vilkåret.",
+                        evalueringÅrsaker = setOf(VilkårKanskjeOppfyltÅrsak.BOSATT_I_RIKET_IKKE_MULIG_Å_FASTSETTE_SKAL_BO_LENGRE_ENN_12_MND),
+                    )
+                }
             }
 
             else -> {
@@ -247,7 +264,6 @@ class PreutfyllBosattIRiketService(
         person: Person,
     ): Boolean =
         erBosattINorgePeriode.omfatter(LocalDate.now()) &&
-            erBosattINorgePeriode.tom == null &&
             person.opphold
                 .filter { it.type in setOf(PERMANENT, MIDLERTIDIG) && it.gyldigPeriode?.fom != null }
                 .map {
@@ -261,7 +277,14 @@ class PreutfyllBosattIRiketService(
                 .any { oppholdstillatelse ->
                     val fom = oppholdstillatelse.fom
                     val tom = oppholdstillatelse.tom
-                    fom != null && (tom == null || tom.isAfter(fom.plusMonths(12)))
+                    fom != null &&
+                        (
+                            tom == null ||
+                                (
+                                    tom.isAfter(fom.plusMonths(12)) &&
+                                        erBosattINorgePeriode.fom?.let { bosattFom -> tom.isAfter(bosattFom.plusMonths(12)) } == true
+                                )
+                        )
                 }
 
     private fun erOppgittAtPlanleggerÅBoINorge12Måneder(
@@ -271,6 +294,6 @@ class PreutfyllBosattIRiketService(
         if (personResultat.erSøkersResultater()) {
             digitalSøknad.søker.planleggerÅBoINorge12Mnd
         } else {
-            digitalSøknad.barn.find { it.fnr == personResultat.aktør.aktivFødselsnummer() }?.planleggerÅBoINorge12Mnd ?: false
+            digitalSøknad.barn.find { personResultat.aktør.harIdent(it.fnr) }?.planleggerÅBoINorge12Mnd ?: false
         }
 }

@@ -6,8 +6,6 @@ import ch.qos.logback.core.read.ListAppender
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.ba.sak.common.DatoIntervallEntitet
-import no.nav.familie.ba.sak.config.featureToggle.FeatureToggle
-import no.nav.familie.ba.sak.config.featureToggle.FeatureToggleService
 import no.nav.familie.ba.sak.cucumber.lagVilkårsvurdering
 import no.nav.familie.ba.sak.datagenerator.lagAktør
 import no.nav.familie.ba.sak.datagenerator.lagBehandling
@@ -36,18 +34,10 @@ import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.statsborgerskap.
 import no.nav.familie.ba.sak.kjerne.personident.Personident
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.UtdypendeVilkårsvurdering
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkår
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.VilkårResultat
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.domene.Vilkårsvurdering
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_FRA_SØKNAD
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE
-import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE
+import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.BegrunnelseForManuellKontrollAvVilkår.MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.preutfylling.PreutfyllVilkårService.Companion.PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT
-import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE
-import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE.MIDLERTIDIG
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE.PERMANENT
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -56,18 +46,7 @@ import java.time.LocalDate
 
 class PreutfyllBosattIRiketServiceTest {
     private val persongrunnlagService: PersongrunnlagService = mockk(relaxed = true)
-    private val featureToggleService: FeatureToggleService = mockk()
-
-    private val preutfyllBosattIRiketService =
-        PreutfyllBosattIRiketService(
-            persongrunnlagService = persongrunnlagService,
-            featureToggleService = featureToggleService,
-        )
-
-    @BeforeEach
-    fun setUp() {
-        every { featureToggleService.isEnabled(FeatureToggle.OPPFYLL_BOSATT_I_RIKET_BASERT_PÅ_OPPHOLDSTILLATELSE) } returns false
-    }
+    private val preutfyllBosattIRiketService = PreutfyllBosattIRiketService(persongrunnlagService)
 
     @Test
     fun `skal lage preutfylt vilkårresultat basert på data fra pdl`() {
@@ -245,17 +224,18 @@ class PreutfyllBosattIRiketServiceTest {
                         )
                 }
             }
+        val barn = persongrunnlag.barna.single()
         val vilkårsvurdering =
             lagVilkårsvurdering(persongrunnlag, behandling).also {
-                it.personResultater =
-                    setOf(
-                        lagPersonResultat(vilkårsvurdering = it, aktør = persongrunnlag.barna.first().aktør),
-                    )
+                it.personResultater = setOf(it.personResultater.single { personResultat -> personResultat.aktør == barn.aktør })
             }
 
         every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
-        val barn = persongrunnlag.barna.first()
-        val digitalSøknad = lagSøknad(barneIdenterTilPlanleggerBoINorge12Mnd = mapOf(barn.aktør.aktivFødselsnummer() to false))
+        val digitalSøknad =
+            lagSøknad(
+                barneIdenterTilPlanleggerBoINorge12Mnd = mapOf(barn.aktør.aktivFødselsnummer() to false),
+                barneIdenterTilHarOppholdtSegUtenforNorgeSiste12Mnd = mapOf(barn.aktør.aktivFødselsnummer() to true),
+            )
 
         // Act
         preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
@@ -353,7 +333,12 @@ class PreutfyllBosattIRiketServiceTest {
             }
         every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
 
-        val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = false)
+        val digitalSøknad =
+            lagSøknad(
+                søkerPlanleggerÅBoINorge12Mnd = false,
+                barneIdenterTilPlanleggerBoINorge12Mnd = mapOf(barnAktør.aktivFødselsnummer() to false),
+                barneIdenterTilHarOppholdtSegUtenforNorgeSiste12Mnd = mapOf(barnAktør.aktivFødselsnummer() to true),
+            )
 
         // Act
         preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
@@ -371,7 +356,7 @@ class PreutfyllBosattIRiketServiceTest {
     }
 
     @Test
-    fun `skal sette søkers bosatt i riket til ikke vurdert selv om søker planlegger å bo i Norge neste 12 mnd, fordi spørsmålet bare stilles etter nei på opphold i Norge`() {
+    fun `skal gi ikke vurdert når søker har kort botid og mangler tilstrekkelig oppholdstillatelse`() {
         // Arrange
         val behandling = lagBehandling()
         val persongrunnlag =
@@ -412,11 +397,11 @@ class PreutfyllBosattIRiketServiceTest {
                 .vilkårResultater
                 .single { it.vilkårType == Vilkår.BOSATT_I_RIKET }
         assertThat(vilkårResultat.resultat).isEqualTo(Resultat.IKKE_VURDERT)
-        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE)
+        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isNull()
     }
 
     @Test
-    fun `skal gi oppfylt i siste periode hvis den er under 12 mnd og søker planlegger å bo i Norge neste 12`() {
+    fun `skal gi ikke vurdert i siste periode ved kort botid og uten tilstrekkelig oppholdstillatelse`() {
         // Arrange
         val behandling = lagBehandling()
         val persongrunnlag =
@@ -445,7 +430,7 @@ class PreutfyllBosattIRiketServiceTest {
 
         every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
 
-        val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = true)
+        val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = true, søkerHarOppholdtSegSammenhengendeINorgeSiste12Mnd = false)
 
         // Act
         preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
@@ -456,78 +441,12 @@ class PreutfyllBosattIRiketServiceTest {
                 .find { it.erSøkersResultater() }
                 ?.vilkårResultater
                 ?.find { it.vilkårType == Vilkår.BOSATT_I_RIKET }!!
-        assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(INFORMASJON_FRA_SØKNAD)
-    }
-
-    @Test
-    fun `skal sette barnets bosatt i riket til ikke vurdert selv om barnet planlegger å bo i Norge neste 12 mnd, fordi spørsmålet bare stilles når barnet har oppholdt seg utenfor Norge`() {
-        // Arrange
-        val behandling = lagBehandling()
-        val barnAktør = lagAktør()
-        val persongrunnlag =
-            lagTestPersonopplysningGrunnlag(
-                behandling.id,
-                barnasFødselsdatoer = listOf(LocalDate.now().minusYears(2)),
-                søkerPersonIdent = randomFnr(),
-                barnasIdenter = listOf(barnAktør.aktivFødselsnummer()),
-                barnAktør = listOf(barnAktør),
-            ).also {
-                it.personer.forEach {
-                    it.statsborgerskap = emptyList<GrStatsborgerskap>().toMutableList()
-                    it.bostedsadresser =
-                        mutableListOf(
-                            lagGrVegadresseBostedsadresse(
-                                periode = DatoIntervallEntitet(LocalDate.now().minusMonths(2), null),
-                                matrikkelId = 12345L,
-                            ),
-                        )
-                }
-            }
-
-        val vilkårsvurdering =
-            lagVilkårsvurdering(persongrunnlag, behandling).also {
-                it.personResultater =
-                    setOf(
-                        lagPersonResultat(
-                            vilkårsvurdering = it,
-                            person = lagPerson(personIdent = PersonIdent(barnAktør.aktivFødselsnummer()), type = PersonType.BARN),
-                            resultat = Resultat.OPPFYLT,
-                            periodeFom = LocalDate.now().minusMonths(2),
-                            periodeTom = null,
-                            lagFullstendigVilkårResultat = true,
-                            personType = PersonType.BARN,
-                            vilkårType = Vilkår.BOSATT_I_RIKET,
-                            erDeltBosted = false,
-                            erDeltBostedSkalIkkeDeles = false,
-                            erEksplisittAvslagPåSøknad = false,
-                        ),
-                    )
-            }
-        every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
-
-        val digitalSøknad =
-            lagSøknad(
-                søkerPlanleggerÅBoINorge12Mnd = false,
-                barneIdenterTilPlanleggerBoINorge12Mnd = mapOf(barnAktør.aktivFødselsnummer() to true),
-                barneIdenterTilHarOppholdtSegUtenforNorgeSiste12Mnd = mapOf(barnAktør.aktivFødselsnummer() to true),
-            )
-
-        // Act
-        preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
-
-        // Assert
-        val vilkårResultat =
-            vilkårsvurdering.personResultater
-                .single { it.aktør == barnAktør }
-                .vilkårResultater
-                .single { it.vilkårType == Vilkår.BOSATT_I_RIKET }
         assertThat(vilkårResultat.resultat).isEqualTo(Resultat.IKKE_VURDERT)
-        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE)
+        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isNull()
     }
 
     @Test
-    fun `skal gi barnet oppfylt bosatt i riket når søker har oppgitt at barnet planlegger å bo i Norge neste 12 mnd uten å ha oppgitt opphold utenfor Norge`() {
+    fun `skal gi ikke vurdert ved motstrid mellom barnets oppgitte utenlandsopphold og registrert botid`() {
         // Arrange
         val behandling = lagBehandling()
         val barnAktør = lagAktør()
@@ -588,8 +507,74 @@ class PreutfyllBosattIRiketServiceTest {
                 .single { it.aktør == barnAktør }
                 .vilkårResultater
                 .single { it.vilkårType == Vilkår.BOSATT_I_RIKET }
-        assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(INFORMASJON_FRA_SØKNAD)
+        assertThat(vilkårResultat.resultat).isEqualTo(Resultat.IKKE_VURDERT)
+        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER)
+    }
+
+    @Test
+    fun `skal gi barnet ikke vurdert når oppgitt utenlandsopphold og registrert botid er motstridende`() {
+        // Arrange
+        val behandling = lagBehandling()
+        val barnAktør = lagAktør()
+        val persongrunnlag =
+            lagTestPersonopplysningGrunnlag(
+                behandling.id,
+                barnasFødselsdatoer = listOf(LocalDate.now().minusYears(2)),
+                søkerPersonIdent = randomFnr(),
+                barnasIdenter = listOf(barnAktør.aktivFødselsnummer()),
+                barnAktør = listOf(barnAktør),
+            ).also {
+                it.personer.forEach {
+                    it.statsborgerskap = emptyList<GrStatsborgerskap>().toMutableList()
+                    it.bostedsadresser =
+                        mutableListOf(
+                            lagGrVegadresseBostedsadresse(
+                                periode = DatoIntervallEntitet(LocalDate.now().minusMonths(2), null),
+                                matrikkelId = 12345L,
+                            ),
+                        )
+                }
+            }
+
+        val vilkårsvurdering =
+            lagVilkårsvurdering(persongrunnlag, behandling).also {
+                it.personResultater =
+                    setOf(
+                        lagPersonResultat(
+                            vilkårsvurdering = it,
+                            person = lagPerson(personIdent = PersonIdent(barnAktør.aktivFødselsnummer()), type = PersonType.BARN),
+                            resultat = Resultat.OPPFYLT,
+                            periodeFom = LocalDate.now().minusMonths(2),
+                            periodeTom = null,
+                            lagFullstendigVilkårResultat = true,
+                            personType = PersonType.BARN,
+                            vilkårType = Vilkår.BOSATT_I_RIKET,
+                            erDeltBosted = false,
+                            erDeltBostedSkalIkkeDeles = false,
+                            erEksplisittAvslagPåSøknad = false,
+                        ),
+                    )
+            }
+        every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
+
+        val digitalSøknad =
+            lagSøknad(
+                søkerPlanleggerÅBoINorge12Mnd = false,
+                barneIdenterTilPlanleggerBoINorge12Mnd = mapOf(barnAktør.aktivFødselsnummer() to true),
+                barneIdenterTilHarOppholdtSegUtenforNorgeSiste12Mnd = mapOf(barnAktør.aktivFødselsnummer() to false),
+            )
+
+        // Act
+        preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
+
+        // Assert
+        val vilkårResultat =
+            vilkårsvurdering.personResultater
+                .single { it.aktør == barnAktør }
+                .vilkårResultater
+                .single { it.vilkårType == Vilkår.BOSATT_I_RIKET }
+        assertThat(vilkårResultat.resultat).isEqualTo(Resultat.IKKE_VURDERT)
+        assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER)
     }
 
     @Test
@@ -772,6 +757,7 @@ class PreutfyllBosattIRiketServiceTest {
         val digitalSøknad =
             lagSøknad(
                 barneIdenterTilPlanleggerBoINorge12Mnd = mapOf(barnAktør.aktivFødselsnummer() to true),
+                barneIdenterTilHarOppholdtSegUtenforNorgeSiste12Mnd = mapOf(barnAktør.aktivFødselsnummer() to false),
                 søkerHarOppholdtSegSammenhengendeINorgeSiste12Mnd = false,
             )
 
@@ -788,9 +774,8 @@ class PreutfyllBosattIRiketServiceTest {
         assertThat(bosattIRiketForSøker.periodeFom).isNull()
         assertThat(bosattIRiketForSøker.periodeTom).isNull()
         assertThat(bosattIRiketForSøker.erAutomatiskVurdert).isFalse()
-        assertThat(bosattIRiketForSøker.begrunnelse)
-            .isEqualTo("Ikke fylt ut automatisk\n- Søker har oppgitt i søknaden at søker ikke har oppholdt seg sammenhengende i Norge de siste 12 månedene.")
-        assertThat(bosattIRiketForSøker.begrunnelseForManuellKontroll).isEqualTo(SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE)
+        assertThat(bosattIRiketForSøker.begrunnelse).isEqualTo("Opplysninger i søknad og registeropplysninger er motstridende")
+        assertThat(bosattIRiketForSøker.begrunnelseForManuellKontroll).isEqualTo(MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER)
         assertThat(bosattIRiketForSøker.erOpprinneligPreutfyltIBehandling).isEqualTo(behandling.id)
 
         val bosattIRiketForBarn =
@@ -863,9 +848,8 @@ class PreutfyllBosattIRiketServiceTest {
         assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.resultat).isEqualTo(Resultat.IKKE_VURDERT)
         assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.periodeFom).isNull()
         assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.erAutomatiskVurdert).isFalse()
-        assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.begrunnelse)
-            .isEqualTo("Ikke fylt ut automatisk\n- Søker har oppgitt i søknaden at barnet har oppholdt seg utenfor Norge i løpet av de siste 12 månedene.")
-        assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.begrunnelseForManuellKontroll).isEqualTo(SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE)
+        assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.begrunnelse).isEqualTo("Opplysninger i søknad og registeropplysninger er motstridende")
+        assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.begrunnelseForManuellKontroll).isEqualTo(MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER)
         assertThat(bosattIRiketForBarnSomHarOppholdtSegUtenforNorge.erOpprinneligPreutfyltIBehandling).isEqualTo(behandling.id)
 
         listOf(søkerAktør, barnSomHarOppholdtSegINorge).forEach { aktør ->
@@ -922,7 +906,8 @@ class PreutfyllBosattIRiketServiceTest {
                 .vilkårResultater
                 .single { it.vilkårType == Vilkår.BOSATT_I_RIKET }
         assertThat(bosattIRiketForBarn.resultat).isEqualTo(Resultat.IKKE_VURDERT)
-        assertThat(bosattIRiketForBarn.begrunnelseForManuellKontroll).isEqualTo(SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE)
+        assertThat(bosattIRiketForBarn.begrunnelse).isEqualTo("Opplysninger i søknad og registeropplysninger er motstridende")
+        assertThat(bosattIRiketForBarn.begrunnelseForManuellKontroll).isEqualTo(MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER)
     }
 
     @Test
@@ -1015,7 +1000,7 @@ class PreutfyllBosattIRiketServiceTest {
 
         every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
 
-        val digitalSøknad = lagSøknad()
+        val digitalSøknad = lagSøknad(søkerHarOppholdtSegSammenhengendeINorgeSiste12Mnd = false)
 
         // Act
         preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
@@ -1085,7 +1070,7 @@ class PreutfyllBosattIRiketServiceTest {
 
         every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
 
-        val digitalSøknad = lagSøknad()
+        val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = false, søkerHarOppholdtSegSammenhengendeINorgeSiste12Mnd = false)
 
         // Act
         preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
@@ -1265,7 +1250,13 @@ class PreutfyllBosattIRiketServiceTest {
             }
 
         every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
-        val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = false)
+        val digitalSøknad =
+            lagSøknad(
+                søkerPlanleggerÅBoINorge12Mnd = false,
+                søkerHarOppholdtSegSammenhengendeINorgeSiste12Mnd = false,
+                barneIdenterTilPlanleggerBoINorge12Mnd = mapOf(barnAktør.aktivFødselsnummer() to false),
+                barneIdenterTilHarOppholdtSegUtenforNorgeSiste12Mnd = mapOf(barnAktør.aktivFødselsnummer() to true),
+            )
 
         // Act
         preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
@@ -2393,399 +2384,5 @@ class PreutfyllBosattIRiketServiceTest {
             assertThat(it.evalueringÅrsaker).isEmpty()
             assertThat(it.begrunnelseForManuellKontroll).isNull()
         }
-    }
-
-    @Nested
-    inner class OppholdstillatelseTest {
-        private val iDag = LocalDate.now()
-
-        @BeforeEach
-        fun setUp() {
-            every { featureToggleService.isEnabled(FeatureToggle.OPPFYLL_BOSATT_I_RIKET_BASERT_PÅ_OPPHOLDSTILLATELSE) } returns true
-        }
-
-        @Test
-        fun `skal gi oppfylt når bosatt under 12 mnd og har permanent oppholdstillatelse uten tom`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = iDag.minusMonths(3))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-            assertThat(vilkårResultat.periodeFom).isEqualTo(iDag.minusMonths(3))
-            assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_OPPHOLDSTILLATELSE)
-            assertThat(vilkårResultat.begrunnelse).isEqualTo(PREUTFYLT_VILKÅR_BEGRUNNELSE_OVERSKRIFT + "- Norsk bostedsadresse og gyldig oppholdstillatelse i mer enn 12 måneder.")
-        }
-
-        @Test
-        fun `skal gi oppfylt når midlertidig oppholdstillatelse varer i mer enn 12 mnd`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = iDag.minusMonths(1), tom = iDag.plusMonths(23))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når oppholdstillatelsen varer i mindre enn 12 mnd selv om det er mer enn 12 mnd fra bosatt fom til tom`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = iDag.minusMonths(1), tom = iDag.plusMonths(10))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal gi oppfylt når oppholdstillatelsen varer i mer enn 12 mnd selv om det er under 12 mnd fra bosatt fom til tom`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = iDag.minusMonths(14), tom = iDag.plusMonths(8))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-            assertThat(vilkårResultat.periodeFom).isEqualTo(iDag.minusMonths(3))
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når oppholdstillatelsen er utløpt`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = iDag.minusMonths(24), tom = iDag.minusDays(1))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når oppholdstillatelsen starter frem i tid`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = iDag.plusMonths(1))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal slå sammen oppholdstillatelser som følger hverandre når ingen av dem alene varer i mer enn 12 mnd`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold =
-                        listOf(
-                            MIDLERTIDIG to DatoIntervallEntitet(fom = iDag.minusMonths(2), tom = iDag.plusMonths(4)),
-                            MIDLERTIDIG to DatoIntervallEntitet(fom = iDag.plusMonths(4), tom = iDag.plusMonths(11)),
-                        ),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-            assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_OPPHOLDSTILLATELSE)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når bosatt-perioden har tom-dato`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    bosattTom = iDag.plusMonths(2),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = iDag.minusMonths(3))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal ignorere oppholdstillatelse med type OPPLYSNING_MANGLER`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(OPPHOLDSTILLATELSE.OPPLYSNING_MANGLER to DatoIntervallEntitet(fom = iDag.minusMonths(3))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt på oppholdstillatelse når toggle er av`() {
-            // Arrange
-            every { featureToggleService.isEnabled(FeatureToggle.OPPFYLL_BOSATT_I_RIKET_BASERT_PÅ_OPPHOLDSTILLATELSE) } returns false
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = iDag.minusMonths(3))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når norsk bostedsadresse avsluttes i dag på grunn av utflytting selv om oppholdstillatelsen varer lenge`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(10),
-                    bosattTom = iDag,
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = iDag.minusMonths(10), tom = iDag.plusYears(2))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når oppholdstillatelsen varer i nøyaktig 12 mnd`() {
-            // Arrange
-            val oppholdFom = iDag.withDayOfMonth(1).minusMonths(3)
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = oppholdFom,
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = oppholdFom, tom = oppholdFom.plusMonths(12))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal gi oppfylt når oppholdstillatelsen varer i 12 mnd og én dag`() {
-            // Arrange
-            val oppholdFom = iDag.withDayOfMonth(1).minusMonths(3)
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = oppholdFom,
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = oppholdFom, tom = oppholdFom.plusMonths(12).plusDays(1))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når oppholdstillatelsen mangler fom`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(MIDLERTIDIG to DatoIntervallEntitet(fom = null, tom = iDag.plusMonths(2))),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal ikke gi oppfylt når oppholdstillatelsen mangler både fom og tom`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = null, tom = null)),
-                )
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad = null)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat)
-        }
-
-        @Test
-        fun `skal gi oppfylt basert på oppholdstillatelse selv om søker har oppgitt i søknad at hen ikke planlegger å bo i Norge i 12 mnd`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = iDag.minusMonths(3))),
-                )
-            val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = false)
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-            assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_OPPHOLDSTILLATELSE)
-        }
-
-        @Test
-        fun `skal sette søkers bosatt i riket til ikke vurdert selv med oppholdstillatelse når søker har svart nei på opphold i Norge og planlegger å bo i Norge i 12 mnd`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = iDag.minusMonths(3))),
-                )
-            val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = true, søkerHarOppholdtSegSammenhengendeINorgeSiste12Mnd = false)
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
-            val vilkårResultat =
-                vilkårsvurdering.personResultater
-                    .single()
-                    .vilkårResultater
-                    .single { it.vilkårType == Vilkår.BOSATT_I_RIKET }
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.IKKE_VURDERT)
-            assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(SØKER_HAR_OPPGITT_AT_SØKER_IKKE_HAR_OPPHOLDT_SEG_SAMMENHENGENDE_I_NORGE)
-        }
-
-        @Test
-        fun `skal prioritere oppholdstillatelse foran søknad når søker planlegger å bo i Norge i 12 mnd`() {
-            // Arrange
-            val vilkårsvurdering =
-                lagVilkårsvurderingForSøkerMedOpphold(
-                    bosattFom = iDag.minusMonths(3),
-                    opphold = listOf(PERMANENT to DatoIntervallEntitet(fom = iDag.minusMonths(3))),
-                )
-            val digitalSøknad = lagSøknad(søkerPlanleggerÅBoINorge12Mnd = true)
-
-            // Act
-            preutfyllBosattIRiketService.preutfyllBosattIRiket(vilkårsvurdering, vilkårsvurdering.personResultater.map { it.aktør }, digitalSøknad)
-            val vilkårResultat = vilkårsvurdering.hentPreutfyltBosattIRiket()
-
-            // Assert
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.OPPFYLT)
-            assertThat(vilkårResultat.begrunnelseForManuellKontroll).isEqualTo(BegrunnelseForManuellKontrollAvVilkår.INFORMASJON_OM_OPPHOLDSTILLATELSE)
-        }
-
-        private fun assertIkkeOppfyltPåOppholdstillatelse(vilkårResultat: VilkårResultat) {
-            assertThat(vilkårResultat.resultat).isEqualTo(Resultat.IKKE_VURDERT)
-            assertThat(vilkårResultat.evalueringÅrsaker).containsExactly(VilkårKanskjeOppfyltÅrsak.BOSATT_I_RIKET_IKKE_MULIG_Å_FASTSETTE_SKAL_BO_LENGRE_ENN_12_MND.hentNavn())
-            assertThat(vilkårResultat.begrunnelseForManuellKontroll).isNull()
-        }
-
-        private fun lagVilkårsvurderingForSøkerMedOpphold(
-            bosattFom: LocalDate,
-            opphold: List<Pair<OPPHOLDSTILLATELSE, DatoIntervallEntitet>>,
-            bosattTom: LocalDate? = null,
-        ): Vilkårsvurdering {
-            val behandling = lagBehandling(årsak = BehandlingÅrsak.SØKNAD)
-            val søkerAktør = lagAktør()
-            val persongrunnlag =
-                lagTestPersonopplysningGrunnlag(
-                    behandling.id,
-                    barnasFødselsdatoer = listOf(iDag.minusYears(2)),
-                    søkerPersonIdent = søkerAktør.aktivFødselsnummer(),
-                    barnasIdenter = listOf(randomFnr()),
-                    søkerAktør = søkerAktør,
-                ).also { grunnlag ->
-                    grunnlag.søker.also { søker ->
-                        søker.statsborgerskap = mutableListOf()
-                        søker.bostedsadresser =
-                            mutableListOf(
-                                lagGrVegadresseBostedsadresse(
-                                    periode = DatoIntervallEntitet(fom = bosattFom, tom = bosattTom),
-                                    matrikkelId = 12345L,
-                                ),
-                            )
-                        søker.opphold =
-                            opphold
-                                .map { (type, periode) -> GrOpphold(type = type, gyldigPeriode = periode, person = søker) }
-                                .toMutableList()
-                    }
-                }
-
-            val vilkårsvurdering =
-                lagVilkårsvurdering(persongrunnlag, behandling).also {
-                    it.personResultater = setOf(lagPersonResultat(vilkårsvurdering = it, aktør = søkerAktør))
-                }
-
-            every { persongrunnlagService.hentAktivThrows(behandling.id) } returns persongrunnlag
-
-            return vilkårsvurdering
-        }
-
-        private fun Vilkårsvurdering.hentPreutfyltBosattIRiket(): VilkårResultat =
-            personResultater
-                .single()
-                .vilkårResultater
-                .filter { it.vilkårType == Vilkår.BOSATT_I_RIKET }
-                .minBy { it.periodeFom!! }
     }
 }

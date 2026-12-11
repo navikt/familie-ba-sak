@@ -15,6 +15,7 @@ enum class BegrunnelseForManuellKontrollAvVilkår(
     SØKER_HAR_OPPGITT_AT_BARNET_HAR_OPPHOLDT_SEG_UTENFOR_NORGE(
         "er ikke fylt ut automatisk fordi søker har oppgitt i søknaden at barnet har oppholdt seg utenfor Norge i løpet av de siste 12 månedene",
     ),
+    MOTSTRID_MELLOM_SØKNAD_OG_REGISTEROPPLYSNINGER("er ikke fylt ut automatisk fordi opplysninger i søknad og registeropplysninger er motstridende"),
     ;
 
     fun begrunnelse(vilkår: Vilkår) = "Vilkåret '${vilkår.beskrivelse}' $beskrivelse."

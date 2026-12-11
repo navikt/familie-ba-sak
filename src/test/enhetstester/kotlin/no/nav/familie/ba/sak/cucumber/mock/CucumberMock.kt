@@ -578,7 +578,6 @@ class CucumberMock(
     val preutfyllBosattIRiketService =
         PreutfyllBosattIRiketService(
             persongrunnlagService = persongrunnlagService,
-            featureToggleService = featureToggleService,
         )
 
     val preutfyllBosattIRiketForFødselshendelserService =
