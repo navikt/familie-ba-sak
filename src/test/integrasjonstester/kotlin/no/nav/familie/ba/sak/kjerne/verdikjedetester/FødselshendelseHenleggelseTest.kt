@@ -13,7 +13,6 @@ import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.Resultat
 import no.nav.familie.ba.sak.kjerne.autovedtak.fødselshendelse.vilkårsvurdering.utfall.VilkårKanskjeOppfyltÅrsak
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.NyBehandlingHendelse
-import no.nav.familie.ba.sak.kjerne.behandling.UtvidetBehandlingService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandling
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingKategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
@@ -60,7 +59,6 @@ class FødselshendelseHenleggelseTest(
     @param:Autowired private val persongrunnlagService: PersongrunnlagService,
     @param:Autowired private val vilkårsvurderingService: VilkårsvurderingService,
     @param:Autowired private val vedtaksperiodeService: VedtaksperiodeService,
-    @param:Autowired private val utvidetBehandlingService: UtvidetBehandlingService,
     @param:Autowired private val brevmalService: BrevmalService,
     @param:Autowired private val fakeTaskRepositoryWrapper: FakeTaskRepositoryWrapper,
     @param:Autowired private val featureToggleService: FakeFeatureToggleService,
@@ -259,7 +257,7 @@ class FødselshendelseHenleggelseTest(
         assertEquals(
             ordinærSatsNesteMånedTilTester().beløp + sisteUtvidetSatsTilTester(),
             hentNåværendeEllerNesteMånedsUtbetaling(
-                behandling = utvidetBehandlingService.lagUtvidetBehandlingDto(behandlingId = behandling.id),
+                utbetalingsperioder = familieBaSakKlient().hentUtbetalingsperioder(behandlingId = behandling.id).data!!,
             ),
         )
 

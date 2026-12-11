@@ -194,7 +194,7 @@ class BehandleSmåbarnstilleggTest(
         assertEquals(
             ordinærSatsNesteMånedTilTester().beløp + sisteUtvidetSatsTilTester() + sisteSmåbarnstilleggSatsTilTester(),
             hentNåværendeEllerNesteMånedsUtbetaling(
-                behandling = utvidetBehandlingDtoEtterBehandlingsResultat.data!!,
+                utbetalingsperioder = familieBaSakKlient().hentUtbetalingsperioder(behandlingId = utvidetBehandlingDtoEtterBehandlingsResultat.data!!.behandlingId).data!!,
             ),
         )
 

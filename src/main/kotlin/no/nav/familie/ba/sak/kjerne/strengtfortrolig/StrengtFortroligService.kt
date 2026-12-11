@@ -61,17 +61,6 @@ class StrengtFortroligService(
                             },
                     )
                 },
-            utbetalingsperioder =
-                utvidetBehandlingDto.utbetalingsperioder.map { periode ->
-                    periode.copy(
-                        utbetalingsperiodeDetaljer =
-                            periode.utbetalingsperiodeDetaljer.map { detalj ->
-                                detalj.person.personIdent.anonymiserHvisSkjermet(anonymiserteNavnForIdent)?.let {
-                                    detalj.copy(person = detalj.person.anonymiser(it))
-                                } ?: detalj
-                            },
-                    )
-                },
             personerMedAndelerTilkjentYtelse =
                 utvidetBehandlingDto.personerMedAndelerTilkjentYtelse.map { personMedAndeler ->
                     personMedAndeler.personIdent?.anonymiserHvisSkjermet(anonymiserteNavnForIdent)?.let {

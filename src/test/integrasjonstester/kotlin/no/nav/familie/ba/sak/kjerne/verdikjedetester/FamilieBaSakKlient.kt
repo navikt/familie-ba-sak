@@ -21,6 +21,7 @@ import no.nav.familie.ba.sak.kjerne.brev.domene.ManueltBrevRequest
 import no.nav.familie.ba.sak.kjerne.fagsak.BeslutningPåVedtakDto
 import no.nav.familie.ba.sak.kjerne.fagsak.FagsakRequest
 import no.nav.familie.ba.sak.kjerne.logg.Logg
+import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.Utbetalingsperiode
 import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.domene.UtvidetVedtaksperiodeMedBegrunnelserDto
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.jsonMapper
@@ -147,6 +148,11 @@ class FamilieBaSakKlient(
     ): Ressurs<UtvidetBehandlingDto> {
         val uri = URI.create("$baSakUrl/api/behandlinger/$behandlingId/steg/henlegg")
         return putForEntity(uri, henleggBehandlingInfoDto, headers)
+    }
+
+    fun hentUtbetalingsperioder(behandlingId: Long): Ressurs<List<Utbetalingsperiode>> {
+        val uri = URI.create("$baSakUrl/api/behandlinger/$behandlingId/utbetalingsperioder")
+        return getForEntity(uri, headers)
     }
 
     fun hentBehandlingslogg(behandlingId: Long): Ressurs<List<Logg>> {

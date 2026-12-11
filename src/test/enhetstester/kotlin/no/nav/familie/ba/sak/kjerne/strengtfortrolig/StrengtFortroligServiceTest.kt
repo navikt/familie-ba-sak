@@ -630,7 +630,6 @@ class StrengtFortroligServiceTest {
         søknadsgrunnlag = søknadsgrunnlag,
         personer = personer,
         personResultater = emptyList(),
-        utbetalingsperioder = emptyList(),
         personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
         endretUtbetalingAndeler = endretUtbetalingAndeler,
         kompetanser = kompetanser,

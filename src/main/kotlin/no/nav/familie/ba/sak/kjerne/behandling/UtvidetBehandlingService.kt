@@ -27,7 +27,6 @@ import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersongrunnlagSe
 import no.nav.familie.ba.sak.kjerne.grunnlag.søknad.SøknadGrunnlagService
 import no.nav.familie.ba.sak.kjerne.institusjon.InstitusjonService
 import no.nav.familie.ba.sak.kjerne.strengtfortrolig.StrengtFortroligService
-import no.nav.familie.ba.sak.kjerne.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingService
 import no.nav.familie.ba.sak.sikkerhet.PersonTilgangService
 import org.springframework.stereotype.Service
@@ -39,7 +38,6 @@ class UtvidetBehandlingService(
     private val persongrunnlagService: PersongrunnlagService,
     private val behandlingHentOgPersisterService: BehandlingHentOgPersisterService,
     private val vilkårsvurderingService: VilkårsvurderingService,
-    private val vedtaksperiodeService: VedtaksperiodeService,
     private val søknadGrunnlagService: SøknadGrunnlagService,
     private val settPåVentService: SettPåVentService,
     private val kompetanseRepository: KompetanseRepository,
@@ -119,7 +117,6 @@ class UtvidetBehandlingService(
                         }?.map { personDto -> personDto.copy(erNyttBarn = nyeBarn.contains(personDto.personIdent)) }
                         ?: emptyList(),
                 personResultater = personResultater?.map { it.tilPersonResultatDto() } ?: emptyList(),
-                utbetalingsperioder = vedtaksperiodeService.hentUtbetalingsperioder(behandling, personopplysningGrunnlag),
                 personerMedAndelerTilkjentYtelse =
                     personopplysningGrunnlag?.tilPersonerMedAndelerDto(andelerTilkjentYtelse)
                         ?: emptyList(),

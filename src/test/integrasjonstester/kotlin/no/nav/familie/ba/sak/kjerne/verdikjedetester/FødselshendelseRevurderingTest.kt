@@ -121,7 +121,7 @@ class FødselshendelseRevurderingTest(
         assertEquals(5, vurderteVilkårIDenneBehandlingen.size)
         vurderteVilkårIDenneBehandlingen.forEach { assertEquals(revurderingsbarnSinFødselsdato, it.periodeFom) }
 
-        val utbetalingsperioder = aktivBehandling.utbetalingsperioder
+        val utbetalingsperioder = familieBaSakKlient().hentUtbetalingsperioder(behandlingId = aktivBehandling.behandlingId).data!!
         val nesteMånedUtbetalingsperiode =
             utbetalingsperioder.sortedBy { it.periodeFom }.first {
                 it.periodeFom.toYearMonth() <= now().nesteMåned() && it.periodeTom.toYearMonth() >= now().nesteMåned()
