@@ -15231,6 +15231,268 @@
     "visningsnavn": "79. Primærland aleneforelder opphold annet EØS land, Norge lovvalg"
   },
   {
+    "_createdAt": "2026-12-11T06:55:03Z",
+    "_id": "begrunnelse-7350bf5c-635c-42af-b89e-959bfa79f820",
+    "_rev": "8QhNk9r0yRz53zA7JCTKhX",
+    "_type": "begrunnelse",
+    "_updatedAt": "2026-12-11T07:06:24Z",
+    "annenForeldersAktivitet": [
+      "I_ARBEID",
+      "FORSIKRET_I_BOSTEDSLAND",
+      "MOTTAR_PENSJON",
+      "INAKTIV",
+      "UTSENDT_ARBEIDSTAKER"
+    ],
+    "apiNavn": "innvilgetPrimarlandAndreOmsorgspersoner",
+    "barnetsBostedsland": [
+      "NORGE",
+      "IKKE_NORGE"
+    ],
+    "bokmaal": [
+      {
+        "_key": "7fce577d645d",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "b0a8876ca32f",
+            "_type": "span",
+            "marks": [],
+            "text": "Du får barnetrygd etter EØS-reglene for barn født "
+          },
+          {
+            "_key": "f3128742f57b",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnasFodselsdatoer"
+          },
+          {
+            "_key": "cf6653ff2501",
+            "_type": "span",
+            "marks": [],
+            "text": ". Du "
+          },
+          {
+            "_key": "12df297869b4",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "c76d7bb2-2871-492f-8c13-95c31d2dd0cb",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "d96c68768e02",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "047f5ff651eb",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": true,
+            "valgReferanse": {
+              "_ref": "df8dc282-2637-4047-a656-8527205dc364",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "12d84befe9d9",
+            "_type": "span",
+            "marks": [],
+            "text": " bor i "
+          },
+          {
+            "_key": "faa034592223",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnetsBostedsland"
+          },
+          {
+            "_key": "e2ae88d17607",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "b05178697c13",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "Den andre omsorgspersonen"
+          },
+          {
+            "_key": "9418320d5526",
+            "_type": "span",
+            "marks": [],
+            "text": " "
+          },
+          {
+            "_key": "3eca81445d07",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "44a17a41-a760-44f7-8d7d-a3cf1676b85a",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "bec6b9cc3111",
+            "_type": "span",
+            "marks": [],
+            "text": " i "
+          },
+          {
+            "_key": "8e3b51c60466",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "e30ce107038f",
+            "_type": "span",
+            "marks": [],
+            "text": ". Du får derfor hele barnetrygden fra Norge."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      }
+    ],
+    "brevPeriodeType": "UTBETALING",
+    "hjemler": [
+      "2",
+      "4",
+      "11"
+    ],
+    "hjemlerEOSForordningen883": [
+      "2",
+      "11-16",
+      "67",
+      "68"
+    ],
+    "kompetanseResultat": [
+      "NORGE_ER_PRIMÆRLAND"
+    ],
+    "mappe": [
+      "EØS",
+      "INNVILGET"
+    ],
+    "navnISystem": "Primærland andre omsorgspersoner",
+    "nynorsk": [
+      {
+        "_key": "7fce577d645d",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "b0a8876ca32f",
+            "_type": "span",
+            "marks": [],
+            "text": "Du får barnetrygd etter EØS-reglane for barn fødd "
+          },
+          {
+            "_key": "f3128742f57b",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnasFodselsdatoer"
+          },
+          {
+            "_key": "cf6653ff2501",
+            "_type": "span",
+            "marks": [],
+            "text": ". Du "
+          },
+          {
+            "_key": "12df297869b4",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "c76d7bb2-2871-492f-8c13-95c31d2dd0cb",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "d96c68768e02",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "047f5ff651eb",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": true,
+            "valgReferanse": {
+              "_ref": "df8dc282-2637-4047-a656-8527205dc364",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "12d84befe9d9",
+            "_type": "span",
+            "marks": [],
+            "text": " bur i "
+          },
+          {
+            "_key": "faa034592223",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnetsBostedsland"
+          },
+          {
+            "_key": "e2ae88d17607",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "b05178697c13",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "Den andre omsorgspersonen"
+          },
+          {
+            "_key": "9418320d5526",
+            "_type": "span",
+            "marks": [],
+            "text": " "
+          },
+          {
+            "_key": "3eca81445d07",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "44a17a41-a760-44f7-8d7d-a3cf1676b85a",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "bec6b9cc3111",
+            "_type": "span",
+            "marks": [],
+            "text": " i "
+          },
+          {
+            "_key": "8e3b51c60466",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "e30ce107038f",
+            "_type": "span",
+            "marks": [],
+            "text": ". Du får derfor heile barnetrygda frå Noreg."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      }
+    ],
+    "periodeResultatForPerson": "INNVILGET_ELLER_ØKNING",
+    "regelverk": "EØS",
+    "triggereIBruk": [
+      "KOMPETANSE"
+    ],
+    "valgbarhet": "STANDARD",
+    "visningsnavn": "103. Primærland andre omsorgspersoner"
+  },
+  {
     "_createdAt": "2024-10-17T12:30:29Z",
     "_id": "begrunnelse-bba60184-b299-44c1-b78f-97a68193a1f8",
     "_rev": "06i5z6s9CphzDMUU1DyUyq",
@@ -22914,6 +23176,314 @@
     ],
     "valgbarhet": "STANDARD",
     "visningsnavn": "61. Sekundærland ytelse fra Nav samtidig som jobber i EØS-land"
+  },
+  {
+    "_createdAt": "2026-12-11T07:08:07Z",
+    "_id": "begrunnelse-adbdd21b-6846-47e6-aa87-a7805da72038",
+    "_rev": "O07B68y1AXmV0nvstu8W8u",
+    "_type": "begrunnelse",
+    "_updatedAt": "2026-12-11T07:17:12Z",
+    "annenForeldersAktivitet": [
+      "I_ARBEID",
+      "MOTTAR_UTBETALING_SOM_ERSTATTER_LØNN",
+      "FORSIKRET_I_BOSTEDSLAND",
+      "MOTTAR_PENSJON",
+      "INAKTIV",
+      "IKKE_AKTUELT",
+      "UTSENDT_ARBEIDSTAKER"
+    ],
+    "apiNavn": "innvilgetSekundarAndreOmsorgspersoner",
+    "barnetsBostedsland": [
+      "NORGE",
+      "IKKE_NORGE"
+    ],
+    "bokmaal": [
+      {
+        "_key": "8f212ab3ed66",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "1c53835823bd",
+            "_type": "span",
+            "marks": [],
+            "text": "Du får barnetrygd etter EØS-reglene for barn født "
+          },
+          {
+            "_key": "370ac5bcc47c",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnasFodselsdatoer"
+          },
+          {
+            "_key": "c8fd131049a6",
+            "_type": "span",
+            "marks": [],
+            "text": ". Du "
+          },
+          {
+            "_key": "0e687449e583",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "c76d7bb2-2871-492f-8c13-95c31d2dd0cb",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "038ce569fb33",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "7620354838bb",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": true,
+            "valgReferanse": {
+              "_ref": "df8dc282-2637-4047-a656-8527205dc364",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "88958f92d6d3",
+            "_type": "span",
+            "marks": [],
+            "text": " bor i "
+          },
+          {
+            "_key": "d3ca18b948cd",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnetsBostedsland"
+          },
+          {
+            "_key": "5cd45209cb45",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "31fa6eb5e680",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "Den andre omsorgspersonen"
+          },
+          {
+            "_key": "06eab41b3328",
+            "_type": "span",
+            "marks": [],
+            "text": " "
+          },
+          {
+            "_key": "db13d23cc5d4",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "44a17a41-a760-44f7-8d7d-a3cf1676b85a",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "11f344b427ea",
+            "_type": "span",
+            "marks": [],
+            "text": " i "
+          },
+          {
+            "_key": "ab339e38f175",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "1172a4c7c468",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "f27551d45c2a",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "6b7d08747d92",
+            "_type": "span",
+            "marks": [],
+            "text": " har hovedansvaret for utbetaling av barnetrygd. Norge utbetaler derfor forskjellen mellom barnetrygden i "
+          },
+          {
+            "_key": "519e2d86e4a6",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "8d42db4c8a17",
+            "_type": "span",
+            "marks": [],
+            "text": " og norsk barnetrygd."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      }
+    ],
+    "brevPeriodeType": "UTBETALING",
+    "hjemler": [
+      "2",
+      "4",
+      "11"
+    ],
+    "hjemlerEOSForordningen883": [
+      "2",
+      "11-16",
+      "67",
+      "68"
+    ],
+    "kompetanseResultat": [
+      "NORGE_ER_SEKUNDÆRLAND"
+    ],
+    "mappe": [
+      "EØS",
+      "INNVILGET"
+    ],
+    "navnISystem": "Sekundærland andre omsorgspersoner",
+    "nynorsk": [
+      {
+        "_key": "8f212ab3ed66",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "1c53835823bd",
+            "_type": "span",
+            "marks": [],
+            "text": "Du får barnetrygd etter EØS-reglane for barn fødd "
+          },
+          {
+            "_key": "370ac5bcc47c",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnasFodselsdatoer"
+          },
+          {
+            "_key": "c8fd131049a6",
+            "_type": "span",
+            "marks": [],
+            "text": ". Du "
+          },
+          {
+            "_key": "0e687449e583",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "c76d7bb2-2871-492f-8c13-95c31d2dd0cb",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "038ce569fb33",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "7620354838bb",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": true,
+            "valgReferanse": {
+              "_ref": "df8dc282-2637-4047-a656-8527205dc364",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "88958f92d6d3",
+            "_type": "span",
+            "marks": [],
+            "text": " bur i "
+          },
+          {
+            "_key": "d3ca18b948cd",
+            "_type": "eosFlettefelt",
+            "flettefelt": "barnetsBostedsland"
+          },
+          {
+            "_key": "5cd45209cb45",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "31fa6eb5e680",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "Den andre omsorgspersonen"
+          },
+          {
+            "_key": "06eab41b3328",
+            "_type": "span",
+            "marks": [],
+            "text": " "
+          },
+          {
+            "_key": "db13d23cc5d4",
+            "_type": "valgfeltV2",
+            "skalHaStorForbokstav": false,
+            "valgReferanse": {
+              "_ref": "44a17a41-a760-44f7-8d7d-a3cf1676b85a",
+              "_type": "reference"
+            }
+          },
+          {
+            "_key": "11f344b427ea",
+            "_type": "span",
+            "marks": [],
+            "text": " i "
+          },
+          {
+            "_key": "ab339e38f175",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "1172a4c7c468",
+            "_type": "span",
+            "marks": [],
+            "text": ". "
+          },
+          {
+            "_key": "f27551d45c2a",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "6b7d08747d92",
+            "_type": "span",
+            "marks": [],
+            "text": " har hovedansvaret for utbetaling av barnetrygd. Noreg utbetaler derfor forskjellen mellom barnetrygda i "
+          },
+          {
+            "_key": "2bc9417dc456",
+            "_type": "eosFlettefelt",
+            "flettefelt": "annenForeldersAktivitetsland"
+          },
+          {
+            "_key": "c8732e98550d",
+            "_type": "span",
+            "marks": [],
+            "text": " og norsk barnetrygd."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      }
+    ],
+    "periodeResultatForPerson": "INNVILGET_ELLER_ØKNING",
+    "regelverk": "EØS",
+    "triggereIBruk": [
+      "KOMPETANSE"
+    ],
+    "valgbarhet": "STANDARD",
+    "visningsnavn": "104. Sekundærland andre omsorgspersoner"
   },
   {
     "_createdAt": "2025-05-13T12:09:20Z",
