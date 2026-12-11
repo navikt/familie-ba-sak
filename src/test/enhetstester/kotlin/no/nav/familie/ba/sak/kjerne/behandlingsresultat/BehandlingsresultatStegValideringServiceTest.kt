@@ -45,6 +45,7 @@ import no.nav.familie.ba.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPerio
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.ValutakursRepository
 import no.nav.familie.ba.sak.kjerne.eøs.valutakurs.Vurderingsform
 import no.nav.familie.ba.sak.kjerne.forrigebehandling.EndringIUtbetalingUtil
+import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.Person
 import no.nav.familie.ba.sak.kjerne.grunnlag.personopplysninger.PersonType
 import no.nav.familie.ba.sak.kjerne.personident.Aktør
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårService
@@ -379,6 +380,119 @@ class BehandlingsresultatStegValideringServiceTest {
             // Act & Assert
             assertDoesNotThrow { behandlingsresultatStegValideringService.validerKompetanse(behandling.id) }
         }
+    }
+
+    @Nested
+    inner class ManglerUtenlandskBeløpEllerValutakursSomKanHentesTest {
+        private val inneværendeMåned = YearMonth.of(2025, 10)
+
+        @Test
+        fun `skal returnere true når sekundærland kompetanse mangler utenlandsk beløp og valutakurs for inneværende måned`() {
+            // Arrange
+            every { kompetanseRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagSekundærlandKompetanse(barn, tom = inneværendeMåned))
+            every { valutakursRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagUtfyltValutakurs(barn, tom = inneværendeMåned.minusMonths(1)))
+            every { utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagUtfyltUtenlandskPeriodebeløp(barn, tom = inneværendeMåned.minusMonths(1)))
+
+            // Act
+            val manglerNoeSomKanHentes = behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandling.id)
+
+            // Assert
+            assertThat(manglerNoeSomKanHentes).isTrue()
+        }
+
+        @Test
+        fun `skal returnere false når sekundærland kompetanse kun mangler utenlandsk beløp og valutakurs fram i tid`() {
+            // Arrange
+            every { kompetanseRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagSekundærlandKompetanse(barn, tom = inneværendeMåned.plusMonths(2)))
+            every { valutakursRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagUtfyltValutakurs(barn, tom = inneværendeMåned.plusMonths(1)))
+            every { utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagUtfyltUtenlandskPeriodebeløp(barn, tom = inneværendeMåned.plusMonths(1)))
+
+            // Act
+            val manglerNoeSomKanHentes = behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandling.id)
+
+            // Assert
+            assertThat(manglerNoeSomKanHentes).isFalse()
+        }
+
+        @Test
+        fun `skal returnere false når sekundærland kompetanse har utenlandsk beløp og valutakurs for hele perioden`() {
+            // Arrange
+            every { kompetanseRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagSekundærlandKompetanse(barn, tom = inneværendeMåned))
+            every { valutakursRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagUtfyltValutakurs(barn, tom = inneværendeMåned))
+            every { utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandling.id) } returns listOf(lagUtfyltUtenlandskPeriodebeløp(barn, tom = inneværendeMåned))
+
+            // Act
+            val manglerNoeSomKanHentes = behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandling.id)
+
+            // Assert
+            assertThat(manglerNoeSomKanHentes).isFalse()
+        }
+
+        @Test
+        fun `skal returnere true når ett barn mangler valutakurs for inneværende måned og et annet kun fram i tid`() {
+            // Arrange
+            every { kompetanseRepository.finnFraBehandlingId(behandling.id) } returns
+                listOf(
+                    lagSekundærlandKompetanse(barn, tom = inneværendeMåned.plusMonths(2)),
+                    lagSekundærlandKompetanse(barn2, tom = inneværendeMåned),
+                )
+            every { valutakursRepository.finnFraBehandlingId(behandling.id) } returns
+                listOf(
+                    lagUtfyltValutakurs(barn, tom = inneværendeMåned.plusMonths(1)),
+                    lagUtfyltValutakurs(barn2, tom = inneværendeMåned.minusMonths(1)),
+                )
+            every { utenlandskPeriodebeløpRepository.finnFraBehandlingId(behandling.id) } returns
+                listOf(
+                    lagUtfyltUtenlandskPeriodebeløp(barn, tom = inneværendeMåned.plusMonths(2)),
+                    lagUtfyltUtenlandskPeriodebeløp(barn2, tom = inneværendeMåned),
+                )
+
+            // Act
+            val manglerNoeSomKanHentes = behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandling.id)
+
+            // Assert
+            assertThat(manglerNoeSomKanHentes).isTrue()
+        }
+
+        private fun lagSekundærlandKompetanse(
+            barn: Person,
+            tom: YearMonth,
+        ) = lagKompetanse(
+            behandlingId = behandling.id,
+            kompetanseResultat = KompetanseResultat.NORGE_ER_SEKUNDÆRLAND,
+            søkersAktivitetsland = "NO",
+            barnetsBostedsland = "SE",
+            annenForeldersAktivitetsland = "SE",
+            barnAktører = setOf(barn.aktør),
+            fom = YearMonth.of(2021, 1),
+            tom = tom,
+        )
+
+        private fun lagUtfyltValutakurs(
+            barn: Person,
+            tom: YearMonth,
+        ) = lagValutakurs(
+            fom = YearMonth.of(2021, 1),
+            tom = tom,
+            valutakode = "SEK",
+            valutakursdato = LocalDate.now(),
+            kurs = BigDecimal.valueOf(1.2),
+            barnAktører = setOf(barn.aktør),
+            vurderingsform = Vurderingsform.MANUELL,
+        )
+
+        private fun lagUtfyltUtenlandskPeriodebeløp(
+            barn: Person,
+            tom: YearMonth,
+        ) = lagUtenlandskPeriodebeløp(
+            fom = YearMonth.of(2021, 1),
+            tom = tom,
+            beløp = BigDecimal.valueOf(100),
+            intervall = Intervall.MÅNEDLIG,
+            valutakode = "SEK",
+            utbetalingsland = "S",
+            barnAktører = setOf(barn.aktør),
+        )
     }
 
     @Nested

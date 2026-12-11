@@ -747,6 +747,7 @@ class CucumberMock(
                 featureToggleService = featureToggleService,
                 automatiskRegistrerSøknadService = mockk(),
                 strengtFortroligService = mockk(relaxed = true),
+                behandlingsresultatStegValideringService = behandlingsresultatStegValideringService,
             ),
         )
 

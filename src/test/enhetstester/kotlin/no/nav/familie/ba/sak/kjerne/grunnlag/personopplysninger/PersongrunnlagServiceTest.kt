@@ -23,6 +23,7 @@ import no.nav.familie.ba.sak.ekstern.restDomene.tilRegisterhistorikkDto
 import no.nav.familie.ba.sak.integrasjoner.familieintegrasjoner.KodeverkService
 import no.nav.familie.ba.sak.integrasjoner.pdl.PersonopplysningerService
 import no.nav.familie.ba.sak.integrasjoner.pdl.domene.PersonInfo
+import no.nav.familie.ba.sak.kjerne.arbeidsfordeling.ArbeidsfordelingService
 import no.nav.familie.ba.sak.kjerne.behandling.BehandlingHentOgPersisterService
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
@@ -32,7 +33,9 @@ import no.nav.familie.ba.sak.kjerne.logg.LoggService
 import no.nav.familie.ba.sak.kjerne.personident.PersonidentService
 import no.nav.familie.ba.sak.kjerne.skjermetbarnsøker.SkjermetBarnSøker
 import no.nav.familie.ba.sak.kjerne.vilkårsvurdering.VilkårsvurderingService
+import no.nav.familie.ba.sak.statistikk.saksstatistikk.SaksstatistikkEventPublisher
 import no.nav.familie.kontrakter.felles.PersonIdent
+import no.nav.familie.kontrakter.felles.personopplysning.ADRESSEBESKYTTELSEGRADERING
 import no.nav.familie.kontrakter.felles.personopplysning.OPPHOLDSTILLATELSE
 import no.nav.familie.kontrakter.felles.personopplysning.Opphold
 import no.nav.familie.kontrakter.felles.personopplysning.Statsborgerskap
@@ -43,6 +46,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.YearMonth
 
 class PersongrunnlagServiceTest {
@@ -56,6 +60,8 @@ class PersongrunnlagServiceTest {
     private val kodeverkService = mockk<KodeverkService>()
     private val behandlingHentOgPersisterService = mockk<BehandlingHentOgPersisterService>()
     private val statsborgerskapService = mockk<StatsborgerskapService>()
+    private val arbeidsfordelingService = mockk<ArbeidsfordelingService>(relaxed = true)
+    private val saksstatistikkEventPublisher = mockk<SaksstatistikkEventPublisher>(relaxed = true)
 
     private val persongrunnlagService =
         spyk(
@@ -63,10 +69,10 @@ class PersongrunnlagServiceTest {
                 personopplysningGrunnlagRepository = personopplysningGrunnlagRepository,
                 personopplysningGrunnlagLagreService = personopplysningGrunnlagLagreService,
                 statsborgerskapService = statsborgerskapService,
-                arbeidsfordelingService = mockk(relaxed = true),
+                arbeidsfordelingService = arbeidsfordelingService,
                 personopplysningerService = personopplysningerService,
                 personidentService = personidentService,
-                saksstatistikkEventPublisher = mockk(relaxed = true),
+                saksstatistikkEventPublisher = saksstatistikkEventPublisher,
                 behandlingHentOgPersisterService = behandlingHentOgPersisterService,
                 andelTilkjentYtelseRepository = andelTilkjentYtelseRepository,
                 loggService = loggService,
@@ -797,6 +803,52 @@ class PersongrunnlagServiceTest {
             assertThat(bostedsadresserSøker.first().periode?.tom).isNull()
             assertThat(bostedsadresserSøker.last().periode?.fom).isEqualTo(LocalDate.of(2024, 3, 22))
             assertThat(bostedsadresserSøker.last().periode?.tom).isNull()
+        }
+
+        @Test
+        fun `skal oppdatere endretTidspunkt og fastsette enhet uten å lagre når bare adressebeskyttelsen er endret`() {
+            // Arrange
+            val søker = lagPerson(type = PersonType.SØKER)
+            val barn = lagPerson(type = PersonType.BARN)
+            val behandling = lagBehandling(behandlingType = BehandlingType.REVURDERING)
+
+            val opprinneligEndretTidspunkt = LocalDateTime.of(2020, 1, 1, 12, 0, 0)
+            val aktivtGrunnlag =
+                lagTestPersonopplysningGrunnlag(
+                    behandlingId = behandling.id,
+                    personer = arrayOf(søker, barn),
+                ).apply {
+                    endretTidspunkt = opprinneligEndretTidspunkt
+                }
+
+            every { persongrunnlagService.hentAktiv(behandling.id) } returns aktivtGrunnlag
+
+            every { personopplysningerService.hentPersoninfoEnkel(barn.aktør) } returns PersonInfo(barn.fødselsdato)
+            every { personopplysningerService.hentPersoninfoMedRelasjonerOgRegisterinformasjon(søker.aktør, any()) } returns
+                PersonInfo(
+                    fødselsdato = søker.fødselsdato,
+                    navn = søker.navn,
+                    kjønn = søker.kjønn,
+                    adressebeskyttelseGradering = ADRESSEBESKYTTELSEGRADERING.STRENGT_FORTROLIG,
+                )
+            every { personopplysningerService.hentPersoninfoMedRelasjonerOgRegisterinformasjon(barn.aktør, any()) } returns
+                PersonInfo(barn.fødselsdato, barn.navn, barn.kjønn)
+
+            // Act
+            val oppdatertPersonopplysningGrunnlag =
+                persongrunnlagService.hentOgLagreSøkerOgBarnINyttGrunnlag(
+                    aktør = søker.aktør,
+                    barnFraInneværendeBehandling = listOf(barn.aktør),
+                    behandling = behandling,
+                    målform = Målform.NB,
+                )
+
+            // Assert
+            assertThat(oppdatertPersonopplysningGrunnlag).isSameAs(aktivtGrunnlag)
+            assertThat(oppdatertPersonopplysningGrunnlag.endretTidspunkt).isAfter(opprinneligEndretTidspunkt)
+            verify(exactly = 0) { personopplysningGrunnlagLagreService.lagreOgSlettGammelt(any()) }
+            verify(exactly = 0) { saksstatistikkEventPublisher.publiserSaksstatistikk(any()) }
+            verify(exactly = 1) { arbeidsfordelingService.fastsettBehandlendeEnhet(behandling = behandling) }
         }
 
         @Test

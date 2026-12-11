@@ -32,6 +32,7 @@ import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingUnderkategori
 import no.nav.familie.ba.sak.kjerne.behandling.domene.Behandlingsresultat
 import no.nav.familie.ba.sak.kjerne.behandling.domene.BehandlingÅrsak
+import no.nav.familie.ba.sak.kjerne.behandlingsresultat.BehandlingsresultatStegValideringService
 import no.nav.familie.ba.sak.kjerne.beregning.BeregningService
 import no.nav.familie.ba.sak.kjerne.fagsak.Beslutning
 import no.nav.familie.ba.sak.kjerne.fagsak.BeslutningPåVedtakDto
@@ -73,6 +74,7 @@ class StegService(
     private val featureToggleService: FeatureToggleService,
     private val automatiskRegistrerSøknadService: AutomatiskRegistrerSøknadService,
     private val strengtFortroligService: StrengtFortroligService,
+    private val behandlingsresultatStegValideringService: BehandlingsresultatStegValideringService,
 ) {
     private val stegSuksessMetrics: Map<StegType, Counter> = initStegMetrikker("suksess")
 
@@ -547,6 +549,19 @@ class StegService(
             }
 
             behandlingSteg.preValiderSteg(behandling, this)
+
+            // Stegene utleder kun data, og alt som endrer grunnlaget tilbakestiller behandlingen.
+            // Unntaket er valutakurser som ikke kunne hentes fram i tid: de hentes når vilkårsvurderingen kjøres på nytt.
+            if (
+                !behandling.skalBehandlesAutomatisk &&
+                behandlingSteg.stegType() in setOf(StegType.VILKÅRSVURDERING, StegType.BEHANDLINGSRESULTAT) &&
+                behandling.steg.kommerEtter(behandlingSteg.stegType()) &&
+                !måRekjøreVilkårsvurderingForÅHenteValutakurs(behandling, behandlingSteg.stegType())
+            ) {
+                logger.info("${SikkerhetContext.hentSaksbehandlerNavn()} rekjører ikke ${behandlingSteg.stegType()} på behandling ${behandling.id} siden behandlingen står på ${behandling.steg}")
+                return behandling
+            }
+
             val nesteSteg = utførendeSteg()
             val behandlingEtterUtførtSteg = behandlingHentOgPersisterService.hent(behandling.id)
             behandlingSteg.postValiderSteg(behandlingEtterUtførtSteg)
@@ -594,6 +609,13 @@ class StegService(
             throw exception
         }
     }
+
+    private fun måRekjøreVilkårsvurderingForÅHenteValutakurs(
+        behandling: Behandling,
+        stegType: StegType,
+    ): Boolean =
+        stegType == StegType.VILKÅRSVURDERING &&
+            behandlingsresultatStegValideringService.manglerUtenlandskBeløpEllerValutakursSomKanHentes(behandling.id)
 
     private fun validerBehandlingIkkeSattPåVent(
         behandling: Behandling,
